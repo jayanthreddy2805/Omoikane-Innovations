@@ -5,12 +5,15 @@ import com.omoikane.api.subscription.EmailSubscriberRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.*;
 import org.springframework.stereotype.Component;
+/**
+ * Scheduled email outbox worker. Always registered as a bean so AOT/native images
+ * honour {@code app.email.worker-enabled} dynamically at runtime.
+ */
 @Component
 @EnableScheduling
-@ConditionalOnProperty(name="app.email.worker-enabled",havingValue="true",matchIfMissing=true)
 public class EmailDeliveryWorker {
     private static final Logger log=LoggerFactory.getLogger(EmailDeliveryWorker.class);
     private final EmailOutbox outbox;
@@ -18,19 +21,23 @@ public class EmailDeliveryWorker {
     private final ContactSubmissionRepository contacts;
     private final CareerApplicationRepository careers;
     private final EmailSubscriberRepository subscribers;
-
-    @Autowired
-    public EmailDeliveryWorker(EmailOutbox outbox,ResendEmailService email,ContactSubmissionRepository contacts,CareerApplicationRepository careers,EmailSubscriberRepository subscribers){
-        this.outbox=outbox;this.email=email;this.contacts=contacts;this.careers=careers;this.subscribers=subscribers;
-    }
+    private final boolean workerEnabled;
 
     public EmailDeliveryWorker(EmailOutbox outbox,ResendEmailService email,ContactSubmissionRepository contacts,CareerApplicationRepository careers){
-        this(outbox,email,contacts,careers,null);
+        this(outbox,email,contacts,careers,null,true);
     }
 
+    public EmailDeliveryWorker(EmailOutbox outbox,ResendEmailService email,ContactSubmissionRepository contacts,CareerApplicationRepository careers,boolean workerEnabled){
+        this(outbox,email,contacts,careers,null,workerEnabled);
+    }
+
+    @Autowired
+    public EmailDeliveryWorker(EmailOutbox outbox,ResendEmailService email,ContactSubmissionRepository contacts,CareerApplicationRepository careers,EmailSubscriberRepository subscribers,@Value("${app.email.worker-enabled:true}") boolean workerEnabled){
+        this.outbox=outbox;this.email=email;this.contacts=contacts;this.careers=careers;this.subscribers=subscribers;this.workerEnabled=workerEnabled;
+    }
     @Scheduled(fixedDelayString="${app.email.poll-ms:5000}",initialDelayString="${app.email.initial-delay-ms:10000}")
     public void poll(){
-        if(!email.isConfigured())return; // Retain pending jobs until configuration is supplied.
+        if(!workerEnabled || !email.isConfigured())return; // Retain pending jobs until enabled and configured.
         for(int i=0;i<4;i++){
             EmailDeliveryJob job=outbox.claim();if(job==null)return;
             try {outbox.finish(job,deliver(job)?"SENT":"SKIPPED",false);}

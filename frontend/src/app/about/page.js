@@ -1,10 +1,8 @@
 "use client";
 
-import { useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   m as motion,
-  LazyMotion,
-  domMax,
   useInView,
   AnimatePresence,
 } from 'framer-motion';
@@ -208,7 +206,62 @@ const DOMAINS = [
 function MissionDomainExplorer() {
   const [active, setActive] = useState('defense');
   const [imageStatus, setImageStatus] = useState({});
+  const [pill, setPill] = useState({ x: 0, y: 0, width: 0, height: 0, ready: false });
+  const tabsRef = useRef(null);
+  const tabButtonRefs = useRef({});
   const activeDomain = DOMAINS.find((d) => d.id === active);
+
+  useLayoutEffect(() => {
+    const updatePill = () => {
+      const container = tabsRef.current;
+      const btn = tabButtonRefs.current[active];
+      if (!container || !btn) return;
+      const nextPill = {
+        x: btn.offsetLeft,
+        y: btn.offsetTop,
+        width: btn.offsetWidth,
+        height: btn.offsetHeight,
+        ready: btn.offsetWidth > 0 && btn.offsetHeight > 0,
+      };
+      setPill((prev) =>
+        prev.x === nextPill.x &&
+        prev.y === nextPill.y &&
+        prev.width === nextPill.width &&
+        prev.height === nextPill.height &&
+        prev.ready === nextPill.ready
+          ? prev
+          : nextPill
+      );
+    };
+
+    updatePill();
+    const container = tabsRef.current;
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updatePill) : null;
+    if (ro && container) {
+      ro.observe(container);
+      Object.values(tabButtonRefs.current).forEach((el) => el && ro.observe(el));
+    }
+    window.addEventListener('resize', updatePill);
+    document.fonts?.ready?.then(updatePill).catch(() => {});
+
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', updatePill);
+    };
+  }, [active]);
+
+  const handleTabKeyDown = (e, index) => {
+    let nextIndex = null;
+    if (e.key === 'ArrowRight') nextIndex = (index + 1) % DOMAINS.length;
+    else if (e.key === 'ArrowLeft') nextIndex = (index - 1 + DOMAINS.length) % DOMAINS.length;
+    else if (e.key === 'Home') nextIndex = 0;
+    else if (e.key === 'End') nextIndex = DOMAINS.length - 1;
+    if (nextIndex === null) return;
+    e.preventDefault();
+    const nextDomain = DOMAINS[nextIndex];
+    setActive(nextDomain.id);
+    tabButtonRefs.current[nextDomain.id]?.focus();
+  };
 
   return (
     <section className={styles.domains}>
@@ -259,20 +312,37 @@ function MissionDomainExplorer() {
             </div>
 
             {/* Glass Pill Tab Selector */}
-            <div className={styles.domainTabs}>
-              {DOMAINS.map((d) => (
+            <div
+              ref={tabsRef}
+              className={styles.domainTabs}
+              data-pill-ready={pill.ready ? 'true' : 'false'}
+            >
+              <span
+                aria-hidden="true"
+                className={styles.domainTabBar}
+                style={
+                  pill.ready
+                    ? {
+                        width: `${pill.width}px`,
+                        height: `${pill.height}px`,
+                        transform: `translate3d(${pill.x}px, ${pill.y}px, 0)`,
+                        opacity: 1,
+                      }
+                    : { opacity: 0 }
+                }
+              />
+              {DOMAINS.map((d, index) => (
                 <button
                   key={d.id}
+                  ref={(node) => {
+                    if (node) tabButtonRefs.current[d.id] = node;
+                  }}
+                  type="button"
+                  aria-pressed={active === d.id}
                   className={`${styles.domainTab} ${active === d.id ? styles.domainTabActive : ''}`}
                   onClick={() => setActive(d.id)}
+                  onKeyDown={(e) => handleTabKeyDown(e, index)}
                 >
-                  {active === d.id && (
-                    <motion.span
-                      layoutId="domainActivePill"
-                      className={styles.domainTabBar}
-                      transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                    />
-                  )}
                   <span className={styles.domainTabLabel}>{d.label}</span>
                 </button>
               ))}
@@ -408,7 +478,7 @@ export default function AboutPage() {
       <OmoikaneSystemArchitecture />
       <AboutMetrics />
       <CredentialsArchive />
-      <LazyMotion features={domMax}><MissionDomainExplorer /></LazyMotion>
+      <MissionDomainExplorer />
       <FaqSection />
       <CallToAction />
     </div>

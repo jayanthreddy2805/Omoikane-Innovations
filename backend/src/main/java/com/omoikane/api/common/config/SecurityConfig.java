@@ -46,6 +46,13 @@ public class SecurityConfig {
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/**", config);
+
+        CorsConfiguration healthConfig = new CorsConfiguration();
+        healthConfig.setAllowedOrigins(Arrays.asList(allowedOrigins.split(",")));
+        healthConfig.setAllowedMethods(List.of("GET", "OPTIONS"));
+        healthConfig.setAllowedHeaders(List.of("Accept", "Origin"));
+        healthConfig.setMaxAge(3600L);
+        source.registerCorsConfiguration("/actuator/health", healthConfig);
         return source;
     }
 }

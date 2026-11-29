@@ -184,7 +184,6 @@
     gap: clamp(6px, 1.8vw, 8px) !important;
     width: 100% !important;
     max-width: 100% !important;
-    transform: translateY(42px);
   }
 
   .homeHero .button {
@@ -227,16 +226,12 @@
 
   .heroContent {
     padding: var(--home-copy-padding, 26px 0 30px) !important;
-    transform: translateY(50px);
   }
 
   .eyebrow {
     font-size: clamp(9px, calc(9px + (12.5 - 9) * ((100vw - 320px) / (381 - 320))), 12.5px) !important;
     letter-spacing: 0.02em !important;
-    white-space: nowrap;
-    height: 16.8px;
-    overflow: visible;
-    transform: translateY(-30px);
+    min-height: 16.8px;
   }
 
   .homeHero h1 {
@@ -247,7 +242,6 @@
   .homeHero p {
     font-size: clamp(13px, calc(13px + (16 - 13) * ((100vw - 320px) / (381 - 320))), 16px) !important;
     line-height: 1.5 !important;
-    transform: translateY(10px);
   }
 
   .pageHero {
@@ -303,16 +297,12 @@
 
   .heroContent {
     padding: var(--home-copy-padding, 26px 0 30px) !important;
-    transform: translateY(50px);
   }
 
   .eyebrow {
     font-size: clamp(9px, calc(9px + (12.5 - 9) * ((100vw - 320px) / (381 - 320))), 12.5px) !important;
     letter-spacing: 0.02em !important;
-    white-space: nowrap;
-    height: 16.8px;
-    overflow: visible;
-    transform: translateY(-30px);
+    min-height: 16.8px;
   }
 
   .homeHero h1 {
@@ -323,7 +313,6 @@
   .homeHero p {
     font-size: clamp(13px, calc(13px + (16 - 13) * ((100vw - 320px) / (381 - 320))), 16px) !important;
     line-height: 1.5 !important;
-    transform: translateY(10px);
   }
 
   .actions {
@@ -334,7 +323,6 @@
     gap: clamp(6px, 1.8vw, 8px) !important;
     width: 100% !important;
     max-width: 100% !important;
-    transform: translateY(42px);
   }
 
   .homeHero .button {
@@ -445,12 +433,9 @@
   .homeHero::before { display: none; }
   .homeHero::after { background: none; }
   .container { width: calc(100% - 64px); max-width: 1180px; }
-  .heroContent { max-width: 52%; transform: none; }
+  .heroContent { max-width: 52%; }
   .mobileBreak { display: block; }
   .lineBreakGroup { white-space: nowrap; }
-  :global(#main-content) .homeHero .heroContent .eyebrow,
-  :global(#main-content) .homeHero .heroContent p,
-  :global(#main-content) .homeHero .heroContent .actions { transform: none; }
 }
 
 /* Phone copy follows one natural reading order at every screen height. */
@@ -459,10 +444,6 @@
     --home-copy-padding: 32px 0 24px;
     --home-cta-size: clamp(12px, 3.7vw, 14px);
   }
-  .homeHero .heroContent { transform: none; }
-  :global(#main-content) .homeHero .heroContent .eyebrow,
-  :global(#main-content) .homeHero .heroContent p,
-  :global(#main-content) .homeHero .heroContent .actions { transform: none; }
   .homeHero .heroContent p { margin-top: 0; margin-bottom: 20px; }
 }
 

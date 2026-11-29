@@ -65,4 +65,12 @@ class EmailOutboxIntegrationTest {
         assertEquals("FAILED",jobs.findById(job.getId()).orElseThrow().getStatus());
         verifyNoInteractions(email);
     }
+
+    @Test void disabledWorkerDoesNotPollOrClaimJobs() {
+        service.processContactRequest(request(),"127.0.0.1");
+        when(email.isConfigured()).thenReturn(true);
+        new EmailDeliveryWorker(outbox,email,contacts,careers,false).poll();
+        verifyNoInteractions(email);
+        assertTrue(jobs.findAll().stream().allMatch(j -> "PENDING".equals(j.getStatus())));
+    }
 }

@@ -1,15 +1,19 @@
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM ghcr.io/graalvm/native-image-community:21 AS build
 WORKDIR /build
-COPY pom.xml ./
+RUN microdnf install -y tar gzip unzip findutils && microdnf clean all
+COPY .mvn ./.mvn
+COPY mvnw pom.xml ./
+RUN chmod +x mvnw && ./mvnw --batch-mode --no-transfer-progress --version
 COPY src ./src
-RUN mvn --batch-mode --no-transfer-progress -DskipTests package
-# Resolve nested JARs at build time so every cold start can load classes directly.
-RUN java -Djarmode=tools -jar target/api-0.0.1-SNAPSHOT.jar extract --destination /build/runtime --application-filename app.jar
+RUN ./mvnw --batch-mode --no-transfer-progress -Pnative -DskipTests package native:compile-no-fork
 
-FROM eclipse-temurin:21-jre
+FROM oraclelinux:9-slim
 WORKDIR /app
-COPY --from=build --chown=10001:10001 /build/runtime/ /app/
+RUN microdnf install -y ca-certificates tzdata \
+    && microdnf clean all \
+    && test -s /etc/pki/java/cacerts
+COPY --from=build --chown=10001:10001 /build/target/omoikane-api /app/omoikane-api
 USER 10001:10001
 ENV SPRING_PROFILES_ACTIVE=prod
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+ENTRYPOINT ["/app/omoikane-api"]

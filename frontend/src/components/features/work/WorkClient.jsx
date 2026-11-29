@@ -5,6 +5,7 @@ import Link from "@/components/shared/IntentLink";
 import styles from "./WorkClient.module.css";
 import CallToAction from "@/components/shared/CallToAction";
 import TechnologyEngineering from "@/components/features/home/TechnologyEngineering";
+import ProductDescription from "@/components/features/work/ProductDescription";
 
 import { products as WORK_SYSTEMS } from "@/data/products";
 
@@ -118,6 +119,9 @@ export default function WorkClient() {
       <TechnologyEngineering />
 
       {/* ── 3. PRODUCT PROFILES ── */}
+      <noscript>
+        <style>{`@media (max-width: 768px) { #main-content p[data-product-desc="true"] { display: block !important; -webkit-line-clamp: unset !important; overflow: visible !important; } }`}</style>
+      </noscript>
       <section className={styles.showcaseSection} aria-label="Product configurations">
         <div className={styles.showcaseContainer}>
           {WORK_SYSTEMS.map((system, index) => (
@@ -153,9 +157,10 @@ export default function WorkClient() {
 
                 <div className={styles.editorialBody}>
                   <h2 className={styles.productTitle}>{system.title}</h2>
-                  <p className={styles.productDescription}>
-                    {system.description} {system.engineering}
-                  </p>
+                  <ProductDescription
+                    productId={system.id}
+                    text={`${system.description} ${system.engineering}`}
+                  />
 
                   <h3 className={styles.considerationsHeading}>
                     <span>{system.considerationsHeading}</span>

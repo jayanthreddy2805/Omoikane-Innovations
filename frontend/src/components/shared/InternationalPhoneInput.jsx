@@ -9,6 +9,40 @@ import styles from './InternationalPhoneInput.module.css';
 
 const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
 
+function LazyFlagIcon({ code, rootRef }) {
+  const [visible, setVisible] = useState(false);
+  const slotRef = useRef(null);
+
+  useEffect(() => {
+    if (visible) return undefined;
+    const node = slotRef.current;
+    if (!node) return undefined;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      const raf = window.requestAnimationFrame(() => setVisible(true));
+      return () => window.cancelAnimationFrame(raf);
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { root: rootRef.current || null, rootMargin: '120px 0px' }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [rootRef, visible]);
+
+  if (!visible) {
+    return <span ref={slotRef} className={styles.flagPlaceholder} aria-hidden="true" />;
+  }
+
+  return <Image src={`/flags/${code}`} alt="" width={21} height={14} unoptimized className={styles.flagIcon} />;
+}
+
 export default function InternationalPhoneInput({ 
   value, 
   onChange, 
@@ -33,7 +67,9 @@ export default function InternationalPhoneInput({
   const [isValid, setIsValid] = useState(true);
   
   const containerRef = useRef(null);
+  const countryButtonRef = useRef(null);
   const searchInputRef = useRef(null);
+  const listRef = useRef(null);
   const inputRef = useRef(null);
 
   // Native form validity must agree with the number shown in this control.
@@ -161,6 +197,36 @@ export default function InternationalPhoneInput({
   const isCareer = variant === 'career';
 
 
+  const handleDropdownKeyDown = (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      setIsDropdownOpen(false);
+      setSearchQuery('');
+      countryButtonRef.current?.focus();
+      return;
+    }
+
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Home' && e.key !== 'End') return;
+    const list = listRef.current;
+    if (!list) return;
+    const options = Array.from(list.querySelectorAll('button[role="option"]'));
+    if (!options.length) return;
+
+    e.preventDefault();
+    const currentIndex = options.indexOf(document.activeElement);
+    if (e.key === 'Home') {
+      options[0]?.focus();
+    } else if (e.key === 'End') {
+      options[options.length - 1]?.focus();
+    } else if (e.key === 'ArrowDown') {
+      const next = currentIndex < 0 ? 0 : Math.min(options.length - 1, currentIndex + 1);
+      options[next]?.focus();
+    } else if (e.key === 'ArrowUp') {
+      if (currentIndex <= 0) searchInputRef.current?.focus();
+      else options[currentIndex - 1]?.focus();
+    }
+  };
+
   return (
     <div className={`${styles.container} ${className}`} ref={containerRef}>
       <div className={`
@@ -169,7 +235,8 @@ export default function InternationalPhoneInput({
         ${!isValid && isCareer ? styles.invalidCareer : ''}
       `}>
         
-        <button 
+        <button
+          ref={countryButtonRef}
           type="button"
           className={isCareer ? styles.countrySelectBtnCareer : (variant === 'line' ? styles.countrySelectBtnLine : styles.countrySelectBtn)}
           onClick={() => !disabled && setIsDropdownOpen(!isDropdownOpen)}
@@ -179,7 +246,7 @@ export default function InternationalPhoneInput({
           aria-label={`Select country +${getCountryCallingCode(country)}`}
           disabled={disabled}
         >
-          <Image src={`/flags/${country}`} alt="" width={24} height={16} unoptimized className={styles.flagIcon} />
+          <Image src={`/flags/${country}`} alt="" width={21} height={14} unoptimized className={styles.flagIcon} />
           <span className={isCareer ? styles.dialCodeCareer : styles.dialCode}>+{getCountryCallingCode(country)}</span>
           <ChevronDown size={14} className={isCareer ? styles.chevronCareer : styles.chevron} />
         </button>
@@ -213,10 +280,11 @@ export default function InternationalPhoneInput({
           <AnimatePresence>
             <motion.div
               className={isCareer ? styles.dropdownCareer : styles.dropdown}
-              initial={{ opacity: 0, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.2 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16 }}
+              onKeyDown={handleDropdownKeyDown}
             >
               <div className={isCareer ? styles.searchHeaderCareer : styles.searchHeader}>
                 <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
@@ -234,7 +302,7 @@ export default function InternationalPhoneInput({
                 </div>
               </div>
               
-              <div id={`${id}-country-list`} role="listbox" aria-label="Countries" className={isCareer ? styles.dropdownListCareer : styles.dropdownList}>
+              <div ref={listRef} id={`${id}-country-list`} role="listbox" aria-label="Countries" className={isCareer ? styles.dropdownListCareer : styles.dropdownList}>
                 {filteredCountries.length > 0 ? (
                   filteredCountries.map((c) => {
                     return (
@@ -245,7 +313,7 @@ export default function InternationalPhoneInput({
                           role="option"
                           aria-selected={country === c.code}
                         >
-                          <Image src={`/flags/${c.code}`} alt="" width={24} height={16} unoptimized className={styles.flagIcon} />
+                          <LazyFlagIcon code={c.code} rootRef={listRef} />
                           <span className={isCareer ? styles.countryNameCareer : styles.countryName}>{c.name}</span>
                           <span className={isCareer ? styles.countryDialCodeCareer : styles.countryDialCode}>{c.dialCode}</span>
                         </button>

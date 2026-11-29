@@ -153,11 +153,9 @@
   #main-content [data-type-role~="homeHero"] p {
     font-size: clamp(13px, calc(13px + (16 - 13) * ((100vw - 320px) / (381 - 320))), 16px) !important;
     line-height: 1.5 !important;
-    transform: translateY(10px);
   }
 
   #main-content [data-type-role~="homeHero"] [data-type-role~="actions"] {
-    transform: translateY(42px);
     gap: clamp(6px, 1.8vw, 8px) !important;
   }
 
@@ -171,10 +169,7 @@
   #main-content [data-type-role~="homeHero"] [data-type-role~="eyebrow"] {
     font-size: clamp(9px, calc(9px + (12.5 - 9) * ((100vw - 320px) / (381 - 320))), 12.5px) !important;
     letter-spacing: 0.02em !important;
-    white-space: nowrap !important;
-    height: 16.8px !important;
-    overflow: visible !important;
-    transform: translateY(-30px);
+    min-height: 16.8px;
   }
 
   #main-content [data-type-role~="pageHero"] h1 {
@@ -224,13 +219,5 @@
 
   #main-content :is(button, [data-type-role~="button"], [data-type-role~="exploreLink"], [data-type-role~="ctaButton"]) {
     font-size: 14px !important;
-  }
-}
-
-@media (max-width: 768px) and (max-height: 700px) {
-
-  #main-content [data-type-role~="homeHero"] [data-type-role~="actions"],
-  #main-content [data-type-role~="homeHero"] p {
-    transform: none;
   }
 }

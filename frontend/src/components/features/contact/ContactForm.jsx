@@ -1,10 +1,19 @@
 "use client";
 
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import Link from '@/components/shared/IntentLink';
 import { API_BASE_URL } from '@/lib/apiBaseUrl';
+import BackendWakeNotice from '@/components/shared/BackendWakeNotice';
 import SubmitButton from '@/components/shared/SubmitButton';
 import InternationalPhoneInput from '@/components/shared/InternationalPhoneInput';
+import { useSlowSubmissionNotice } from '@/hooks/useSlowSubmissionNotice';
+import {
+  fetchWithTimeout,
+  isAbortTimeoutError,
+  isTransientWakeStatus,
+  WAKE_TIMEOUT_ERROR_TEXT,
+  warmBackendApi,
+} from '@/lib/backendWarmup';
 import styles from './ContactForm.module.css';
 
 export default function ContactForm({ onSuccess, query = {} }) {
@@ -14,6 +23,11 @@ export default function ContactForm({ onSuccess, query = {} }) {
   const [errorMsg, setErrorMsg] = useState('');
   const [phone, setPhone] = useState('');
   const formRef = useRef(null);
+  const { showSlowNotice, beginSubmissionWait, endSubmissionWait } = useSlowSubmissionNotice();
+
+  useEffect(() => {
+    warmBackendApi(API_BASE_URL);
+  }, []);
 
   if (!API_BASE_URL) {
     return (
@@ -36,6 +50,7 @@ export default function ContactForm({ onSuccess, query = {} }) {
 
     setStatus('submitting');
     setErrorMsg('');
+    beginSubmissionWait();
 
     const form = formRef.current;
     const payload = {
@@ -48,7 +63,7 @@ export default function ContactForm({ onSuccess, query = {} }) {
     };
 
     try {
-      const res = await fetch(`${API_BASE_URL}/api/contact`, {
+      const res = await fetchWithTimeout(`${API_BASE_URL}/api/contact`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -65,18 +80,27 @@ export default function ContactForm({ onSuccess, query = {} }) {
       } else if ((res.status === 400 || res.status === 409) && data?.message) {
         setStatus('error');
         setErrorMsg(data.message);
+      } else if (isTransientWakeStatus(res.status)) {
+        setStatus('error');
+        setErrorMsg(WAKE_TIMEOUT_ERROR_TEXT);
       } else {
         setStatus('error');
         setErrorMsg('Something went wrong. Please try again later.');
       }
     } catch (err) {
       setStatus('error');
-      setErrorMsg('Unable to reach the server. Please check your connection and try again.');
+      setErrorMsg(
+        isAbortTimeoutError(err)
+          ? WAKE_TIMEOUT_ERROR_TEXT
+          : 'Unable to reach the server. Please check your connection and try again.'
+      );
+    } finally {
+      endSubmissionWait();
     }
   };
 
   return (
-    <form aria-label="Contact Omoikane" tabIndex={-1} className={styles.formContainer} onSubmit={handleSubmit} ref={formRef}>
+    <form aria-label="Contact Omoikane" tabIndex={-1} className={styles.formContainer} onSubmit={handleSubmit} onFocusCapture={() => warmBackendApi(API_BASE_URL)} ref={formRef}>
       {enquirySubject && <p className={styles.enquirySubject}>Enquiry about <strong>{enquirySubject}</strong></p>}
       <div aria-hidden="true" style={{position: 'absolute', left: '-10000px'}}><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
       <div className={styles.formGrid}>
@@ -143,6 +167,7 @@ export default function ContactForm({ onSuccess, query = {} }) {
       <div className={styles.submitRow}>
         <SubmitButton status={status === 'error' ? 'idle' : status} />
       </div>
+      <BackendWakeNotice visible={status === 'submitting' && showSlowNotice} />
     </form>
   );
 }
