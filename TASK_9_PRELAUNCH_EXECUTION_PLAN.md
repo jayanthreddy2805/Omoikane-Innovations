@@ -6,14 +6,13 @@
 
 Auto-deploy remains off, Blueprint auto-sync paused and the Free plan unchanged. The saved strict TLS and email/retention suppression configuration was used for the new deployment. Fresh secret reopening was blocked by automatic review and was not bypassed; startup/schema/health verification proceeded safely.
 
-## Next stage: prepare labelled form and email tests
+## Next stage: labelled form and email tests
 
-1. Obtain the owner's Resend account test address; the currently configured sandbox sender is restricted to its own account address.
-2. Prepare the exact labelled Contact/Application/Newsletter fixtures and generated dummy résumé, stating where the provided address and test records will be stored.
-3. Request approval for those prelaunch write tests. Keep provider delivery suppressed during data/duplicate/consent checks; do not assume the earlier deployment approval included submissions.
-4. Verify persistence and exact résumé bytes without exporting existing applicant data. Review queued job kinds/recipients before any provider activation.
-5. Prepare a separate small, explicitly addressed test-message scope and obtain delivery/configuration approval before enabling delivery or sending. No DNS/domain change or production cutover is implied.
-6. Record real provider acceptance and arrival, deployed-service regressions and owner acceptance before marking the entire list complete.
+1. [The public-form test is prepared](release-evidence/TASK9_20261129/PREPARED_FORM_TEST.md) with three disposable dummy records, a generated résumé and exact cleanup limits. No real person's email is required for this non-delivery phase.
+2. Obtain approval for that fixture creation/cleanup scope before submitting. Keep delivery suppressed; verify persistence, duplicates, consent/opt-out and that the four generated jobs remain held with zero attempts.
+3. Confirm the owner's Resend account test address separately for later provider delivery. The connected account still lists no domains.
+4. Prepare a small, explicitly addressed delivery scope and obtain sender/recipient/configuration approval before enabling delivery or sending; no DNS/domain or production cutover is implied.
+5. Complete authenticated Admin/download checks with an authorized session, provider acceptance/arrival and owner sign-off before marking the entire list complete.
 
 No additional deployment is required simply to test the already deployed version. Do not rerun migrations. A new source commit or broader operational change needs review under the owner's approval boundary.
 
