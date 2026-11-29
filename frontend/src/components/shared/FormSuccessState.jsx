@@ -9,10 +9,13 @@ export default function FormSuccessState({ variant = "contact" }) {
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
-    // Focus management for screen readers
-    if (containerRef.current) {
-      containerRef.current.focus();
+    // Replacing a long form must not leave the confirmation behind the header.
+    containerRef.current?.focus({ preventScroll: true });
+    // Clipped form shells can retain their own scroll offset after field focus.
+    for (let parent = containerRef.current?.parentElement; parent; parent = parent.parentElement) {
+      if (parent.scrollTop) parent.scrollTo({ top: 0, behavior: "instant" });
     }
+    window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
 
   return (

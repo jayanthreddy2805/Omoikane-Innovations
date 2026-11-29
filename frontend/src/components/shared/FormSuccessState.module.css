@@ -97,7 +97,19 @@
   color: #0757C8;
 }
 
+@media (min-width: 769px) and (max-width: 1100px) {
+  .videoWrapper {
+    /* The tablet form shell has less header clearance than desktop. */
+    margin-top: -80px;
+  }
+}
+
 @media (max-width: 768px) {
+  .videoWrapper {
+    /* The desktop offset crosses the clipped enquiry section on small screens. */
+    margin-top: 0;
+  }
+
   .successContainer {
     padding: 2rem 1rem 1.5rem 1rem;
   }
