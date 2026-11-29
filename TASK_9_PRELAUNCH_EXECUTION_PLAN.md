@@ -1,6 +1,9 @@
 # Task 9 — prelaunch execution result and next test gate
 
-**Approved rollout completed:** existing Render service now runs `93aa7cc3148cfb6781b4e738774ee298af2884ff` via `dep-dc5dlih5efls73f4p020`, live **28 Nov 2026 at 19:18:13 IST**. V5 applied once at startup and matched checksum `-1392285325`. Health and allowed/untrusted-origin checks passed at 19:19:41 IST. Existing business data is unchanged; separate production remains V1–V3.
+**Latest live update — 29 Nov 14:59:37 IST:** the requested single-setting JVM trial now runs the same `93aa7cc3148cfb6781b4e738774ee298af2884ff` via `dep-dc5v01l6e07s73c83sfg`. Application startup was 73.698s; health and CORS checks passed at 15:00:50 IST. Free compute, auto-deploy off and Blueprint auto-sync paused were verified. [Current startup evidence](release-evidence/TASK9_20261129/startup-lab/render-live-verification.json).
+
+
+**Original 28 Nov rollout completed:** existing Render service initially ran `93aa7cc3148cfb6781b4e738774ee298af2884ff` via `dep-dc5dlih5efls73f4p020`, live **28 Nov 2026 at 19:18:13 IST**. V5 applied once at startup and matched checksum `-1392285325`. Health and allowed/untrusted-origin checks passed at 19:19:41 IST. Existing business data is unchanged; separate production remains V1–V3.
 
 [Current release report](TASK_9_BACKEND_RELEASE_READINESS.md) · [Safe live verification receipt](release-evidence/TASK9_20261128/prelaunch-live-verification.json).
 
@@ -8,7 +11,7 @@ Auto-deploy remains off, Blueprint auto-sync paused and the Free plan unchanged.
 
 ## Free-plan startup tuning
 
-The owner requested a Java startup tuning trial on 29 November. [Measured comparison and exact setting](TASK_9_JAVA_STARTUP_TUNING.md): local median Spring startup 137.252s → 78.606s; first usable health 150.492s → 87.935s. All 95 regression tests and isolated browser journeys passed with the option. The live result must be recorded separately; the original 131.501s Render observation remains the live baseline until that trial is completed.
+The owner requested a Java startup tuning trial on 29 November. [Measured comparison and exact setting](TASK_9_JAVA_STARTUP_TUNING.md): local median Spring startup 137.252s → 78.606s; first usable health 150.492s → 87.935s. All 95 regression tests and isolated browser journeys passed with the option. The new Render deployment logged 73.698s startup versus the earlier 131.501s idle-resume baseline. A post-tuning idle resume remains unmeasured; the report distinguishes these conditions.
 
 ## Next stage: labelled form and email tests
 

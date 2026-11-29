@@ -1,8 +1,10 @@
 # Task 9 — free-plan Java startup tuning
 
-**Result: the isolated comparison improved; the setting has not been applied to Render.** Median Spring application startup fell from **137.252s to 78.606s (42.7% lower)**. Median first usable database-backed health response fell from **150.492s to 87.935s (41.6% lower)** across three runs per setting. These are local measurements, not a new live wake-up result or an estimate guaranteed for Render.
+**Applied and healthy on the existing Render Free service.** The same application commit now runs with `JDK_JAVA_OPTIONS=-XX:TieredStopAtLevel=1`. Observed Render application startup was **73.698s**, compared with the earlier **131.501s** sample (**44.0% lower**). The earlier sample was an idle resume; the new sample is deployment startup. These are not identical platform conditions and do not establish a guaranteed end-to-end idle wake time.
 
-## Proposed change
+**Controlled local comparison:** Median Spring application startup fell from **137.252s to 78.606s (42.7% lower)**. Median first usable database-backed health response fell from **150.492s to 87.935s (41.6% lower)** across three runs per setting. These are local measurements, not a new live wake-up result or an estimate guaranteed for Render.
+
+## Applied setting
 
 The only deployment-setting change in `render.yaml` is:
 
@@ -52,11 +54,17 @@ The script creates and removes only its own temporary local cluster. It filters 
 
 [Redacted regression receipt](release-evidence/TASK9_20261129/startup-lab/tuned-regression.json). These checks use synthetic data locally; they do not complete the separately pending deployed-form or provider-email acceptance tests.
 
-## Live trial and rollback — requested, not yet applied
+## Live result and rollback
 
-[Exact scope](release-evidence/TASK9_20261129/startup-lab/live-trial-proposal.json): add only the new nonsecret environment key to existing `omoikane-api`, keep Free compute and current prelaunch target/settings, then redeploy the same pinned **`93aa7cc3148cfb6781b4e738774ee298af2884ff`** with cache retained. Stop if the key already exists rather than overwriting other JVM settings. Auto-deploy and Blueprint auto-sync remain paused; do not apply the entire Blueprint. No PR merge or live mutation has occurred for this tuning work.
+The merge-only Render connector update added the one nonsecret key and itself triggered deployment **`dep-dc5v01l6e07s73c83sfg`**. No second deploy trigger was issued. It runs the same **`93aa7cc3148cfb6781b4e738774ee298af2884ff`**, live **29 Nov 2026 at 14:59:37 IST**. No PR merge was needed. The startup log explicitly confirms the JVM option was picked up; Spring reported **73.698s**, process uptime **78.614s**. Flyway validated five migrations and reported the schema up to date; no migration applied.
 
-Record actual deployment startup, health, CORS and CPU/memory; measure a real idle resume separately. A deployment startup is not automatically proof of idle cold-start performance. On regression, remove only this added key and redeploy the same commit. This trial is limited to the owner's current request to try free-plan Java startup tuning. There are no new schema migrations, emails, live form submissions, plan upgrades or DNS/domain changes in this proposal.
+At **15:00:50 IST**, health returned **200 / UP**, approved Vercel-origin preflight returned **200** with exact allow-origin, and untrusted-origin preflight returned **403** without allow-origin. These were GET/OPTIONS checks, with no form data or emails. Probe timings include executor network overhead and are recorded as observed; they are not claimed as server processing latency. The service remains Free/Singapore, auto-deploy off and Blueprint auto-sync paused. Existing settings were preserved with `replace=false`; unrelated secret values were not requested or exported. Sampled memory was below the 512 MiB limit.
+
+[Safe live verification receipt](release-evidence/TASK9_20261129/startup-lab/render-live-verification.json) · [Live Render deployment](https://dashboard.render.com/web/srv-dbpjehei0phs73ac8s0g/deploys/dep-dc5v01l6e07s73c83sfg). [The original narrow trial scope](release-evidence/TASK9_20261129/startup-lab/live-trial-proposal.json) records the applied setting and rollback.
+
+An actual idle resume after tuning has **not** yet been measured. Render's Free-plan platform wake time remains outside this application setting. On regression, remove only this new key and redeploy the same commit. The low-traffic throughput trade-off remains; do not assume the startup improvement also improves sustained peak throughput.
+
+Both GitHub workflows passed on `794af3207fe556f8aea9d7b78e5f0d128a179e30`: [backend](https://github.com/jayanthreddy2805/Omoikane-Innovations/actions/runs/46247482208), [frontend](https://github.com/jayanthreddy2805/Omoikane-Innovations/actions/runs/46247482203). Later report updates do not change the tested application or JVM setting.
 
 ## Primary references
 

@@ -1,0 +1,253 @@
+{
+  "checked_date_ist": "2026-11-29",
+  "scope": "Requested single-setting free-plan JVM trial; actual deployed application startup, not an idle-resume comparison",
+  "authorization": "Owner selected free Java startup tuning and requested 'try this'.",
+  "service_id": "srv-dbpjehei0phs73ac8s0g",
+  "deploy": {
+    "commit": {
+      "createdAt": "2026-11-27T22:56:30Z",
+      "id": "93aa7cc3148cfb6781b4e738774ee298af2884ff",
+      "message": "Merge pull request #76 from jayanthreddy2805/fix/rotation-docx-review-20261128\n\nFix tablet landscape hero sizing and search focus after rotation"
+    },
+    "createdAt": "2026-11-29T09:27:35.034655Z",
+    "finishedAt": "2026-11-29T09:29:36.967924Z",
+    "id": "dep-dc5v01l6e07s73c83sfg",
+    "startedAt": "2026-11-29T09:27:35.006225Z",
+    "status": "live",
+    "trigger": "api",
+    "updatedAt": "2026-11-29T09:29:36.968102Z"
+  },
+  "plan": "free",
+  "auto_deploy_trigger": "off",
+  "blueprint": {
+    "isError": false,
+    "autoSync": false,
+    "status": "paused",
+    "id": "exs-dbpive8u01pc738ufdm0"
+  },
+  "environment_change": {
+    "merge": true,
+    "replace": false,
+    "only_key": "JDK_JAVA_OPTIONS",
+    "value": "-XX:TieredStopAtLevel=1",
+    "saved_via": "Render connector",
+    "save_triggered_deploy": true,
+    "manual_second_trigger": false,
+    "other_variable_values_not_requested_or_exported": true
+  },
+  "startup_log_excerpt": [
+    {
+      "timestamp": "2026-11-29T09:28:14.10968032Z",
+      "message": "NOTE: Picked up JDK_JAVA_OPTIONS: -XX:TieredStopAtLevel=1"
+    },
+    {
+      "timestamp": "2026-11-29T09:28:25.475537313Z",
+      "message": "2026-11-29T09:28:25.382Z  INFO 1 --- [omoikane-api] [           main] c.omoikane.api.OmoikaneApiApplication    : Starting OmoikaneApiApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by ? in /app)"
+    },
+    {
+      "timestamp": "2026-11-29T09:28:52.793036976Z",
+      "message": "2026-11-29T09:28:52.790Z  INFO 1 --- [omoikane-api] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 5 migrations (execution time 00:00.303s)"
+    },
+    {
+      "timestamp": "2026-11-29T09:28:52.992885605Z",
+      "message": "2026-11-29T09:28:52.992Z  INFO 1 --- [omoikane-api] [           main] o.f.core.internal.command.DbMigrate      : Schema \"public\" is up to date. No migration necessary."
+    },
+    {
+      "timestamp": "2026-11-29T09:29:32.783466679Z",
+      "message": "2026-11-29T09:29:32.783Z  INFO 1 --- [omoikane-api] [           main] c.omoikane.api.OmoikaneApiApplication    : Started OmoikaneApiApplication in 73.698 seconds (process running for 78.614)"
+    },
+    {
+      "timestamp": "2026-11-29T09:29:37.152445373Z",
+      "message": "\u001b[0;32m\u001b[1m==> \u001b[0m\u001b[1mYour service is live 🎉\u001b[0m"
+    }
+  ],
+  "observed_application_startup": {
+    "before_seconds": 131.501,
+    "after_seconds": 73.698,
+    "reduction_percent": 44,
+    "before_context": "existing Free instance idle resume",
+    "after_context": "same-commit deployment with candidate JVM flag",
+    "after_process_uptime_seconds": 78.614,
+    "actual_idle_resume_after_tuning_measured": false,
+    "not_an_end_to_end_wake_time_guarantee": true
+  },
+  "checks": {
+    "checked_at_utc": "2026-11-29T09:30:50.716582+00:00",
+    "checks": [
+      {
+        "case": "health",
+        "http": 200,
+        "seconds": 5.723,
+        "allow_origin": null,
+        "status": "UP"
+      },
+      {
+        "case": "approved_origin",
+        "http": 200,
+        "seconds": 5.406,
+        "allow_origin": "https://omoikane-innovations-3h7t.vercel.app"
+      },
+      {
+        "case": "untrusted_origin",
+        "http": 403,
+        "seconds": 5.097,
+        "allow_origin": null
+      }
+    ]
+  },
+  "metrics": {
+    "resourceId": "srv-dbpjehei0phs73ac8s0g",
+    "timeRange": {
+      "start": "2026-11-29T09:28:00Z",
+      "end": "2026-11-29T09:30:00Z"
+    },
+    "metrics": [
+      {
+        "type": "cpu_usage",
+        "data": [
+          {
+            "labels": [
+              {
+                "field": "instance",
+                "value": "srv-dbpjehei0phs73ac8s0g-psxcx"
+              },
+              {
+                "field": "service",
+                "value": "srv-dbpjehei0phs73ac8s0g"
+              },
+              {
+                "field": "resource",
+                "value": "srv-dbpjehei0phs73ac8s0g"
+              }
+            ],
+            "unit": "cpu",
+            "values": [
+              {
+                "timestamp": "2026-11-29T09:30:00Z",
+                "value": 0.13417202
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "cpu_limit",
+        "data": [
+          {
+            "labels": [
+              {
+                "field": "instance",
+                "value": "srv-dbpjehei0phs73ac8s0g-psxcx"
+              },
+              {
+                "field": "service",
+                "value": "srv-dbpjehei0phs73ac8s0g"
+              },
+              {
+                "field": "resource",
+                "value": "srv-dbpjehei0phs73ac8s0g"
+              }
+            ],
+            "unit": "cpu",
+            "values": [
+              {
+                "timestamp": "2026-11-29T09:30:00Z",
+                "value": 0.15
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "memory_usage",
+        "data": [
+          {
+            "labels": [
+              {
+                "field": "service",
+                "value": "srv-dbpjehei0phs73ac8s0g"
+              },
+              {
+                "field": "resource",
+                "value": "srv-dbpjehei0phs73ac8s0g"
+              },
+              {
+                "field": "instance",
+                "value": "srv-dbpjehei0phs73ac8s0g-psxcx"
+              }
+            ],
+            "unit": "bytes",
+            "values": [
+              {
+                "timestamp": "2026-11-29T09:29:00Z",
+                "value": 117563390
+              },
+              {
+                "timestamp": "2026-11-29T09:30:00Z",
+                "value": 228237310
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "memory_limit",
+        "data": [
+          {
+            "labels": [
+              {
+                "field": "instance",
+                "value": "srv-dbpjehei0phs73ac8s0g-psxcx"
+              },
+              {
+                "field": "service",
+                "value": "srv-dbpjehei0phs73ac8s0g"
+              },
+              {
+                "field": "resource",
+                "value": "srv-dbpjehei0phs73ac8s0g"
+              }
+            ],
+            "unit": "bytes",
+            "values": [
+              {
+                "timestamp": "2026-11-29T09:30:00Z",
+                "value": 536870900
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "ci": {
+    "workflow_runs": [
+      {
+        "id": 46247482203,
+        "name": "Frontend checks",
+        "status": "completed",
+        "conclusion": "success",
+        "run_number": 204,
+        "jobs_url": "https://api.github.com/repos/jayanthreddy2805/Omoikane-Innovations/actions/runs/46247482203/jobs",
+        "logs_url": "https://api.github.com/repos/jayanthreddy2805/Omoikane-Innovations/actions/runs/46247482203/logs",
+        "workflow_id": 411303017
+      },
+      {
+        "id": 46247482208,
+        "name": "Backend tests",
+        "status": "completed",
+        "conclusion": "success",
+        "run_number": 72,
+        "jobs_url": "https://api.github.com/repos/jayanthreddy2805/Omoikane-Innovations/actions/runs/46247482208/jobs",
+        "logs_url": "https://api.github.com/repos/jayanthreddy2805/Omoikane-Innovations/actions/runs/46247482208/logs",
+        "workflow_id": 404931424
+      }
+    ]
+  },
+  "application_commit_unchanged": true,
+  "new_schema_migrations_applied": false,
+  "live_form_submissions": 0,
+  "provider_emails_sent": 0,
+  "plan_upgraded": false,
+  "pr_merged": false
+}

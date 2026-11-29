@@ -1,5 +1,5 @@
 {
-  "status": "prepared_for_user_requested_trial",
+  "status": "applied_deployment_startup_verified_idle_resume_not_measured",
   "service_id": "srv-dbpjehei0phs73ac8s0g",
   "live_commit": "93aa7cc3148cfb6781b4e738774ee298af2884ff",
   "plan": "free",
@@ -34,5 +34,7 @@
     "-XX:MaxRAM=512m",
     "-XX:ActiveProcessorCount=1"
   ],
-  "actual_live_after_change_seconds": null
+  "actual_live_after_change_seconds": 73.698,
+  "actual_deploy_id": "dep-dc5v01l6e07s73c83sfg",
+  "receipt": "render-live-verification.json"
 }
