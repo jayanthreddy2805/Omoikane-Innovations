@@ -20,7 +20,7 @@ const DISCIPLINES = [
     number: "03",
     title: "Electrical Engineering",
     description: "Avionics, PCB architecture, RF systems, and product validation.",
-    href: "/careers/electronics",
+    href: "/careers/electrical",
   },
 ];
 

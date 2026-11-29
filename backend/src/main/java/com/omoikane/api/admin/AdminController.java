@@ -5,14 +5,21 @@ import com.omoikane.api.careers.CareerApplication;
 import com.omoikane.api.contact.ContactSubmission;
 import com.omoikane.api.careers.CareerApplicationRepository;
 import com.omoikane.api.contact.ContactSubmissionRepository;
+import com.omoikane.api.email.EmailDeliveryJob;
+import com.omoikane.api.email.EmailDeliveryJobRepository;
+import com.omoikane.api.email.EmailOutbox;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -24,25 +31,42 @@ import java.util.stream.Collectors;
 
 /**
  * Secured management endpoints for administrators and managers
- * to review contact form enquiries, job applications, and download candidate resumes.
+ * to review contact form enquiries, job applications, download resumes,
+ * and inspect or retry outbox email delivery jobs.
  */
 @RestController
 @RequestMapping("/api/admin")
 public class AdminController {
 
     private static final Logger log = LoggerFactory.getLogger(AdminController.class);
+    private static final int DEFAULT_PAGE_SIZE = 50;
+    private static final int MAX_PAGE_SIZE = 200;
 
     private final ContactSubmissionRepository contactRepository;
     private final CareerApplicationRepository careerRepository;
+    private final EmailDeliveryJobRepository emailJobRepository;
+    private final EmailOutbox emailOutbox;
     private final String adminSecretKey;
+
+    @Autowired
+    public AdminController(
+            ContactSubmissionRepository contactRepository,
+            CareerApplicationRepository careerRepository,
+            EmailDeliveryJobRepository emailJobRepository,
+            EmailOutbox emailOutbox,
+            @Value("${app.admin.secret-key:}") String adminSecretKey) {
+        this.contactRepository = contactRepository;
+        this.careerRepository = careerRepository;
+        this.emailJobRepository = emailJobRepository;
+        this.emailOutbox = emailOutbox;
+        this.adminSecretKey = adminSecretKey != null ? adminSecretKey.trim() : "";
+    }
 
     public AdminController(
             ContactSubmissionRepository contactRepository,
             CareerApplicationRepository careerRepository,
-            @Value("${app.admin.secret-key:}") String adminSecretKey) {
-        this.contactRepository = contactRepository;
-        this.careerRepository = careerRepository;
-        this.adminSecretKey = adminSecretKey != null ? adminSecretKey.trim() : "";
+            String adminSecretKey) {
+        this(contactRepository, careerRepository, null, null, adminSecretKey);
     }
 
     private void authenticate(String headerKey) {
@@ -69,18 +93,31 @@ public class AdminController {
 
     @GetMapping("/contacts")
     public ResponseEntity<List<ContactSubmission>> getContacts(
-            @RequestHeader(value = "X-Admin-Key", required = false) String headerKey) {
+            @RequestHeader(value = "X-Admin-Key", required = false) String headerKey,
+            @RequestParam(value = "page", required = false) Integer page,
+            @RequestParam(value = "size", required = false) Integer size) {
         authenticate(headerKey);
-        return ResponseEntity.ok(contactRepository.findAllByOrderByCreatedAtDesc());
+        if (page == null && size == null) {
+            return ResponseEntity.ok(contactRepository.findAllByOrderByCreatedAtDesc());
+        }
+        Pageable pageable = PageRequest.of(
+                Math.max(0, page != null ? page : 0),
+                Math.clamp(size != null ? size : DEFAULT_PAGE_SIZE, 1, MAX_PAGE_SIZE)
+        );
+        return ResponseEntity.ok(contactRepository.findAllByOrderByCreatedAtDesc(pageable));
     }
 
     @DeleteMapping("/contacts/{id}")
+    @Transactional
     public ResponseEntity<Map<String, Object>> deleteContact(
             @PathVariable Long id,
             @RequestHeader(value = "X-Admin-Key", required = false) String headerKey) {
         authenticate(headerKey);
         if (!contactRepository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Submission not found");
+        }
+        if (emailJobRepository != null) {
+            emailJobRepository.deleteByKindPrefixAndSubmissionId("CONTACT_%", id);
         }
         contactRepository.deleteById(id);
         log.info("Contact submission [id={}] deleted by admin", id);
@@ -91,10 +128,16 @@ public class AdminController {
 
     @GetMapping("/careers")
     public ResponseEntity<List<CareerApplicationSummary>> getCareers(
-            @RequestHeader(value = "X-Admin-Key", required = false) String headerKey) {
+            @RequestHeader(value = "X-Admin-Key", required = false) String headerKey,
+            @RequestParam(value = "page", required = false) Integer page,
+            @RequestParam(value = "size", required = false) Integer size) {
         authenticate(headerKey);
-        List<CareerApplicationSummary> summaries = careerRepository.findApplicationSummaries()
-                .stream()
+        var rows = (page == null && size == null)
+                ? careerRepository.findApplicationSummaries()
+                : careerRepository.findApplicationSummaries(PageRequest.of(
+                        Math.max(0, page != null ? page : 0),
+                        Math.clamp(size != null ? size : DEFAULT_PAGE_SIZE, 1, MAX_PAGE_SIZE)));
+        List<CareerApplicationSummary> summaries = rows.stream()
                 .map(CareerApplicationSummary::fromProjection)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(summaries);
@@ -134,6 +177,7 @@ public class AdminController {
     }
 
     @DeleteMapping("/careers/{id}")
+    @Transactional
     public ResponseEntity<Map<String, Object>> deleteCareer(
             @PathVariable Long id,
             @RequestHeader(value = "X-Admin-Key", required = false) String headerKey) {
@@ -141,8 +185,45 @@ public class AdminController {
         if (!careerRepository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Application not found");
         }
+        if (emailJobRepository != null) {
+            emailJobRepository.deleteByKindPrefixAndSubmissionId("CAREER_%", id);
+        }
         careerRepository.deleteById(id);
         log.info("Career application [id={}] deleted by admin", id);
         return ResponseEntity.ok(Map.of("success", true, "message", "Application deleted"));
+    }
+
+    // ── Outbox Email Jobs ──
+
+    @GetMapping("/email-jobs")
+    public ResponseEntity<List<Map<String, Object>>> getPendingOrFailedEmailJobs(
+            @RequestHeader(value = "X-Admin-Key", required = false) String headerKey) {
+        authenticate(headerKey);
+        if (emailJobRepository == null) {
+            return ResponseEntity.ok(List.of());
+        }
+        List<EmailDeliveryJob> jobs = emailJobRepository.findTop50ByStatusInOrderByCreatedAtDescIdDesc(
+                List.of("FAILED", "PENDING", "PROCESSING"));
+        List<Map<String, Object>> result = jobs.stream()
+                .map(job -> Map.<String, Object>of(
+                        "id", job.getId(),
+                        "kind", job.getKind(),
+                        "submissionId", job.getSubmissionId(),
+                        "status", job.getStatus(),
+                        "attempts", job.getAttempts(),
+                        "nextAttemptAt", job.getNextAttemptAt().toString()))
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(result);
+    }
+
+    @PostMapping("/email-jobs/{id}/retry")
+    public ResponseEntity<Map<String, Object>> retryFailedEmailJob(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-Admin-Key", required = false) String headerKey) {
+        authenticate(headerKey);
+        if (emailOutbox == null || !emailOutbox.retryFailedJob(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed email job not found");
+        }
+        return ResponseEntity.ok(Map.of("success", true, "message", "Email delivery job queued for retry"));
     }
 }

@@ -1,5 +1,5 @@
 import Image, { getImageProps } from "next/image";
-import Link from "next/link";
+import Link from "@/components/shared/IntentLink";
 import styles from "./HeroBanner.module.css";
 
 export function HomeHeroBanner() {

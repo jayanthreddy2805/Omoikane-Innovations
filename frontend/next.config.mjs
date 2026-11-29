@@ -36,7 +36,9 @@ const nextConfig = {
       { source: "/about-us", destination: "/about", permanent: true },
       { source: "/contact-us", destination: "/contact", permanent: true },
       { source: "/software-development", destination: "/careers/software", permanent: true },
-      { source: "/electronics", destination: "/careers/electronics", permanent: true },
+      { source: "/electronics", destination: "/careers/electrical", permanent: true },
+      { source: "/careers/electronics", destination: "/careers/electrical", permanent: true },
+      { source: "/services/electronics", destination: "/services/electrical", permanent: true },
       { source: "/mechanical", destination: "/careers/mechanical", permanent: true },
       { source: "/services", destination: "/expertise", permanent: true },
       { source: "/technology", destination: "/expertise", permanent: true },
@@ -56,6 +58,8 @@ const nextConfig = {
         source: "/:path*",
         headers: [
           { key: "Content-Security-Policy", value: contentSecurityPolicy },
+          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "X-Content-Type-Options", value: "nosniff" },
@@ -68,6 +72,10 @@ const nextConfig = {
       },
       {
         source: "/videos/:path*",
+        headers: [{ key: "Cache-Control", value: publicMediaCache }],
+      },
+      {
+        source: "/flags/:path*",
         headers: [{ key: "Cache-Control", value: publicMediaCache }],
       },
       {

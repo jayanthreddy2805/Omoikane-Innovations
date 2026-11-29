@@ -104,8 +104,10 @@ export default function InternationalPhoneInput({
       
       const parsed = parsePhoneNumberFromString(stripped, c.code);
       if (parsed && onChange) {
-        onChange(parsed.format('E.164'));
+        onChange(parsed.isValid() ? parsed.format('E.164') : formatted);
         setIsValid(parsed.isValid());
+      } else if (!stripped) {
+        setIsValid(true);
       }
     }
     
@@ -132,13 +134,14 @@ export default function InternationalPhoneInput({
 
     // Provide E.164 string to parent
     const parsed = parsePhoneNumberFromString(formatted, country);
-    if (onChange) {
-      if (parsed && parsed.isValid()) {
-        onChange(parsed.format('E.164'));
-        setIsValid(true);
-      } else {
-        onChange(formatted); // emit the unvalidated/incomplete string
-      }
+    if (!formatted.trim()) {
+      setIsValid(true);
+      onChange?.('');
+    } else if (parsed && parsed.isValid()) {
+      onChange?.(parsed.format('E.164'));
+      setIsValid(true);
+    } else {
+      onChange?.(formatted); // emit the unvalidated/incomplete string
     }
   };
 
@@ -172,7 +175,7 @@ export default function InternationalPhoneInput({
           onClick={() => !disabled && setIsDropdownOpen(!isDropdownOpen)}
           aria-expanded={isDropdownOpen}
           aria-haspopup="listbox"
-          aria-controls={`${id}-country-list`}
+          aria-controls={isDropdownOpen ? `${id}-country-list` : undefined}
           aria-label={`Select country +${getCountryCallingCode(country)}`}
           disabled={disabled}
         >

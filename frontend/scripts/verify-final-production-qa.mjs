@@ -10,7 +10,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const { default: AxeBuilder } = require(process.env.AXE_MODULE || '@axe-core/playwright');
 const origin = 'http://127.0.0.1:3037';
 const paths = process.env.QA_PATHS ? JSON.parse(process.env.QA_PATHS) : ['/', '/about', '/expertise', '/work', '/leadership',
-  '/careers/software', '/careers/mechanical', '/careers/electronics',
+  '/careers/software', '/careers/mechanical', '/careers/electrical',
   '/contact', '/apply', '/privacy', '/terms'];
 const widths = process.env.QA_WIDTHS ? JSON.parse(process.env.QA_WIDTHS) : [320, 375, 390, 414, 768, 960, 1440];
 const output = process.env.QA_OUTPUT_DIR || 'qa-final-production';

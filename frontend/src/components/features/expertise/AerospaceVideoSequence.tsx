@@ -199,12 +199,9 @@ export default function AerospaceVideoSequence({
   useEffect(() => {
     if (!active || !inView || reducedMotion || !pageVisible) {
       timelineRef.current?.pause();
-      pausedTimeRef.current = videoRefs.current[activeClipRef.current]?.currentTime || 0;
-      videoRefs.current.forEach(video => {
-        if (!video) return;
-        video.pause();
-        if (video.hasAttribute('src')) { video.removeAttribute('src'); video.load(); }
-      });
+      const currentVideo = videoRefs.current[activeClipRef.current];
+      pausedTimeRef.current = currentVideo?.currentTime || 0;
+      currentVideo?.pause();
       return;
     }
     if (active && playedRef.current) {

@@ -38,6 +38,7 @@ public class CareerApplication {
     @Column(name = "resume_content_type", nullable = false, length = 100)
     private String resumeContentType;
 
+    @Basic(fetch = FetchType.LAZY)
     @Column(name = "resume_data", columnDefinition = "bytea", nullable = false)
     private byte[] resumeData;
 

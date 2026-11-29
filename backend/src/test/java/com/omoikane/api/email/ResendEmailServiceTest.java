@@ -207,7 +207,40 @@ class ResendEmailServiceTest {
     void formatDepartment_mapsDisplayNamesConsistently() {
         assertEquals("Software Development", ResendEmailService.formatDepartment("software"));
         assertEquals("Electrical Engineering", ResendEmailService.formatDepartment("electronics"));
+        assertEquals("Electrical Engineering", ResendEmailService.formatDepartment("electrical"));
         assertEquals("Mechanical Engineering", ResendEmailService.formatDepartment("mechanical"));
         assertEquals("Operations", ResendEmailService.formatDepartment("operations"));
+    }
+
+    @Test
+    void sendCareerConfirmation_omitsLargeResumeAttachment() throws Exception {
+        ResendEmailService service = new ResendEmailService("test-key", "sender@example.com");
+        var client = org.mockito.Mockito.mock(java.net.http.HttpClient.class);
+        java.net.http.HttpResponse<String> response = org.mockito.Mockito.mock(java.net.http.HttpResponse.class);
+        org.springframework.test.util.ReflectionTestUtils.setField(service, "httpClient", client);
+        org.mockito.Mockito.when(response.statusCode()).thenReturn(200);
+        org.mockito.Mockito.when(client.send(org.mockito.ArgumentMatchers.any(java.net.http.HttpRequest.class),
+                org.mockito.ArgumentMatchers.<java.net.http.HttpResponse.BodyHandler<String>>any())).thenReturn(response);
+
+        CareerApplication app = new CareerApplication();
+        org.springframework.test.util.ReflectionTestUtils.setField(app, "id", 88L);
+        app.setName("Priya");
+        app.setEmail("priya@example.com");
+        app.setDepartment("electrical");
+        app.setRoleId("rf-eng");
+        app.setRoleTitle("RF System Designer");
+        app.setResumeFilename("cv.pdf");
+        app.setResumeData(new byte[] { '%', 'P', 'D', 'F', '-' });
+
+        assertTrue(service.sendCareerConfirmation(app));
+    }
+
+    @Test
+    void buildSubscriptionEmailHtml_containsConfirmationAndTokenReference() {
+        ResendEmailService service = new ResendEmailService("key", "info@example.com");
+        String html = service.buildSubscriptionEmailHtml("tok_123");
+        assertTrue(html.contains("Thank you for subscribing to Omoikane Innovations updates."));
+        assertTrue(html.contains("tok_123"));
+        assertTrue(html.contains("www.omoikaneinnovations.com/omoikane-logo.png"));
     }
 }

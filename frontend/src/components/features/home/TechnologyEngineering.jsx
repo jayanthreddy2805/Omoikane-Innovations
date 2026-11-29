@@ -39,8 +39,7 @@ const DISCIPLINES = [
 export default function TechnologyEngineering() {
   const [activeMobileIndex, setActiveMobileIndex] = useState(null);
 
-  const handleCellClick = (index, force = false) => {
-    if (!force && window.matchMedia("(hover: hover)").matches) return;
+  const handleCellClick = (index) => {
     setActiveMobileIndex((prev) => (prev === index ? null : index));
   };
 
@@ -70,26 +69,20 @@ export default function TechnologyEngineering() {
             const isActive = activeMobileIndex === index;
 
             return (
-              <div
+              <button
                 key={discipline.number}
+                type="button"
                 className={`${styles.cell} ${isActive ? styles.cellActive : ""}`}
                 onClick={() => handleCellClick(index)}
-                tabIndex={0}
-                role="button"
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    handleCellClick(index, true);
-                  }
-                }}
+                aria-expanded={isActive}
               >
                 <span className={styles.number}>{discipline.number}</span>
 
-                <div className={styles.textContainer}>
-                  <h3 className={styles.name}>{discipline.name}</h3>
-                  <p className={styles.description} data-type-role="desc">{discipline.description}</p>
-                </div>
-              </div>
+                <span className={styles.textContainer}>
+                  <span className={styles.name}>{discipline.name}</span>
+                  <span className={styles.description} data-type-role="desc">{discipline.description}</span>
+                </span>
+              </button>
             );
           })}
         </div>

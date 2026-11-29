@@ -1,17 +1,11 @@
 "use client";
 
 import React, { useState, useRef } from 'react';
-import Link from 'next/link';
+import Link from '@/components/shared/IntentLink';
+import { API_BASE_URL } from '@/lib/apiBaseUrl';
 import SubmitButton from '@/components/shared/SubmitButton';
 import InternationalPhoneInput from '@/components/shared/InternationalPhoneInput';
 import styles from './ContactForm.module.css';
-
-/**
- * API base URL — uses Next.js public env variable if set,
- * defaults to localhost:8080 for local development.
- */
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ||
-  (process.env.NODE_ENV === 'development' ? 'http://localhost:8080' : 'https://omoikane-api.onrender.com');
 
 export default function ContactForm({ onSuccess, query = {} }) {
   const enquirySubject = (typeof query.subject === 'string' ? query.subject : '').trim().slice(0, 120) || '';

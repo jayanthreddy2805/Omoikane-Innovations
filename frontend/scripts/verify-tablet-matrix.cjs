@@ -3,7 +3,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const {spawn}=require('node:child_process');const fs=require('node:fs');const vm=require('node:vm');
 const audit=fs.readFileSync('scripts/audit-responsive-visual.cjs','utf8');
 const devices=vm.runInNewContext(audit.slice(audit.indexOf('const devices ='),audit.indexOf('const routes ='))+'devices',{process:{env:{}}});
-const routes=(process.env.ROUTES || '/,/expertise,/leadership,/work,/about,/contact,/careers/software,/careers/mechanical,/careers/electronics,/apply').split(',');
+const routes=(process.env.ROUTES || '/,/expertise,/leadership,/work,/about,/contact,/careers/software,/careers/mechanical,/careers/electrical,/apply').split(',');
 const out=process.env.OUT || 'RESPONSIVE_QA/TABLET_REFINEMENT_20261127/matrix-run';fs.mkdirSync(out,{recursive:true});
 const base='http://127.0.0.1:3139';const rows=[],failures=[];
 const wait=ms=>new Promise(r=>setTimeout(r,ms));

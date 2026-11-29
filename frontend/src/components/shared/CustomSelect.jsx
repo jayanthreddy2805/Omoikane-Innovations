@@ -75,7 +75,7 @@ export default function CustomSelect({ options, value, onChange, placeholder = "
         role="combobox"
         aria-expanded={isOpen}
         aria-haspopup="listbox"
-        aria-controls={listboxId}
+        aria-controls={isOpen ? listboxId : undefined}
         aria-labelledby={labelledBy}
         aria-activedescendant={isOpen && focusedIndex >= 0 ? `${listboxId}-option-${focusedIndex}` : undefined}
       >

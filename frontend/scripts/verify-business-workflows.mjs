@@ -46,7 +46,7 @@ try {
 
   await page.goto(origin+'/apply?dept=INVALID&role=INVALID');
   assert.match(await page.locator('#af-role').innerText(),/Other/);
-  await page.goto(origin+'/apply?dept=electronics&role=prod-eng-elec');
+  await page.goto(origin+'/apply?dept=electrical&role=prod-eng-elec');
   assert.match(await page.locator('#af-role').innerText(),/Product Engineer/);
   await page.locator('#af-role').focus();await page.keyboard.press('ArrowDown');await page.keyboard.press('Home');await page.keyboard.press('Escape');
   await page.locator('#af-name').fill('Application fixture');await page.locator('#af-email').fill('applicant@example.com');await page.locator('#af-message').fill('Synthetic cover letter');

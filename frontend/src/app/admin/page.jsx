@@ -1,16 +1,15 @@
 'use client';
 
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { Activity, AlertTriangle, BriefcaseBusiness, Eye, EyeOff, FileText, LockKeyhole, Mail, Phone } from 'lucide-react';
+import { API_BASE_URL } from '@/lib/apiBaseUrl';
 import styles from './admin.module.css';
 import AccessibleDialog from '@/components/shared/AccessibleDialog';
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL?.trim().replace(/\/+$/, '') ||
-  (process.env.NODE_ENV === 'development' ? 'http://localhost:8080' : 'https://omoikane-api.onrender.com');
 
 const DEPARTMENT_LABELS = {
   software: 'Software Development',
   electronics: 'Electrical Engineering',
+  electrical: 'Electrical Engineering',
   mechanical: 'Mechanical Engineering',
 };
 
@@ -39,10 +38,18 @@ export default function AdminDashboardPage() {
   const [selectedDetail, setSelectedDetail] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null); // { type: 'contact' | 'career', item }
   const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
   const [copiedId, setCopiedId] = useState(null);
   const [downloadError, setDownloadError] = useState('');
   const [downloadingId, setDownloadingId] = useState(null);
   const [dataError, setDataError] = useState('');
+  const copyTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const loadData = useCallback(async (keyToUse) => {
     setIsLoading(true);
@@ -115,6 +122,7 @@ export default function AdminDashboardPage() {
     setCareers([]);
     setSelectedDetail(null);
     setDeleteTarget(null);
+    setDeleteError('');
     setDownloadError('');
     setDataError('');
   };
@@ -154,6 +162,7 @@ export default function AdminDashboardPage() {
   const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
     setIsDeleting(true);
+    setDeleteError('');
     const { type, item } = deleteTarget;
 
     try {
@@ -174,24 +183,29 @@ export default function AdminDashboardPage() {
           setCareers((prev) => prev.filter((c) => c.id !== item.id));
         }
 
-        if (selectedDetail?.data?.id === item.id) {
+        if (selectedDetail?.data?.id === item.id && selectedDetail?.type === type) {
           setSelectedDetail(null);
         }
         setDeleteTarget(null);
       } else {
-        alert('Failed to delete item. Server returned an error.');
+        setDeleteError('Failed to delete record. Please verify your session and try again.');
       }
-    } catch (err) {
-      alert('Network error while deleting item.');
+    } catch {
+      setDeleteError('Network error while deleting record. Please check your connection.');
     } finally {
       setIsDeleting(false);
     }
   };
 
-  const copyToClipboard = (text, id) => {
-    navigator.clipboard.writeText(text);
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 2000);
+  const copyToClipboard = async (text, id) => {
+    try {
+      await navigator.clipboard?.writeText(text);
+      setCopiedId(id);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopiedId(null), 2000);
+    } catch {
+      setDataError('Unable to copy to clipboard in this browser context.');
+    }
   };
 
   const formatDate = (dateStr) => {
@@ -243,7 +257,8 @@ export default function AdminDashboardPage() {
   const filteredCareers = useMemo(() => {
     let result = careers;
     if (deptFilter !== 'all') {
-      result = result.filter((c) => c.department?.toLowerCase() === deptFilter.toLowerCase());
+      const normalize = (d) => (d?.toLowerCase() === 'electrical' ? 'electronics' : d?.toLowerCase());
+      result = result.filter((c) => normalize(c.department) === normalize(deptFilter));
     }
     if (searchTerm.trim()) {
       const term = searchTerm.toLowerCase();
@@ -732,8 +747,8 @@ export default function AdminDashboardPage() {
           MNC DELETE CONFIRMATION DIALOG (PROMINENT & SAFE)
       ───────────────────────────────────────────────────────────── */}
       {deleteTarget && (
-        <div className={styles.modalBackdrop} onClick={() => !isDeleting && setDeleteTarget(null)}>
-          <AccessibleDialog className={styles.deleteConfirmCard} labelledBy="delete-record-title" onClose={() => { if (!isDeleting) setDeleteTarget(null); }}>
+        <div className={styles.modalBackdrop} onClick={() => { if (!isDeleting) { setDeleteError(''); setDeleteTarget(null); } }}>
+          <AccessibleDialog className={styles.deleteConfirmCard} labelledBy="delete-record-title" onClose={() => { if (!isDeleting) { setDeleteError(''); setDeleteTarget(null); } }}>
             <div className={styles.dangerIconBadge}><AlertTriangle aria-hidden="true" /></div>
 
             <h3 id="delete-record-title" className={styles.deleteModalTitle}>
@@ -770,11 +785,13 @@ export default function AdminDashboardPage() {
               )}
             </div>
 
+            {deleteError && <p className={styles.errorBanner} role="alert">{deleteError}</p>}
+
             <div className={styles.deleteModalActions}>
               <button
                 type="button"
                 disabled={isDeleting}
-                onClick={() => setDeleteTarget(null)}
+                onClick={() => { setDeleteError(''); setDeleteTarget(null); }}
                 className={styles.cancelModalBtn}
               >
                 Cancel

@@ -1,8 +1,10 @@
 package com.omoikane.api.email;
 import com.omoikane.api.contact.ContactSubmissionRepository;
 import com.omoikane.api.careers.CareerApplicationRepository;
+import com.omoikane.api.subscription.EmailSubscriberRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.*;
 import org.springframework.stereotype.Component;
@@ -15,7 +17,17 @@ public class EmailDeliveryWorker {
     private final ResendEmailService email;
     private final ContactSubmissionRepository contacts;
     private final CareerApplicationRepository careers;
-    public EmailDeliveryWorker(EmailOutbox outbox,ResendEmailService email,ContactSubmissionRepository contacts,CareerApplicationRepository careers){this.outbox=outbox;this.email=email;this.contacts=contacts;this.careers=careers;}
+    private final EmailSubscriberRepository subscribers;
+
+    @Autowired
+    public EmailDeliveryWorker(EmailOutbox outbox,ResendEmailService email,ContactSubmissionRepository contacts,CareerApplicationRepository careers,EmailSubscriberRepository subscribers){
+        this.outbox=outbox;this.email=email;this.contacts=contacts;this.careers=careers;this.subscribers=subscribers;
+    }
+
+    public EmailDeliveryWorker(EmailOutbox outbox,ResendEmailService email,ContactSubmissionRepository contacts,CareerApplicationRepository careers){
+        this(outbox,email,contacts,careers,null);
+    }
+
     @Scheduled(fixedDelayString="${app.email.poll-ms:5000}",initialDelayString="${app.email.initial-delay-ms:10000}")
     public void poll(){
         if(!email.isConfigured())return; // Retain pending jobs until configuration is supplied.
@@ -37,7 +49,17 @@ public class EmailDeliveryWorker {
             }
             return email.sendAdminContactAlert(contact);
         }
+        if("SUBSCRIPTION_CONFIRMATION".equals(job.getKind())){
+            if(subscribers==null)return false;
+            var found=subscribers.findById(job.getSubmissionId());if(found.isEmpty())return false;
+            return email.sendSubscriptionConfirmation(found.get());
+        }
+        if("CAREER_CONFIRMATION".equals(job.getKind())){
+            var meta=careers.findConfirmationMetadataById(job.getSubmissionId());
+            if(meta.isPresent())return email.sendCareerConfirmation(meta.get());
+            return false;
+        }
         var found=careers.findById(job.getSubmissionId());if(found.isEmpty())return false;
-        return "CAREER_CONFIRMATION".equals(job.getKind())?email.sendCareerConfirmation(found.get()):email.sendAdminCareerAlert(found.get());
+        return email.sendAdminCareerAlert(found.get());
     }
 }

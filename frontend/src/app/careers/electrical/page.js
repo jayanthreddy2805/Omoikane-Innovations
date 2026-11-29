@@ -111,8 +111,9 @@ export default function ElectricalCareers() {
     heroVisual: "/images/careers/electronics/hero.jpg",
     roles: electricalRoles,
     categoryLabel: "ELECTRICAL",
-    theme: "electronics"
+    theme: "electrical"
   };
 
   return <CareerTemplate data={electricalData} />;
 }
+

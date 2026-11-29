@@ -35,7 +35,12 @@ export const metadata = {
   ),
   applicationName: "Omoikane Innovations",
   metadataBase: new URL(SITE_URL),
-  icons: { icon: "/omoikane-logo.png" },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.png", type: "image/png" },
+    ],
+  },
 };
 
 export default function RootLayout({ children }) {

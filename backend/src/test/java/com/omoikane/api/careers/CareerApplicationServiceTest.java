@@ -231,7 +231,7 @@ class CareerApplicationServiceTest {
 
         CareerApplication result = service.processApplication(req);
         assertEquals("mech-design", result.getRoleId());
-        assertEquals("3D & 2D Mechanical Design", result.getRoleTitle());
+        assertEquals("3D & 2D Mechanical Design Engineer", result.getRoleTitle());
     }
 
     @Test
@@ -248,7 +248,34 @@ class CareerApplicationServiceTest {
 
         CareerApplication result = service.processApplication(req);
         assertEquals("rf-eng", result.getRoleId());
-        assertEquals("RF & Communications", result.getRoleTitle());
+        assertEquals("RF System Designer", result.getRoleTitle());
+    }
+
+    @Test
+    void processApplication_normalizesElectricalAliasAndSplitOtherRoles() throws IOException {
+        when(repository.save(any(CareerApplication.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        CareerApplicationRequest electricalReq = new CareerApplicationRequest();
+        electricalReq.setName("Ananya");
+        electricalReq.setEmail("ananya@example.com");
+        electricalReq.setDepartment("electrical");
+        electricalReq.setRole("pcb-eng");
+        electricalReq.setMessage("PCB portfolio");
+        electricalReq.setResume(new MockMultipartFile("resume", "cv.pdf", "application/pdf", VALID_PDF_BYTES));
+        CareerApplication elecSaved = service.processApplication(electricalReq);
+        assertEquals("electronics", elecSaved.getDepartment());
+        assertEquals("PCB Design Engineer", elecSaved.getRoleTitle());
+
+        CareerApplicationRequest otherMechReq = new CareerApplicationRequest();
+        otherMechReq.setName("Rohan");
+        otherMechReq.setEmail("rohan@example.com");
+        otherMechReq.setRole("other-mechanical");
+        otherMechReq.setMessage("Structural consulting");
+        otherMechReq.setResume(new MockMultipartFile("resume", "cv.pdf", "application/pdf", VALID_PDF_BYTES));
+        CareerApplication otherMechSaved = service.processApplication(otherMechReq);
+        assertEquals("mechanical", otherMechSaved.getDepartment());
+        assertEquals("other", otherMechSaved.getRoleId());
+        assertEquals("Other", otherMechSaved.getRoleTitle());
     }
 
     @Test

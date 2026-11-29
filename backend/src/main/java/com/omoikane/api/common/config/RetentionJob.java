@@ -25,7 +25,11 @@ public class RetentionJob {
     @Scheduled(cron = "${app.retention.cron:0 0 2 * * *}", zone = "UTC")
     @Transactional
     public void purgeExpired() {
-        jdbc.update("DELETE FROM contact_submissions WHERE created_at < ?", OffsetDateTime.now().minusDays(contactDays));
-        jdbc.update("DELETE FROM career_applications WHERE created_at < ?", OffsetDateTime.now().minusDays(applicationDays));
+        OffsetDateTime contactCutoff = OffsetDateTime.now().minusDays(contactDays);
+        OffsetDateTime applicationCutoff = OffsetDateTime.now().minusDays(applicationDays);
+        jdbc.update("DELETE FROM email_delivery_jobs WHERE kind LIKE 'CONTACT_%' AND submission_id IN (SELECT id FROM contact_submissions WHERE created_at < ?)", contactCutoff);
+        jdbc.update("DELETE FROM contact_submissions WHERE created_at < ?", contactCutoff);
+        jdbc.update("DELETE FROM email_delivery_jobs WHERE kind LIKE 'CAREER_%' AND submission_id IN (SELECT id FROM career_applications WHERE created_at < ?)", applicationCutoff);
+        jdbc.update("DELETE FROM career_applications WHERE created_at < ?", applicationCutoff);
     }
 }

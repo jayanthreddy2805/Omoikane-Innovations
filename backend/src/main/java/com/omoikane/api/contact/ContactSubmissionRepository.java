@@ -1,5 +1,6 @@
 package com.omoikane.api.contact;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -10,6 +11,7 @@ import java.util.List;
 @Repository
 public interface ContactSubmissionRepository extends JpaRepository<ContactSubmission, Long> {
     List<ContactSubmission> findAllByOrderByCreatedAtDesc();
+    List<ContactSubmission> findAllByOrderByCreatedAtDesc(Pageable pageable);
 
     @Query("select case when count(c) > 0 then true else false end from ContactSubmission c " +
             "where lower(trim(c.email)) = :email and coalesce(trim(c.phone), '') = :phone")

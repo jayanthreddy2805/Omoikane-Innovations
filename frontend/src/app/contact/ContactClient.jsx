@@ -27,24 +27,6 @@ function FadeUp({ children, delay = 0, className = '' }) {
   );
 }
 
-/* ── Masked text reveal ── */
-function RevealLine({ children, delay = 0, className = '' }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: '-40px' });
-  return (
-    <div ref={ref} style={{ overflow: 'hidden' }}>
-      <motion.div
-        className={className}
-        initial={{ y: '105%', opacity: 0 }}
-        animate={inView ? { y: 0, opacity: 1 } : {}}
-        transition={{ duration: 0.9, ease: EASE, delay }}
-      >
-        {children}
-      </motion.div>
-    </div>
-  );
-}
-
 export default function ContactPage({ query }) {
   const [isSubmitted, setIsSubmitted] = useState(false);
   useEffect(() => {

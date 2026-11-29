@@ -4,6 +4,7 @@ import Link from "@/components/shared/IntentLink";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { m as motion, AnimatePresence } from "framer-motion";
+import useReducedMotionPreference from "@/hooks/useReducedMotionPreference";
 import styles from "./Header.module.css";
 
 // ─── Search index — all searchable pages ──────────────────────────
@@ -15,7 +16,7 @@ const SEARCH_INDEX = [
   { title: "Leadership", desc: "Leadership philosophy, engineering teams, and operational approach", href: "/leadership" },
   { title: "Contact", desc: "Get in touch with the Omoikane team", href: "/contact" },
   { title: "Software Development", desc: "Full-stack web, distributed systems, AI & cloud platforms", href: "/services/software" },
-  { title: "Electrical Engineering", desc: "Hardware, PCB design, RF & embedded systems", href: "/services/electronics" },
+  { title: "Electrical Engineering", desc: "Hardware, PCB design, RF & embedded systems", href: "/services/electrical" },
   { title: "Mechanical Engineering", desc: "CAD design, structural analysis, simulation & thermal engineering", href: "/services/mechanical" },
   { title: "OFC-X Flight Controller", desc: "STM32 / AT32 MCU flight control platform for autonomous UAVs", href: "/work#ofc-x" },
   { title: "OESC-60 / OESC-100 Motor Controller", desc: "60A / 100A 4-in-1 electronic speed controller platform for multirotor propulsion", href: "/work#oesc" },
@@ -25,7 +26,7 @@ const SEARCH_INDEX = [
   { title: "Defense Systems", desc: "Secure communications, autonomous surveillance, rugged electronics", href: "/expertise#defense" },
   { title: "Software Development Careers", desc: "React, Next.js, Python, AI Developer, Embedded Firmware roles", href: "/careers/software" },
   { title: "Mechanical Engineering Careers", desc: "CAD, structural analysis, assembly engineering roles", href: "/careers/mechanical" },
-  { title: "Electrical Engineering Careers", desc: "Hardware, RF & embedded systems engineering roles", href: "/careers/electronics" },
+  { title: "Electrical Engineering Careers", desc: "Hardware, RF & embedded systems engineering roles", href: "/careers/electrical" },
   { title: "Apply", desc: "Submit your application and resume to Omoikane Innovations", href: "/apply" },
   { title: "FAQ", desc: "Frequently asked questions about engineering, products and standards", href: "/about#faq" },
   { title: "Privacy Notice", desc: "How Omoikane Innovations handles website information", href: "/privacy" },
@@ -45,7 +46,7 @@ const NAV_LINKS = [
     dropdown: [
       { title: "Software Development", desc: "Software, AI & real-time systems", href: "/careers/software" },
       { title: "Mechanical Engineering", desc: "Product, structures & integration", href: "/careers/mechanical" },
-      { title: "Electrical Engineering", desc: "Hardware, RF & embedded systems", href: "/careers/electronics" },
+      { title: "Electrical Engineering", desc: "Hardware, RF & embedded systems", href: "/careers/electrical" },
     ],
   },
 ];
@@ -80,6 +81,13 @@ export default function Header() {
   const mobileButtonRef = React.useRef(null);
   const careersRef = React.useRef(null);
   const closeTimer = React.useRef(null);
+  const reducedMotion = useReducedMotionPreference();
+
+  React.useEffect(() => {
+    return () => {
+      if (closeTimer.current) clearTimeout(closeTimer.current);
+    };
+  }, []);
 
   // Close on route change
   React.useEffect(() => {
@@ -160,13 +168,14 @@ export default function Header() {
 
     if (pathname === "/") {
       e.preventDefault();
+      const scrollBehavior = reducedMotion ? "auto" : "smooth";
       const hero = document.getElementById("hero");
       if (hero) {
-        hero.scrollIntoView({ behavior: "smooth", block: "start" });
+        hero.scrollIntoView({ behavior: scrollBehavior, block: "start" });
       }
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: scrollBehavior });
     } else {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
     }
   };
 
@@ -187,8 +196,8 @@ export default function Header() {
             alt=""
             width={56}
             height={56}
+            priority
             className={styles.logoImage}
-
           />
           <div className={styles.logoBrand}>
             <span className={styles.logoName}>OMOIKANE </span>
@@ -222,7 +231,7 @@ export default function Header() {
                     <button
                       type="button"
                       className={`${styles.pillBtn} ${isActive ? styles.pillActive : ""}`}
-                      onClick={() => setCareersOpen(true)}
+                      onClick={() => setCareersOpen((open) => !open)}
                       aria-expanded={careersOpen}
                       aria-controls={careersOpen ? "careers-dropdown" : undefined}
                     >
@@ -343,20 +352,12 @@ export default function Header() {
               {NAV_LINKS.map((item) => (
                 <React.Fragment key={item.label}>
                   {item.dropdown ? (
-                    <div
+                    <button
+                      type="button"
                       className={styles.mobileLinkRow}
                       onClick={() => setMobileCareersOpen((open) => !open)}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          setMobileCareersOpen((open) => !open);
-                        }
-                      }}
                       aria-expanded={mobileCareersOpen}
                       aria-controls="mobile-career-categories"
-                      style={{ cursor: "pointer" }}
                     >
                       <span className={`${styles.mobileLink} ${pathname?.startsWith(item.activePath || item.href) ? styles.mobileLinkActive : ""}`}>
                         {item.label}
@@ -367,7 +368,7 @@ export default function Header() {
                       >
                         {mobileCareersOpen ? "−" : "+"}
                       </span>
-                    </div>
+                    </button>
                   ) : (
                     <div className={styles.mobileLinkRow}>
                       <Link href={item.href} onClick={() => setMobileOpen(false)} className={`${styles.mobileLink} ${pathname?.startsWith(item.activePath || item.href) && item.href !== "/" ? styles.mobileLinkActive : pathname === "/" && item.href === "/" ? styles.mobileLinkActive : ""}`}>

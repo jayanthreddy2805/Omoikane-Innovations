@@ -1,6 +1,6 @@
 import React from "react";
 import Image from "@/components/shared/LoadAwareImage";
-import Link from "next/link";
+import Link from "@/components/shared/IntentLink";
 
 import styles from "./WorkClient.module.css";
 import CallToAction from "@/components/shared/CallToAction";

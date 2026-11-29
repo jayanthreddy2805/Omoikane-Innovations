@@ -35,7 +35,7 @@ public class ResendEmailService {
 
     private static final Logger log = LoggerFactory.getLogger(ResendEmailService.class);
     private static final String RESEND_API_URL = "https://api.resend.com/emails";
-    public static final String DEFAULT_LOGO_URL = "https://raw.githubusercontent.com/jayanthreddy2805/Omoikane-Innovations/main/frontend/public/omoikane-logo.png";
+    public static final String DEFAULT_LOGO_URL = "https://www.omoikaneinnovations.com/omoikane-logo.png";
 
     private final String apiKey;
     private final String fromEmail;
@@ -52,7 +52,7 @@ public class ResendEmailService {
             @Value("${app.resend.from-email:}") String fromEmail,
             @Value("${app.resend.from-name:Omoikane Innovations}") String fromName,
             @Value("${app.resend.admin-email:}") String adminEmail,
-            @Value("${app.resend.logo-url:https://raw.githubusercontent.com/jayanthreddy2805/Omoikane-Innovations/main/frontend/public/omoikane-logo.png}") String logoUrl,
+            @Value("${app.resend.logo-url:https://www.omoikaneinnovations.com/omoikane-logo.png}") String logoUrl,
             @Value("${app.admin.dashboard-url:https://www.omoikaneinnovations.com/admin}") String adminDashboardUrl) {
         this.apiKey = apiKey != null ? apiKey.trim() : "";
         this.fromEmail = fromEmail != null ? fromEmail.trim() : "";
@@ -135,25 +135,57 @@ public class ResendEmailService {
      * @return true if the email was accepted by Resend, false if skipped or failed
      */
     public boolean sendCareerConfirmation(CareerApplication application) {
+        return sendCareerConfirmationDetails(
+                application.getId(),
+                application.getName(),
+                application.getEmail(),
+                application.getDepartment(),
+                application.getRoleTitle(),
+                application.getRoleId(),
+                application.getResumeFilename()
+        );
+    }
+
+    public boolean sendCareerConfirmation(com.omoikane.api.careers.CareerApplicationMetadataItem application) {
+        return sendCareerConfirmationDetails(
+                application.getId(),
+                application.getName(),
+                application.getEmail(),
+                application.getDepartment(),
+                application.getRoleTitle(),
+                application.getRoleId(),
+                application.getResumeFilename()
+        );
+    }
+
+    private boolean sendCareerConfirmationDetails(Long applicationId, String recipientName, String recipientEmail,
+                                                  String department, String rawRoleTitle, String roleId, String resumeFilename) {
         if (!isConfigured()) {
             log.info("Resend not configured — skipping career confirmation email for application [id={}]",
-                    application.getId());
+                    applicationId);
             return false;
         }
 
-        String recipientEmail = application.getEmail();
-        String recipientName = application.getName();
-        String roleTitle = (application.getRoleTitle() != null && !application.getRoleTitle().isBlank())
-                ? application.getRoleTitle().trim()
-                : application.getRoleId();
-        String department = application.getDepartment();
-        Long applicationId = application.getId();
+        String roleTitle = (rawRoleTitle != null && !rawRoleTitle.isBlank())
+                ? rawRoleTitle.trim()
+                : roleId;
 
         String subject = "Application Received \u2013 " + roleTitle + " | Omoikane Innovations";
-        String htmlContent = buildCareerEmailHtml(recipientName, applicationId, department, roleTitle, application.getResumeFilename());
-        List<Map<String, Object>> attachments = buildResumeAttachments(application);
+        String htmlContent = buildCareerEmailHtml(recipientName, applicationId, department, roleTitle, resumeFilename);
 
-        return sendEmail(recipientEmail, subject, htmlContent, attachments, "career application", applicationId);
+        return sendEmail(recipientEmail, subject, htmlContent, null, "career application", applicationId);
+    }
+
+    public boolean sendSubscriptionConfirmation(com.omoikane.api.subscription.EmailSubscriber subscriber) {
+        if (!isConfigured()) {
+            log.info("Resend not configured — skipping subscription confirmation email for [id={}]",
+                    subscriber.getId());
+            return false;
+        }
+
+        String subject = "Company Updates Subscription Confirmed | Omoikane Innovations";
+        String htmlContent = buildSubscriptionEmailHtml(subscriber.getUnsubscribeToken());
+        return sendEmail(subscriber.getEmail(), subject, htmlContent, null, "subscription confirmation", subscriber.getId());
     }
 
     /**
@@ -342,7 +374,7 @@ public class ResendEmailService {
             resumeRow = """
                     <tr>
                       <td style="color: #64748b; font-weight: 500;">Resume:</td>
-                      <td style="font-weight: 600; color: #0757C8;">&#128206; %s (Attached)</td>
+                      <td style="font-weight: 600; color: #0757C8;">&#128196; %s (Received)</td>
                     </tr>
                     """.formatted(escapeHtml(resumeFilename));
         }
@@ -560,12 +592,58 @@ public class ResendEmailService {
                 """.formatted(safeLogoUrl, safeName, safeEmail, safeEmail, safePhone, safeRole, safeDept, safeFilename, timeStr, safeMessage, escapeHtml(adminDashboardUrl));
     }
 
+    String buildSubscriptionEmailHtml(String unsubscribeToken) {
+        String safeLogoUrl = escapeHtml(getLogoUrl());
+        String safeToken = escapeHtml(unsubscribeToken != null ? unsubscribeToken : "");
+        return """
+                <!DOCTYPE html>
+                <html lang="en">
+                <head>
+                  <meta charset="UTF-8">
+                  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                  <title>Company Updates Subscription Confirmed</title>
+                </head>
+                <body style="margin: 0; padding: 0; background-color: #f4f6f8; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1e293b; line-height: 1.6;">
+                  <table role="presentation" width="100%%" cellspacing="0" cellpadding="0" style="background-color: #f4f6f8; padding: 40px 16px;">
+                    <tr>
+                      <td align="center">
+                        <table role="presentation" width="100%%" style="max-width: 580px; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #e2e8f0;" cellspacing="0" cellpadding="0">
+                          <tr>
+                            <td style="background-color: #0f172a; padding: 22px 28px; text-align: left;">
+                              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="vertical-align: middle;">
+                                <tr>
+                                  <td style="vertical-align: middle; padding-right: 14px; width: 40px;">
+                                    <img src="%s" alt="Omoikane Innovations" width="40" height="40" border="0" style="display: block; width: 40px; height: 40px; max-width: 40px; max-height: 40px; border: 0; outline: none; text-decoration: none;" />
+                                  </td>
+                                  <td style="vertical-align: middle;">
+                                    <span style="color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: 0.5px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; display: inline-block; vertical-align: middle;">Omoikane Innovations</span>
+                                  </td>
+                                </tr>
+                              </table>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td style="padding: 32px;">
+                              <p style="margin-top: 0; font-size: 16px; color: #0f172a;">Thank you for subscribing to Omoikane Innovations updates.</p>
+                              <p style="font-size: 15px; color: #334155;">You will receive occasional company and product announcements sent from our official address.</p>
+                              <p style="font-size: 14px; color: #64748b;">To withdraw consent at any time, email <a href="mailto:info@omoikaneinnovations.com?subject=Unsubscribe%%20(%s)" style="color: #0757C8;">info@omoikaneinnovations.com</a>.</p>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </body>
+                </html>
+                """.formatted(safeLogoUrl, safeToken);
+    }
+
     static String formatDepartment(String department) {
         if (department == null || department.isBlank()) return "";
         String trimmed = department.trim().toLowerCase(java.util.Locale.ROOT);
         return switch (trimmed) {
             case "software" -> "Software Development";
-            case "electronics" -> "Electrical Engineering";
+            case "electronics", "electrical" -> "Electrical Engineering";
             case "mechanical" -> "Mechanical Engineering";
             default -> Character.toUpperCase(trimmed.charAt(0)) + trimmed.substring(1);
         };

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { SITE_URL } from '@/lib/siteMetadata';
+import { SITE_URL, isIndexable } from '@/lib/siteMetadata';
 export function proxy(request: NextRequest) {
   const host = request.nextUrl.hostname;
   const canonical = new URL(SITE_URL);
@@ -8,9 +8,13 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(target, 308);
   }
   const response = NextResponse.next();
-  if (host !== canonical.hostname || process.env.VERCEL_ENV !== 'production') {
+  if (host !== canonical.hostname || !isIndexable) {
     response.headers.set('X-Robots-Tag', 'noindex, nofollow');
   }
   return response;
 }
-export const config = { matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'] };
+export const config = {
+  matcher: [
+    '/((?!_next/static|_next/image|images/|videos/|flags/|favicon\\.ico|omoikane-logo\\.png|icon\\.png|opengraph-image\\.png|robots\\.txt|sitemap\\.xml).*)',
+  ],
+};

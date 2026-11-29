@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.*;
 import java.util.regex.Pattern;
@@ -20,7 +21,14 @@ public class CareerApplicationService {
     private static final long MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
 
-    // Allowed departments and roles matching frontend ApplyForm.jsx
+    private static final Map<String, String> OTHER_ROLE_DEPTS = Map.of(
+            "other-software", "software",
+            "other-mechanical", "mechanical",
+            "other-electronics", "electronics",
+            "other-electrical", "electronics"
+    );
+
+    // Allowed departments and roles matching frontend ApplyForm.jsx & /careers/*
     private static final Map<String, Map<String, String>> VALID_ROLES_BY_DEPT = new HashMap<>();
 
     static {
@@ -33,18 +41,18 @@ public class CareerApplicationService {
         VALID_ROLES_BY_DEPT.put("software", software);
 
         Map<String, String> mechanical = new HashMap<>();
-        mechanical.put("mech-design", "3D & 2D Mechanical Design");
-        mechanical.put("mech-assembly", "Mechanical Assembly & Integration");
-        mechanical.put("struct-therm", "Structural & Thermal Analysis");
-        mechanical.put("prod-eng", "Product Engineering");
+        mechanical.put("mech-design", "3D & 2D Mechanical Design Engineer");
+        mechanical.put("mech-assembly", "Mechanical Assembly & Integration Engineer");
+        mechanical.put("struct-therm", "Structural & Thermal Analysis Engineer");
+        mechanical.put("prod-eng", "Enclosure & Product Design Engineer");
         mechanical.put("other", "Other");
         VALID_ROLES_BY_DEPT.put("mechanical", mechanical);
 
         Map<String, String> electronics = new HashMap<>();
-        electronics.put("hardware-eng", "Hardware System Design");
-        electronics.put("pcb-eng", "PCB Layout & Routing");
-        electronics.put("rf-eng", "RF & Communications");
-        electronics.put("test-eng", "Testing & Integration");
+        electronics.put("hardware-eng", "Hardware Design Engineer");
+        electronics.put("pcb-eng", "PCB Design Engineer");
+        electronics.put("rf-eng", "RF System Designer");
+        electronics.put("test-eng", "Test Engineer");
         electronics.put("prod-eng-elec", "Product Engineer");
         electronics.put("other", "Other");
         VALID_ROLES_BY_DEPT.put("electronics", electronics);
@@ -65,36 +73,35 @@ public class CareerApplicationService {
 
     @Transactional
     public CareerApplication processApplication(CareerApplicationRequest request) throws IOException {
-        validateRequest(request);
-        if (request.getWebsite() != null && !request.getWebsite().isBlank()) throw new IllegalArgumentException("Invalid submission.");
-
-        MultipartFile file = request.getResume();
-        validateResumeFile(file);
-
-        // Resolve department if omitted or fallback to lookup
-        String dept = request.getDepartment() != null ? request.getDepartment().trim().toLowerCase() : "";
-        String roleId = request.getRole() != null ? request.getRole().trim().toLowerCase() : "";
-
-        // If department is missing, find it from the unique roleId
-        if (dept.isEmpty() || !VALID_ROLES_BY_DEPT.containsKey(dept)) {
-            dept = findDepartmentForRole(roleId);
+        NormalizedRoleSelection selection = validateAndNormalizeRequest(request);
+        if (request.getWebsite() != null && !request.getWebsite().isBlank()) {
+            throw new IllegalArgumentException("Invalid submission.");
         }
 
-        String roleTitle = resolveRoleTitle(dept, roleId, request.getRoleTitle());
+        MultipartFile file = request.getResume();
+        byte[] resumeBytes = validateAndReadResume(file);
+
+        String roleTitle = resolveRoleTitle(selection.department(), selection.roleId());
 
         CareerApplication application = new CareerApplication();
         application.setName(request.getName().trim());
-        application.setEmail(request.getEmail().trim());
-        application.setPhone(request.getPhone() != null ? request.getPhone().trim() : null);
-        application.setDepartment(dept);
-        application.setRoleId(roleId);
+        application.setEmail(request.getEmail().trim().toLowerCase(Locale.ROOT));
+        String trimmedPhone = request.getPhone() != null ? request.getPhone().trim() : "";
+        application.setPhone(trimmedPhone.isEmpty() ? null : trimmedPhone);
+        application.setDepartment(selection.department());
+        application.setRoleId(selection.roleId());
         application.setRoleTitle(roleTitle);
         application.setMessage(request.getMessage().trim());
 
         String originalFilename = file.getOriginalFilename();
         application.setResumeFilename(originalFilename != null ? originalFilename.replaceAll("[\\r\\n\\\\/]", "_") : "resume");
-        application.setResumeContentType(switch (originalFilename.substring(originalFilename.lastIndexOf('.') + 1).toLowerCase(java.util.Locale.ROOT)) { case "pdf" -> "application/pdf"; case "docx" -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document"; default -> "application/msword"; });
-        application.setResumeData(file.getBytes());
+        String ext = originalFilename.substring(originalFilename.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
+        application.setResumeContentType(switch (ext) {
+            case "pdf" -> "application/pdf";
+            case "docx" -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+            default -> "application/msword";
+        });
+        application.setResumeData(resumeBytes);
         application.setStatus("PENDING");
 
         CareerApplication saved = repository.save(application);
@@ -105,7 +112,9 @@ public class CareerApplicationService {
         return saved;
     }
 
-    private void validateRequest(CareerApplicationRequest request) {
+    private record NormalizedRoleSelection(String department, String roleId) {}
+
+    private NormalizedRoleSelection validateAndNormalizeRequest(CareerApplicationRequest request) {
         com.omoikane.api.common.dto.PhoneNumbers.validateOptional(request.getPhone());
         if ((request.getName() != null && request.getName().length() > 255)
                 || (request.getEmail() != null && request.getEmail().length() > 255)
@@ -127,12 +136,22 @@ public class CareerApplicationService {
             throw new IllegalArgumentException("Cover letter / message is required");
         }
 
-        String roleId = request.getRole() != null ? request.getRole().trim().toLowerCase() : "";
-        if (roleId.isEmpty()) {
+        String rawRole = request.getRole() != null ? request.getRole().trim().toLowerCase(Locale.ROOT) : "";
+        if (rawRole.isEmpty()) {
             throw new IllegalArgumentException("Role is required");
         }
 
-        String dept = request.getDepartment() != null ? request.getDepartment().trim().toLowerCase() : "";
+        String dept = normalizeDepartment(request.getDepartment());
+        String roleId = rawRole;
+        if (OTHER_ROLE_DEPTS.containsKey(rawRole)) {
+            String impliedDept = OTHER_ROLE_DEPTS.get(rawRole);
+            if (!dept.isEmpty() && !dept.equals(impliedDept)) {
+                throw new IllegalArgumentException("Invalid role for department.");
+            }
+            dept = impliedDept;
+            roleId = "other";
+        }
+
         if (!dept.isEmpty()) {
             if (!VALID_ROLES_BY_DEPT.containsKey(dept)) {
                 throw new IllegalArgumentException("Invalid department.");
@@ -140,12 +159,20 @@ public class CareerApplicationService {
             if (!VALID_ROLES_BY_DEPT.get(dept).containsKey(roleId)) {
                 throw new IllegalArgumentException("Invalid role for department.");
             }
-        } else {
-            // Check if roleId belongs to any known department
-            if (findDepartmentForRole(roleId) == null) {
-                throw new IllegalArgumentException("Invalid role.");
-            }
+            return new NormalizedRoleSelection(dept, roleId);
         }
+
+        String resolvedDept = findDepartmentForRole(roleId);
+        if (resolvedDept == null) {
+            throw new IllegalArgumentException("Invalid role.");
+        }
+        return new NormalizedRoleSelection(resolvedDept, roleId);
+    }
+
+    static String normalizeDepartment(String rawDepartment) {
+        if (rawDepartment == null) return "";
+        String dept = rawDepartment.trim().toLowerCase(Locale.ROOT);
+        return "electrical".equals(dept) ? "electronics" : dept;
     }
 
     private String findDepartmentForRole(String roleId) {
@@ -157,14 +184,14 @@ public class CareerApplicationService {
         return null;
     }
 
-    private String resolveRoleTitle(String dept, String roleId, String providedTitle) {
+    private String resolveRoleTitle(String dept, String roleId) {
         if (dept != null && VALID_ROLES_BY_DEPT.containsKey(dept)) {
             return VALID_ROLES_BY_DEPT.get(dept).get(roleId);
         }
         return roleId;
     }
 
-    private void validateResumeFile(MultipartFile file) throws IOException {
+    private byte[] validateAndReadResume(MultipartFile file) throws IOException {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("Resume file is required");
         }
@@ -174,38 +201,34 @@ public class CareerApplicationService {
         }
 
         String filename = file.getOriginalFilename();
-        if (filename == null || filename.length() > 255 || !filename.contains(".")) {
+        int dotIndex = filename != null ? filename.lastIndexOf('.') : -1;
+        if (filename == null || filename.length() > 255 || dotIndex <= 0) {
             throw new IllegalArgumentException("Resume must have a valid file extension (.pdf, .doc, .docx)");
         }
 
-        String ext = filename.substring(filename.lastIndexOf('.') + 1).toLowerCase();
+        String ext = filename.substring(dotIndex + 1).toLowerCase(Locale.ROOT);
         if (!Arrays.asList("pdf", "doc", "docx").contains(ext)) {
             throw new IllegalArgumentException("Please upload a valid PDF or Word document (.pdf, .doc, .docx)");
         }
 
         byte[] header = new byte[8];
         try (var is = file.getInputStream()) {
-            int read = is.read(header);
-            if (read < 4) {
+            if (is.read(header) < 4) {
                 throw new IllegalArgumentException("File is empty or corrupted");
             }
         }
+        validateMagicHeader(ext, header);
 
-        // Validate magic numbers to reject disguised files
-        if ("pdf".equals(ext)) {
-            // PDF starts with %PDF (0x25 0x50 0x44 0x46)
-            if (!(header[0] == 0x25 && header[1] == 0x50 && header[2] == 0x44 && header[3] == 0x46)) {
-                throw new IllegalArgumentException("Invalid PDF file content");
-            }
-        } else if ("docx".equals(ext)) {
-            // DOCX is a zip file starting with PK\x03\x04 (0x50 0x4B 0x03 0x04)
-            if (!(header[0] == 0x50 && header[1] == 0x4B && header[2] == 0x03 && header[3] == 0x04)) {
-                throw new IllegalArgumentException("Invalid DOCX file content");
-            }
+        byte[] bytes = file.getBytes();
+        if (bytes.length < 4) {
+            throw new IllegalArgumentException("File is empty or corrupted");
+        }
+
+        if ("docx".equals(ext)) {
             boolean contentTypes = false, document = false;
             long expanded = 0;
             int entries = 0;
-            try (var zip = new java.util.zip.ZipInputStream(file.getInputStream())) {
+            try (var zip = new java.util.zip.ZipInputStream(new ByteArrayInputStream(bytes))) {
                 java.util.zip.ZipEntry entry;
                 byte[] buffer = new byte[8192];
                 while ((entry = zip.getNextEntry()) != null) {
@@ -222,8 +245,20 @@ public class CareerApplicationService {
                 throw new IllegalArgumentException("Invalid DOCX archive.");
             }
             if (!contentTypes || !document) throw new IllegalArgumentException("Invalid DOCX document.");
+        }
+        return bytes;
+    }
+
+    private void validateMagicHeader(String ext, byte[] header) {
+        if ("pdf".equals(ext)) {
+            if (!(header[0] == 0x25 && header[1] == 0x50 && header[2] == 0x44 && header[3] == 0x46)) {
+                throw new IllegalArgumentException("Invalid PDF file content");
+            }
+        } else if ("docx".equals(ext)) {
+            if (!(header[0] == 0x50 && header[1] == 0x4B && header[2] == 0x03 && header[3] == 0x04)) {
+                throw new IllegalArgumentException("Invalid DOCX file content");
+            }
         } else if ("doc".equals(ext)) {
-            // DOC (Compound File Binary Format) starts with 0xD0 0xCF 0x11 0xE0
             if (!(header[0] == (byte) 0xD0 && header[1] == (byte) 0xCF && header[2] == 0x11 && header[3] == (byte) 0xE0)) {
                 throw new IllegalArgumentException("Invalid DOC file content");
             }

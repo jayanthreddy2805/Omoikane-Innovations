@@ -1,15 +1,13 @@
 "use client";
 
 import React, { useState, useRef } from 'react';
-import Link from 'next/link';
+import Link from '@/components/shared/IntentLink';
+import { API_BASE_URL } from '@/lib/apiBaseUrl';
 import SubmitButton from '@/components/shared/SubmitButton';
 import InternationalPhoneInput from '@/components/shared/InternationalPhoneInput';
 import CustomSelect from '@/components/shared/CustomSelect';
 import FileUpload from '@/components/shared/FileUpload';
 import styles from './ApplyForm.module.css';
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ||
-  (process.env.NODE_ENV === 'development' ? 'http://localhost:8080' : 'https://omoikane-api.onrender.com');
 
 const ROLES_BY_DEPT = {
   software: [
@@ -39,19 +37,30 @@ const ROLES_BY_DEPT = {
 const DEFAULT_ROLES = [
   ...ROLES_BY_DEPT.software.filter(r => r.id !== 'other'),
   ...ROLES_BY_DEPT.mechanical.filter(r => r.id !== 'other'),
-  ...ROLES_BY_DEPT.electronics
+  ...ROLES_BY_DEPT.electronics.filter(r => r.id !== 'other'),
+  { id: 'other-software', label: 'Other — Software Development', dept: 'software' },
+  { id: 'other-mechanical', label: 'Other — Mechanical Engineering', dept: 'mechanical' },
+  { id: 'other-electronics', label: 'Other — Electrical Engineering', dept: 'electronics' },
 ];
+
+function normalizeDeptQuery(raw) {
+  if (typeof raw !== 'string') return '';
+  const cleaned = raw.trim().toLowerCase();
+  if (cleaned === 'electrical') return 'electronics';
+  return Object.hasOwn(ROLES_BY_DEPT, cleaned) ? cleaned : '';
+}
 
 // Contact page UI design applied for mobile filling bars
 export default function ApplyForm({ onSuccess, query = {} }) {
-  const urlDept = typeof query.dept === 'string' && Object.hasOwn(ROLES_BY_DEPT, query.dept) ? query.dept : '';
+  const urlDept = normalizeDeptQuery(query.dept);
   const urlRole = typeof query.role === 'string' ? query.role : '';
   const availableRoles = urlDept && ROLES_BY_DEPT[urlDept]
     ? ROLES_BY_DEPT[urlDept]
     : DEFAULT_ROLES;
+  const fallbackOther = urlDept ? 'other' : 'other-software';
   const initialRole = availableRoles.some((item) => item.id === urlRole)
     ? urlRole
-    : 'other';
+    : fallbackOther;
   const [status, setStatus] = useState('idle');
   const [errorMsg, setErrorMsg] = useState('');
   const [phone, setPhone] = useState('');
@@ -75,6 +84,10 @@ export default function ApplyForm({ onSuccess, query = {} }) {
 
   const handleRoleChange = (selectedRole) => {
     setRole(selectedRole);
+    if (selectedRole.startsWith('other-')) {
+      setDepartment(selectedRole.slice('other-'.length));
+      return;
+    }
     if (selectedRole === 'other') return;
     // Infer department from the unique role.
     for (const [deptKey, rolesList] of Object.entries(ROLES_BY_DEPT)) {
@@ -104,15 +117,15 @@ export default function ApplyForm({ onSuccess, query = {} }) {
     const emailVal = form.elements['af-email']?.value?.trim() || '';
     const messageVal = form.elements['af-message']?.value?.trim() || '';
 
-    // Determine current role title
     const selectedOption = availableRoles.find(r => r.id === role);
-    const roleTitle = selectedOption ? selectedOption.label : role;
+    const isSplitOther = role.startsWith('other-');
+    const submittedRole = isSplitOther ? 'other' : role;
+    const roleTitle = isSplitOther ? 'Other' : (selectedOption ? selectedOption.label : role);
 
-    // Determine department
-    let currentDept = department;
+    let currentDept = isSplitOther ? role.slice('other-'.length) : department;
     if (!currentDept) {
       for (const [d, rolesList] of Object.entries(ROLES_BY_DEPT)) {
-        if (rolesList.some(r => r.id === role)) {
+        if (rolesList.some(r => r.id === submittedRole)) {
           currentDept = d;
           break;
         }
@@ -127,7 +140,7 @@ export default function ApplyForm({ onSuccess, query = {} }) {
       formData.append('phone', phone.trim());
     }
     formData.append('department', currentDept || 'software');
-    formData.append('role', role);
+    formData.append('role', submittedRole);
     formData.append('roleTitle', roleTitle);
     formData.append('message', messageVal);
     formData.append('resume', resumeFile);
@@ -157,7 +170,7 @@ export default function ApplyForm({ onSuccess, query = {} }) {
         setStatus('error');
         setErrorMsg('Something went wrong. Please try again later.');
       }
-    } catch (err) {
+    } catch {
       setStatus('error');
       setErrorMsg('Unable to reach the server. Please check your connection and try again.');
     }

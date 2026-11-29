@@ -12,6 +12,12 @@ public class EmailOutbox {
     public void enqueueContact(Long id){jobs.saveAll(List.of(new EmailDeliveryJob("CONTACT_CONFIRMATION",id),new EmailDeliveryJob("CONTACT_ADMIN",id)));}
     @Transactional(propagation=Propagation.MANDATORY)
     public void enqueueCareer(Long id){jobs.saveAll(List.of(new EmailDeliveryJob("CAREER_CONFIRMATION",id),new EmailDeliveryJob("CAREER_ADMIN",id)));}
+    @Transactional(propagation=Propagation.MANDATORY)
+    public void enqueueSubscription(Long id){
+        jobs.deleteByKindAndSubmissionId("SUBSCRIPTION_CONFIRMATION",id);
+        jobs.flush();
+        jobs.save(new EmailDeliveryJob("SUBSCRIPTION_CONFIRMATION",id));
+    }
     @Transactional(propagation=Propagation.REQUIRES_NEW)
     public EmailDeliveryJob claim(){
         var due=jobs.findDue(OffsetDateTime.now(),PageRequest.of(0,1));
@@ -25,5 +31,14 @@ public class EmailOutbox {
         boolean retry=retryable && claim.getAttempts()<4;
         var next=retry?OffsetDateTime.now().plusSeconds(Math.min(300,5L << Math.min(claim.getAttempts(),5))):claim.getNextAttemptAt();
         jobs.finishClaim(claim.getId(),claim.getAttempts(),retry?"PENDING":status,next);
+    }
+    @Transactional
+    public boolean retryFailedJob(Long jobId){
+        return jobs.findById(jobId).map(job -> {
+            if(!"FAILED".equals(job.getStatus())) return false;
+            job.finish("PENDING");
+            jobs.save(job);
+            return true;
+        }).orElse(false);
     }
 }

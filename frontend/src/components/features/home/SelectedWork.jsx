@@ -27,7 +27,7 @@ export default function SelectedWork() {
       <div className={styles.introContainer}>
         <header className={styles.header}>
           <h2 id="selected-work-heading" className={styles.heading}>
-            Selected Work / Projects
+            Products We Worked On
           </h2>
           <p className={styles.subtitle}>
             A selection of mission-focused systems engineered for real-world deployment.
@@ -98,13 +98,13 @@ export default function SelectedWork() {
                     {/* Large project image on the left */}
                     <div className={styles.imageCol}>
                       <div className={styles.imageWrapper}>
-                        {isActive && <Image
+                        <Image
                           src={project.image}
                           alt={project.alt}
                           fill
                           className={`${styles.projectImage} ${isActive ? styles.projectImageActive : ""}`}
                           sizes="(max-width: 860px) calc(100vw - 40px), (max-width: 1280px) 45vw, 560px"
-                        />}
+                        />
                       </div>
                     </div>
 

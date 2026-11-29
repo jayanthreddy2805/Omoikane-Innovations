@@ -38,7 +38,7 @@ fs.mkdirSync(out, { recursive: true });
       await context.addCookies([{ name: 'omoikane_cookie_consent', value: 'v1-essential', url: origin }]);
       await context.route('**/*', r => /\/api\//.test(r.request().url()) || !['GET', 'HEAD'].includes(r.request().method()) ? r.abort() : r.continue());
       const page = await context.newPage();
-      for (const route of (process.env.ROUTES || '/,/contact,/careers/software,/careers/mechanical,/careers/electronics').split(',')) {
+      for (const route of (process.env.ROUTES || '/,/contact,/careers/software,/careers/mechanical,/careers/electrical').split(',')) {
         const row = { width, height, route };
         try {
           await page.goto(origin + route, { waitUntil: 'load' });

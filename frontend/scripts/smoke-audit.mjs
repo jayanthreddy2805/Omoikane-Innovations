@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 const origin = process.env.SMOKE_ORIGIN || 'http://localhost:3000';
-const paths = ['/', '/work', '/about', '/contact', '/apply', '/expertise', '/privacy', '/terms', '/leadership', '/careers/software', '/careers/mechanical', '/careers/electronics', '/services/software', '/services/electronics', '/services/mechanical'];
+const paths = ['/', '/work', '/about', '/contact', '/apply', '/expertise', '/privacy', '/terms', '/leadership', '/careers/software', '/careers/mechanical', '/careers/electrical', '/services/software', '/services/electrical', '/services/mechanical'];
 const titles = new Set();
 for (const path of paths) {
   const response = await fetch(`${origin}${path}`);

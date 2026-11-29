@@ -31,7 +31,7 @@ assert.match(home, /href:\s*item\.id\s*===\s*['"]automotive['"]\s*\|\|\s*item\.i
 
 assert.match(header, /label:\s*["']Careers["'][\s\S]*?dropdown:\s*\[/,
   "Careers desktop/mobile department dropdown remains enabled");
-for (const department of ["software", "mechanical", "electronics"]) {
+for (const department of ["software", "mechanical", "electrical"]) {
   assert.match(header, new RegExp(`/careers/${department}`), `Careers includes ${department}`);
 }
 assert.match(careers, /permanentRedirect\(['"]\/careers\/software['"]\)/,

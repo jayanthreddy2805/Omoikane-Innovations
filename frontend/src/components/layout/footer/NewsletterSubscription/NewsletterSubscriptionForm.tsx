@@ -1,11 +1,9 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/shared/IntentLink";
+import { API_BASE_URL } from "@/lib/apiBaseUrl";
 import styles from "./NewsletterSubscriptionForm.module.css";
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL?.trim().replace(/\/+$/, "") ||
-  (process.env.NODE_ENV === "development" ? "http://localhost:8080" : "https://omoikane-api.onrender.com");
 
 type FormStatus = "idle" | "submitting" | "success" | "error";
 

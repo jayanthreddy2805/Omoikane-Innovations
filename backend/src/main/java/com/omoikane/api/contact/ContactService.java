@@ -1,11 +1,14 @@
 package com.omoikane.api.contact;
 
+import com.omoikane.api.common.config.KeyedStripedLock;
 import com.omoikane.api.email.EmailOutbox;
-import org.springframework.transaction.annotation.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.Locale;
 
@@ -16,45 +19,61 @@ public class ContactService {
 
     private final ContactSubmissionRepository repository;
     private final EmailOutbox emailOutbox;
+    private final PlatformTransactionManager transactionManager;
+    private final KeyedStripedLock locks = new KeyedStripedLock();
+
+    @Autowired
+    public ContactService(ContactSubmissionRepository repository,
+                          EmailOutbox emailOutbox,
+                          PlatformTransactionManager transactionManager) {
+        this.repository = repository;
+        this.emailOutbox = emailOutbox;
+        this.transactionManager = transactionManager;
+    }
 
     public ContactService(ContactSubmissionRepository repository,
                           EmailOutbox emailOutbox) {
-        this.repository = repository;
-        this.emailOutbox = emailOutbox;
+        this(repository, emailOutbox, null);
     }
 
     /**
-     * Persists the contact submission and email jobs atomically.
-     * Delivery happens in the background after this transaction commits.
+     * Persists the contact submission and email jobs atomically, serializing
+     * concurrent duplicate checks on the same normalized email before starting a transaction.
      *
      * @return the saved entity
      */
-    @Transactional
     public ContactSubmission processContactRequest(ContactRequest request, String clientIp) {
         com.omoikane.api.common.dto.PhoneNumbers.validateOptional(request.getPhone());
         if (request.getWebsite() != null && !request.getWebsite().isBlank()) throw new IllegalArgumentException("Invalid submission.");
         String email = request.getEmail().trim().toLowerCase(Locale.ROOT);
         String phone = request.getPhone() == null ? "" : request.getPhone().trim();
+        synchronized (locks.lockFor(email)) {
+            if (transactionManager != null) {
+                return new TransactionTemplate(transactionManager).execute(status -> persistContact(request, clientIp, email, phone));
+            }
+            return persistContact(request, clientIp, email, phone);
+        }
+    }
+
+    private ContactSubmission persistContact(ContactRequest request, String clientIp, String email, String phone) {
         if (repository.existsByContactDetails(email, phone)) {
             throw new DuplicateContactException();
         }
 
         ContactSubmission submission = new ContactSubmission();
-        submission.setName(request.getName());
+        submission.setName(request.getName() != null ? request.getName().trim() : null);
         submission.setEmail(email);
-        submission.setCompany(request.getCompany());
+        String company = request.getCompany() != null ? request.getCompany().trim() : null;
+        submission.setCompany(company == null || company.isEmpty() ? null : company);
         submission.setPhone(phone.isEmpty() ? null : phone);
-        submission.setMessage(request.getMessage());
+        submission.setMessage(request.getMessage() != null ? request.getMessage().trim() : null);
         submission.setClientIp(clientIp);
 
-        // Save FIRST — before any email attempt
         try {
-            // Flush before sending any email so a concurrent duplicate is rejected here.
             submission = repository.saveAndFlush(submission);
         } catch (DataIntegrityViolationException exception) {
-            // Only translate a duplicate of these contact details. Other database
-            // constraints must still surface as operational errors.
-            if (exception.getMostSpecificCause().getMessage() != null && exception.getMostSpecificCause().getMessage().contains("uq_contact_submissions_contact_details")) {
+            if (exception.getMostSpecificCause().getMessage() != null
+                    && exception.getMostSpecificCause().getMessage().contains("uq_contact_submissions_contact_details")) {
                 throw new DuplicateContactException();
             }
             throw exception;

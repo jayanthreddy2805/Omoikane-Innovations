@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import useReducedMotionPreference from "@/hooks/useReducedMotionPreference";
 import { expertise } from "./expertiseData";
 import AerospaceVideoSequence from "./AerospaceVideoSequence";
 import styles from "./ExpertiseSection.module.css";
@@ -10,20 +11,6 @@ import styles from "./ExpertiseSection.module.css";
 gsap.registerPlugin(ScrollTrigger);
 
 const SCROLL_SETTLE_DELAY = 45;
-
-function useReducedMotion() {
-  const [reduced, setReduced] = useState(false);
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduced(media.matches);
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
-
-  return reduced;
-}
 
 const subscribeViewport = (notify: () => void) => {
   const media = window.matchMedia('(max-width: 1100px)');
@@ -34,7 +21,7 @@ const mobileSnapshot = () => window.matchMedia('(max-width: 1100px)').matches;
 const serverSnapshot = () => false;
 
 export function ExpertiseSection() {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useReducedMotionPreference();
   const mobile = useSyncExternalStore(subscribeViewport, mobileSnapshot, serverSnapshot);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -301,13 +288,13 @@ export function ExpertiseSection() {
         <div className={styles.leftInner}>
 
           <div className={styles.copy} aria-live="polite">
-            <h2 ref={headingRef} className={styles.title} key={`title-${active.id}`}>
+            <h2 ref={headingRef} className={styles.title}>
               {active.title}
             </h2>
-            <p ref={descriptionRef} className={styles.description} data-type-role="desc" key={`description-${active.id}`}>
+            <p ref={descriptionRef} className={styles.description} data-type-role="desc">
               {active.description}
             </p>
-            <div className={styles.systems} key={`systems-${active.id}`}>
+            <div className={styles.systems}>
               <h3 className={styles.systemsLabel}>Engineering focus</h3>
               <ul className={styles.systemsList}>
                 {active.systems.map((system) => (

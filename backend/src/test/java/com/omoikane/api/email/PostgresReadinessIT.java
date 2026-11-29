@@ -50,7 +50,6 @@ class PostgresReadinessIT {
         properties.add("spring.datasource.username",()->user);
         properties.add("spring.datasource.password",()->password);
         properties.add("spring.datasource.driver-class-name",()->"org.postgresql.Driver");
-        properties.add("spring.jpa.properties.hibernate.dialect",()->"org.hibernate.dialect.PostgreSQLDialect");
         properties.add("spring.jpa.hibernate.ddl-auto",()->"validate");
         properties.add("spring.flyway.enabled",()->true);
         properties.add("app.admin.secret-key",()->"readiness-test-only");
@@ -72,7 +71,7 @@ class PostgresReadinessIT {
 
     @Test void migrationsUpgradeV3WithoutLosingExistingData() {
         flyway.validate();
-        assertEquals("5",flyway.info().current().getVersion().toString());
+        assertEquals("6",flyway.info().current().getVersion().toString());
         assertEquals(1,jdbc.queryForObject("select count(*) from contact_submissions where email='migration@example.com'",Integer.class));
         assertEquals(1,jdbc.queryForObject("select count(*) from pg_indexes where indexname='uq_contact_submissions_contact_details'",Integer.class));
         assertEquals(1,jdbc.queryForObject("select count(*) from pg_indexes where indexname='idx_email_delivery_due'",Integer.class));

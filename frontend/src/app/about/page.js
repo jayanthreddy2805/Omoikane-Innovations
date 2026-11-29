@@ -9,7 +9,7 @@ import {
   AnimatePresence,
 } from 'framer-motion';
 import Image from '@/components/shared/LoadAwareImage';
-import Link from 'next/link';
+import Link from '@/components/shared/IntentLink';
 import styles from './page.module.css';
 import AboutHero from '@/components/features/about/AboutHero';
 import AboutMetrics from '@/components/features/about/AboutMetrics';
@@ -112,7 +112,7 @@ function OmoikaneSystemArchitecture() {
           </FadeUp>
           <FadeUp delay={0.2}>
             <p className={styles.editorialSub}>
-              We combine embedded systems, autonomy, robotics, and AI to develop reliable technology for demanding operational environments.
+              We combine embedded systems, autonomy, intelligent hardware, and AI to develop reliable technology for demanding operational environments.
             </p>
           </FadeUp>
         </div>
@@ -180,7 +180,7 @@ const DOMAINS = [
     index: '02',
     label: 'INDUSTRIAL',
     focus: 'Automation, embedded control, and machine intelligence for demanding environments.',
-    detail: 'High-performance embedded control systems, process automation platforms, and precision robotics for manufacturing, energy, and logistics.',
+    detail: 'High-performance embedded control systems, process automation platforms, and precision actuators for manufacturing, energy, and logistics.',
     accent: '#A7A8A5',
     image: '/images/about/domain-industrial.jpg',
     imageAlt: 'Precision robotic actuator machinery representing Omoikane industrial automation capabilities.',
@@ -454,7 +454,6 @@ function CredentialsArchive() {
                 width={240}
                 height={240}
                 className={styles.credImageIso}
-                quality={100}
               />
             </div>
             <div className={styles.credCardContent}>
@@ -480,7 +479,6 @@ function CredentialsArchive() {
                 width={340}
                 height={140}
                 className={styles.credImageMsme}
-                quality={100}
               />
             </div>
             <div className={styles.credCardContent}>

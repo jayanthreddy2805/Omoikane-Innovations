@@ -1,10 +1,15 @@
 package com.omoikane.api.subscription;
 
+import com.omoikane.api.common.config.KeyedStripedLock;
+import com.omoikane.api.email.EmailOutbox;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.OffsetDateTime;
 import java.util.Locale;
@@ -22,15 +27,36 @@ public class EmailSubscriptionService {
     private static final Logger log = LoggerFactory.getLogger(EmailSubscriptionService.class);
 
     private final EmailSubscriberRepository repository;
+    private final EmailOutbox emailOutbox;
+    private final PlatformTransactionManager transactionManager;
+    private final KeyedStripedLock locks = new KeyedStripedLock();
+
+    @Autowired
+    public EmailSubscriptionService(EmailSubscriberRepository repository,
+                                    EmailOutbox emailOutbox,
+                                    PlatformTransactionManager transactionManager) {
+        this.repository = repository;
+        this.emailOutbox = emailOutbox;
+        this.transactionManager = transactionManager;
+    }
 
     public EmailSubscriptionService(EmailSubscriberRepository repository) {
-        this.repository = repository;
+        this(repository, null, null);
     }
 
     public Result subscribe(SubscriptionRequest request, String clientIp) {
         if (request.getWebsite() != null && !request.getWebsite().isBlank()) throw new IllegalArgumentException("Invalid submission.");
         String normalizedEmail = normalizeEmail(request.getEmail());
 
+        synchronized (locks.lockFor(normalizedEmail)) {
+            if (transactionManager != null) {
+                return new TransactionTemplate(transactionManager).execute(status -> upsertSubscriber(normalizedEmail, clientIp));
+            }
+            return upsertSubscriber(normalizedEmail, clientIp);
+        }
+    }
+
+    private Result upsertSubscriber(String normalizedEmail, String clientIp) {
         return repository.findByEmailIgnoreCase(normalizedEmail)
                 .map(existing -> reactivateIfRequired(existing, clientIp))
                 .orElseGet(() -> createSubscriber(normalizedEmail, clientIp));
@@ -65,15 +91,16 @@ public class EmailSubscriptionService {
         subscriber.setConsentGivenAt(OffsetDateTime.now());
         subscriber.setUnsubscribeToken(newUnsubscribeToken());
         try {
-            // Flush in the repository's own transaction. A competing insert can
-            // then be handled after that transaction rolls back.
-            repository.saveAndFlush(subscriber);
+            subscriber = repository.saveAndFlush(subscriber);
         } catch (DataIntegrityViolationException exception) {
             return repository.findByEmailIgnoreCase(email)
                     .map(existing -> reactivateIfRequired(existing, clientIp))
                     .orElseThrow(() -> exception);
         }
-        log.info("Email subscription saved [id={}]", subscriber.getId());
+        if (emailOutbox != null && subscriber != null && subscriber.getId() != null) {
+            emailOutbox.enqueueSubscription(subscriber.getId());
+        }
+        log.info("Email subscription saved [id={}]", subscriber != null ? subscriber.getId() : null);
         return Result.CREATED;
     }
 
@@ -87,8 +114,11 @@ public class EmailSubscriptionService {
         subscriber.setUnsubscribedAt(null);
         subscriber.setUnsubscribeToken(newUnsubscribeToken());
         subscriber.setClientIp(clientIp);
-        repository.save(subscriber);
-        log.info("Email subscription reactivated [id={}]", subscriber.getId());
+        subscriber = repository.save(subscriber);
+        if (emailOutbox != null && subscriber != null && subscriber.getId() != null) {
+            emailOutbox.enqueueSubscription(subscriber.getId());
+        }
+        log.info("Email subscription reactivated [id={}]", subscriber != null ? subscriber.getId() : null);
         return Result.REACTIVATED;
     }
 

@@ -12,6 +12,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.security.SecurityProperties;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -19,55 +21,50 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.time.Duration;
+import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * In-memory per-IP rate limiter using Bucket4j.
+ * In-memory per-IP, per-route-group rate limiter using Bucket4j.
  * <p>
- * <b>Limitation:</b> This uses an in-memory token bucket per IP address.
- * In a multi-instance deployment, each instance maintains its own counters,
- * so the effective limit is multiplied by the number of instances. For
- * distributed rate limiting, use a shared store such as Redis.
- * <p>
- * IP resolution uses {@code HttpServletRequest.getRemoteAddr()} — the direct
- * TCP peer address — rather than spoofable forwarded headers like
- * {@code X-Forwarded-For}. If behind a trusted reverse proxy, configure
- * Spring's {@code server.forward-headers-strategy=NATIVE} and the framework
- * will set remoteAddr from the proxy header.
+ * <b>Limitation:</b> Uses instance-local token buckets resolved from {@code HttpServletRequest.getRemoteAddr()}
+ * (configured via {@code server.forward-headers-strategy=native}). Use a shared store such as Redis
+ * before horizontally scaling multiple API instances.
  */
 @Component
+@Order(SecurityProperties.DEFAULT_FILTER_ORDER + 10)
 public class RateLimitFilter extends OncePerRequestFilter {
 
     private static final Logger log = LoggerFactory.getLogger(RateLimitFilter.class);
+    private static final int ADMIN_REQUESTS_PER_MINUTE = 30;
+
+    private enum BucketGroup {
+        CONTACT,
+        CAREERS,
+        SUBSCRIPTIONS,
+        ADMIN_AUTH,
+        ADMIN_API
+    }
 
     private final int requestsPerMinute;
-    // Bound memory under high-cardinality traffic; idle clients expire. This
-    // remains an instance-local limiter, so do not scale out without a shared store.
-    private final Cache<String, Bucket> buckets = Caffeine.newBuilder()
-            .expireAfterAccess(Duration.ofMinutes(5))
-            .maximumSize(100_000)
-            .build();
-    // Admin reads/downloads are also protected against unbounded key guessing.
-    // Keep a separate, less restrictive bucket so normal dashboard requests
-    // do not consume the stricter login verification allowance.
-    private static final int ADMIN_REQUESTS_PER_MINUTE = 30;
-    private final Cache<String, Bucket> adminBuckets = Caffeine.newBuilder()
-            .expireAfterAccess(Duration.ofMinutes(5))
-            .maximumSize(100_000)
-            .build();
+    private final Map<BucketGroup, Cache<String, Bucket>> bucketCaches = new EnumMap<>(BucketGroup.class);
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public RateLimitFilter(@Value("${app.rate-limit.requests-per-minute:5}") int requestsPerMinute) {
         this.requestsPerMinute = requestsPerMinute;
+        for (BucketGroup group : BucketGroup.values()) {
+            bucketCaches.put(group, Caffeine.newBuilder()
+                    .expireAfterAccess(Duration.ofMinutes(5))
+                    .maximumSize(100_000)
+                    .build());
+        }
     }
 
     /**
-     * Clears all in-memory rate-limiting buckets.
-     * Used for test isolation and state resetting.
+     * Clears all in-memory rate-limiting buckets for test isolation.
      */
     public void reset() {
-        buckets.invalidateAll();
-        adminBuckets.invalidateAll();
+        bucketCaches.values().forEach(Cache::invalidateAll);
     }
 
     @Override
@@ -77,16 +74,14 @@ public class RateLimitFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
 
         String clientIp = request.getRemoteAddr();
-        boolean isAdminRequest = request.getRequestURI().startsWith("/api/admin/")
-                && !"/api/admin/auth/verify".equals(request.getRequestURI());
-        Bucket bucket = isAdminRequest
-                ? adminBuckets.get(clientIp, key -> createBucket(ADMIN_REQUESTS_PER_MINUTE))
-                : buckets.get(clientIp, key -> createBucket(requestsPerMinute));
+        BucketGroup group = resolveGroup(request.getRequestURI());
+        int limit = group == BucketGroup.ADMIN_API ? ADMIN_REQUESTS_PER_MINUTE : requestsPerMinute;
+        Bucket bucket = bucketCaches.get(group).get(clientIp, key -> createBucket(limit));
 
         if (bucket.tryConsume(1)) {
             filterChain.doFilter(request, response);
         } else {
-            log.info("Public endpoint rate limit exceeded");
+            log.info("Rate limit exceeded [group={}]", group.name().toLowerCase(java.util.Locale.ROOT));
             response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
             response.getWriter().write(
@@ -97,9 +92,16 @@ public class RateLimitFilter extends OncePerRequestFilter {
         }
     }
 
+    private BucketGroup resolveGroup(String uri) {
+        if ("/api/admin/auth/verify".equals(uri)) return BucketGroup.ADMIN_AUTH;
+        if (uri.startsWith("/api/admin/")) return BucketGroup.ADMIN_API;
+        if ("/api/careers/apply".equals(uri)) return BucketGroup.CAREERS;
+        if (uri.startsWith("/api/subscriptions")) return BucketGroup.SUBSCRIPTIONS;
+        return BucketGroup.CONTACT;
+    }
+
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        // Rate-limit public form submissions and unsubscribe-token attempts
         String uri = request.getRequestURI();
         boolean isPublicSubmission = "POST".equalsIgnoreCase(request.getMethod())
                 && ("/api/contact".equals(uri)

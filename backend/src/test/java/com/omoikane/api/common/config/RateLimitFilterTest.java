@@ -168,4 +168,36 @@ class RateLimitFilterTest {
             pool.shutdownNow();
         }
     }
+
+    @Test
+    void separatePublicFormsMaintainIndependentBuckets() throws Exception {
+        ContactSubmission saved = new ContactSubmission();
+        saved.setName("Test");
+        saved.setEmail("test@example.com");
+        saved.setMessage("Hello");
+        when(contactService.processContactRequest(any(ContactRequest.class), anyString()))
+                .thenReturn(saved);
+
+        ContactRequest req = new ContactRequest();
+        req.setName("Rate Test");
+        req.setEmail("rate@example.com");
+        req.setMessage("Testing bucket isolation");
+        String body = objectMapper.writeValueAsString(req);
+        String testIp = "198.51.100.77";
+
+        for (int i = 0; i < 5; i++) {
+            mockMvc.perform(post("/api/contact")
+                            .with(request -> { request.setRemoteAddr(testIp); return request; })
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(body))
+                    .andExpect(status().isCreated());
+        }
+
+        // Different route family (/api/subscriptions) on same NAT IP must not be blocked by /api/contact quota
+        mockMvc.perform(post("/api/subscriptions")
+                        .with(request -> { request.setRemoteAddr(testIp); return request; })
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+    }
 }

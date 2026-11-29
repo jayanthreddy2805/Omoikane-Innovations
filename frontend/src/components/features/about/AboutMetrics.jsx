@@ -2,7 +2,7 @@
 import styles from "./AboutMetrics.module.css";
 
 const figures = [
-  { label: "Engineering Projects Delivered", value: "10+" },
+  { label: "Products & Systems Delivered", value: "10+" },
   { label: "Skilled Engineers & Developers", value: "15+" },
   { label: "Industry Deployments", value: "5+" },
   { label: "Engineering Experience", value: "10+" },

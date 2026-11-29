@@ -1,7 +1,7 @@
 import { pageMetadata } from "@/lib/siteMetadata";
-import Link from 'next/link';
-import { notFound } from 'next/navigation';
-import styles from './page.module.css';
+import Link from "@/components/shared/IntentLink";
+import { notFound } from "next/navigation";
+import styles from "./page.module.css";
 
 const SERVICES = {
   software: {
@@ -9,7 +9,7 @@ const SERVICES = {
     summary: 'Embedded software and control logic developed around the timing, interface and operating requirements of the target platform.',
     capabilities: ['Bare-metal and RTOS firmware', 'Real-time control and sensor processing', 'Hardware and software integration', 'Prototype evaluation and validation planning'],
   },
-  electronics: {
+  electrical: {
     title: 'Electrical Engineering',
     summary: 'Electrical engineering and hardware development for embedded, autonomous and mission-critical systems, from architecture through board bring-up.',
     capabilities: ['System architecture and schematic capture', 'Multi-layer PCB design', 'RF, GNSS and power electronics integration', 'Board bring-up and design validation'],

@@ -23,7 +23,8 @@
   --theme-accent: #0757C8;
 }
 
-.pageContainer[data-theme="electronics"] {
+.pageContainer[data-theme="electronics"],
+.pageContainer[data-theme="electrical"] {
   --theme-accent: #0757C8;
 }
 

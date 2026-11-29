@@ -20,7 +20,7 @@ const devices = [
   ['break-1023',1023,900,1,false], ['break-1024',1024,900,1,false],
   ['break-1025',1025,900,1,false],
 ].filter(d => !process.env.DEVICES || process.env.DEVICES.split(',').includes(d[0]));
-const routes = (process.env.ROUTES || '/,/about,/expertise,/work,/leadership,/careers/software,/careers/mechanical,/careers/electronics,/contact,/apply,/privacy,/terms').split(',');
+const routes = (process.env.ROUTES || '/,/about,/expertise,/work,/leadership,/careers/software,/careers/mechanical,/careers/electrical,/contact,/apply,/privacy,/terms').split(',');
 const origin = process.env.ORIGIN || 'http://127.0.0.1:3116';
 const out = path.resolve(process.env.OUT || 'RESPONSIVE_QA/before');
 const engine = process.env.ENGINE || 'chromium';

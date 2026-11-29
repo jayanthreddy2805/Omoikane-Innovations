@@ -9,7 +9,7 @@ const base = 'http://127.0.0.1:3193';
 const out = process.env.OUT || 'RESPONSIVE_QA/ROTATION_REVIEW_20261128';
 const wait = ms => new Promise(r => setTimeout(r,ms));
 async function settledText(locator, expected) { for(let i=0;i<50;i++){if(await locator.innerText()===expected)return;await wait(100);}assert.equal(await locator.innerText(),expected); }
-const routes = ['/', '/expertise', '/work', '/leadership', '/about', '/contact', '/careers/software', '/careers/mechanical', '/careers/electronics', '/apply?dept=software&role=web-dev'];
+const routes = ['/', '/expertise', '/work', '/leadership', '/about', '/contact', '/careers/software', '/careers/mechanical', '/careers/electrical', '/apply?dept=software&role=web-dev'];
 const tablets = [['ipad-mini',768,1024,2], ['ipad-air',820,1180,2], ['ipad-pro',1024,1366,2]];
 const cases = tablets.flatMap(d => routes.map(route => ({device:d,route,motion:'no-preference'})));
 for (const device of tablets) for (const route of ['/', '/expertise', '/leadership', '/apply?dept=software&role=web-dev']) cases.push({device,route,motion:'reduce'});

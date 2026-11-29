@@ -49,7 +49,8 @@ export default function CookiePreferences() {
 
     return () => {
       document.body.style.overflow = originalOverflow;
-      returnFocusRef.current?.focus?.();
+      const focusTarget = returnFocusRef.current;
+      window.requestAnimationFrame(() => focusTarget?.focus?.());
     };
   }, [preferencesOpen]);
 
@@ -90,8 +91,15 @@ export default function CookiePreferences() {
 
   return (
     <>
-      {consent === null && !preferencesOpen ? (
-        <section className={styles.banner} role="region" aria-label="Cookie choices">
+      {consent === null ? (
+        <section
+          className={styles.banner}
+          role="region"
+          aria-label="Cookie choices"
+          aria-hidden={preferencesOpen}
+          inert={preferencesOpen}
+          style={preferencesOpen ? { visibility: "hidden", pointerEvents: "none" } : undefined}
+        >
           <div className={styles.bannerCopy}>
             <h2>Cookie choices</h2>
             <p>

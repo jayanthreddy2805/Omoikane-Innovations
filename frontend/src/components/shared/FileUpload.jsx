@@ -39,9 +39,8 @@ export default function FileUpload({ id = "cv", required = false, onChange, file
       return false;
     }
 
-    // Extensions match the backend allow-list; generic/missing MIME is common on phones.
-    const extension = selectedFile.name.split('.').pop().toLowerCase();
-    if (!['pdf', 'doc', 'docx'].includes(extension) || selectedFile.size === 0) {
+    // Extensions match the backend allow-list (require basename + dot); generic/missing MIME is common on phones.
+    if (!/^.+\.(pdf|doc|docx)$/i.test(selectedFile.name) || selectedFile.size === 0) {
       setError("Please upload a non-empty PDF or Word document.");
       return false;
     }
@@ -132,7 +131,7 @@ export default function FileUpload({ id = "cv", required = false, onChange, file
         onDrop={onDrop}
         tabIndex={file ? -1 : 0}
         role={file ? "group" : "button"}
-        aria-label={file ? "Selected resume" : undefined}
+        aria-label={file ? "Selected resume" : "Upload resume"}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();

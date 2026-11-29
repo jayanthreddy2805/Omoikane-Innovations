@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 
 const checks = [
-  ["src/app/services/[department]/page.js", ["dynamicParams = false", "software", "electronics", "mechanical"]],
+  ["src/app/services/[department]/page.js", ["dynamicParams = false", "software", "electrical", "mechanical"]],
   ["src/app/not-found.js", ["PAGE NOT FOUND", "View our work", "Contact us"]],
   ["src/components/features/leadership/LeadershipGallery.js", ["aria-haspopup=\"dialog\"", "aria-modal=\"true\"", "Close profile"]],
   ["src/components/shared/CustomSelect.jsx", ["aria-labelledby", "aria-activedescendant"]],

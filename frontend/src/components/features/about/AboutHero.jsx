@@ -1,23 +1,16 @@
 "use client";
 
-import React, { useRef, useState, useEffect, useSyncExternalStore } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import usePageVisible from "@/hooks/usePageVisible";
+import useReducedMotionPreference from "@/hooks/useReducedMotionPreference";
 import styles from "./AboutHero.module.css";
-import Link from "next/link";
+import Link from "@/components/shared/IntentLink";
 import { PageHeroBanner } from "@/components/shared/HeroBanner";
 
 const COMPANY_VIDEO = "/videos/about/omoikane.mp4";
 
-const subscribeToMotion = (notify) => {
-  const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-  preference.addEventListener("change", notify);
-  return () => preference.removeEventListener("change", notify);
-};
-const getMotionPreference = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const getServerMotionPreference = () => true;
-
 export default function AboutHero() {
-  const prefersReducedMotion = useSyncExternalStore(subscribeToMotion, getMotionPreference, getServerMotionPreference);
+  const prefersReducedMotion = useReducedMotionPreference();
   const pageVisible = usePageVisible();
   const resumeTime = useRef(0);
   const autoplayEnabled = prefersReducedMotion !== true;
@@ -36,7 +29,6 @@ export default function AboutHero() {
     if (!visible || !pageVisible || (!autoplayEnabled && !playRequested)) {
       resumeTime.current = video.currentTime;
       video.pause();
-      if (video.hasAttribute('src')) { video.removeAttribute('src'); video.load(); }
       return;
     }
     if (!video.hasAttribute('src')) {
