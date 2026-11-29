@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
+  getCookieConsentSnapshot,
   OPEN_COOKIE_PREFERENCES_EVENT,
   readCookieConsent,
+  subscribeCookieConsent,
   writeCookieConsent,
 } from "@/lib/cookieConsent";
 import styles from "./CookiePreferences.module.css";
@@ -14,9 +16,14 @@ const FOCUSABLE = [
   "a[href]",
   "[tabindex]:not([tabindex='-1'])",
 ].join(",");
+const serverConsentSnapshot = () => undefined;
 
 export default function CookiePreferences() {
-  const [consent, setConsent] = useState(undefined);
+  const consentSnapshot = useSyncExternalStore(
+    subscribeCookieConsent,
+    getCookieConsentSnapshot,
+    serverConsentSnapshot
+  );
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [analyticsEnabled, setAnalyticsEnabled] = useState(false);
   const dialogRef = useRef(null);
@@ -24,8 +31,6 @@ export default function CookiePreferences() {
   const returnFocusRef = useRef(null);
 
   useEffect(() => {
-    const frame = window.requestAnimationFrame(() => setConsent(readCookieConsent()));
-
     const openPreferences = () => {
       returnFocusRef.current = document.activeElement;
       const savedConsent = readCookieConsent();
@@ -35,7 +40,6 @@ export default function CookiePreferences() {
 
     window.addEventListener(OPEN_COOKIE_PREFERENCES_EVENT, openPreferences);
     return () => {
-      window.cancelAnimationFrame(frame);
       window.removeEventListener(OPEN_COOKIE_PREFERENCES_EVENT, openPreferences);
     };
   }, []);
@@ -49,20 +53,19 @@ export default function CookiePreferences() {
 
     return () => {
       document.body.style.overflow = originalOverflow;
-      returnFocusRef.current?.focus?.();
+      const focusTarget = returnFocusRef.current;
+      window.requestAnimationFrame(() => focusTarget?.focus?.());
     };
   }, [preferencesOpen]);
 
   const saveConsent = (analytics) => {
-    const nextConsent = { analytics };
-    writeCookieConsent(nextConsent);
-    setConsent(nextConsent);
+    writeCookieConsent({ analytics });
     setPreferencesOpen(false);
   };
 
   const openPreferences = () => {
     returnFocusRef.current = document.activeElement;
-    setAnalyticsEnabled(consent?.analytics ?? false);
+    setAnalyticsEnabled(consentSnapshot === "analytics");
     setPreferencesOpen(true);
   };
 
@@ -90,8 +93,15 @@ export default function CookiePreferences() {
 
   return (
     <>
-      {consent === null && !preferencesOpen ? (
-        <section className={styles.banner} role="region" aria-label="Cookie choices">
+      {consentSnapshot === null ? (
+        <section
+          className={styles.banner}
+          role="region"
+          aria-label="Cookie choices"
+          aria-hidden={preferencesOpen}
+          inert={preferencesOpen}
+          style={preferencesOpen ? { visibility: "hidden", pointerEvents: "none" } : undefined}
+        >
           <div className={styles.bannerCopy}>
             <h2>Cookie choices</h2>
             <p>

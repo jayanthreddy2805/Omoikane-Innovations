@@ -168,10 +168,21 @@
 }
 
 .flagIcon {
-  width: 20px;
-  height: 15px;
+  width: 21px;
+  height: 14px;
+  flex-shrink: 0;
+  display: block;
   border-radius: 2px;
   object-fit: cover;
+}
+
+.flagPlaceholder {
+  width: 21px;
+  height: 14px;
+  flex-shrink: 0;
+  display: inline-block;
+  border-radius: 2px;
+  background: rgba(98, 116, 138, 0.14);
 }
 
 .dialCode {

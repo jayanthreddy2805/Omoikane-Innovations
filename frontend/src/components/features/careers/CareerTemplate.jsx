@@ -1,15 +1,11 @@
 "use client";
 
 import { useState, useRef } from 'react';
-import { m as motion, AnimatePresence, useInView } from 'framer-motion';
-import { Upload, Building, MapPin, Mail, Phone } from 'lucide-react';
+import { m as motion, AnimatePresence } from 'framer-motion';
 import Image from '@/components/shared/LoadAwareImage';
 import Link from 'next/link';
+import useReducedMotionPreference from '@/hooks/useReducedMotionPreference';
 import styles from './CareerTemplate.module.css';
-import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/shared/ui/form-field/field';
-import { Input } from '@/components/shared/ui/form-field/input';
-
-const EASE = [0.16, 1, 0.3, 1];
 
 function TextLines({ text }) {
   return text.split(/<br\s*\/?\s*>/i).map((line, index) => (
@@ -27,34 +23,6 @@ function HeroSubLines({ text }) {
   ));
 }
 
-function FadeUp({ children, delay = 0, style = {} }) {
-  return (
-    <motion.div
-      style={style}
-      initial={{ opacity: 0, y: 24 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.75, ease: EASE, delay }}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-function RevealLine({ children, delay = 0 }) {
-  return (
-    <div style={{ overflow: 'hidden', width: '100%', maxWidth: '100%' }}>
-      <motion.div
-        initial={{ y: '105%', opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.9, ease: EASE, delay }}
-        style={{ width: '100%', maxWidth: '100%' }}
-      >
-        {children}
-      </motion.div>
-    </div>
-  );
-}
-
 export default function CareerTemplate({ data }) {
   const {
     eyebrow,
@@ -68,6 +36,7 @@ export default function CareerTemplate({ data }) {
 
   const [activeRole, setActiveRole] = useState(roles[0]);
   const navListRef = useRef(null);
+  const reducedMotion = useReducedMotionPreference();
 
   const handleSelectRole = (role, e) => {
     setActiveRole(role);
@@ -77,7 +46,7 @@ export default function CareerTemplate({ data }) {
       const itemOffset = item.offsetLeft - container.offsetLeft;
       container.scrollTo({
         left: Math.max(0, itemOffset - 12),
-        behavior: 'smooth',
+        behavior: reducedMotion ? 'auto' : 'smooth',
       });
     }
   };
@@ -89,22 +58,20 @@ export default function CareerTemplate({ data }) {
       {/* A. HERO */}
       <section className={styles.heroSection}>
         <div className={styles.heroContent}>
-          <RevealLine delay={0.12}>
-            <h1 className={styles.headline}><TextLines text={headline} /></h1>
-          </RevealLine>
-          <FadeUp delay={0.3}>
-            <p className={styles.heroSub}><HeroSubLines text={heroSub} /></p>
-          </FadeUp>
-          <FadeUp delay={0.42}>
-            <div className={styles.heroCtas}>
-              <button className={styles.primaryCta} onClick={() => document.getElementById('roles').scrollIntoView({ behavior: 'smooth' })}>
-                EXPLORE ROLES ↓
-              </button>
-              <Link href={`/apply?dept=${theme}&role=${activeRole?.id || 'other'}`} className={styles.secondaryCta} style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none', justifyContent: 'center' }}>
-                SEND YOUR CV →
-              </Link>
-            </div>
-          </FadeUp>
+          <h1 className={styles.headline}><TextLines text={headline} /></h1>
+          <p className={styles.heroSub}><HeroSubLines text={heroSub} /></p>
+          <div className={styles.heroCtas}>
+            <button
+              type="button"
+              className={styles.primaryCta}
+              onClick={() => document.getElementById('roles')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' })}
+            >
+              EXPLORE ROLES ↓
+            </button>
+            <Link href={`/apply?dept=${theme}&role=${activeRole?.id || 'other'}`} className={styles.secondaryCta} style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none', justifyContent: 'center' }}>
+              SEND YOUR CV →
+            </Link>
+          </div>
         </div>
         <div className={styles.heroVisual}>
           <Image src={heroVisual} alt={`${categoryLabel} Engineering`} fill className={styles.heroImg} priority sizes="(min-width: 1024px) 50vw, 100vw" />
@@ -122,6 +89,7 @@ export default function CareerTemplate({ data }) {
               {roles.map((role) => (
                 <li key={role.id}>
                   <button
+                    type="button"
                     className={`${styles.navItem} ${activeRole.id === role.id ? styles.navItemActive : ''}`}
                     onClick={(e) => handleSelectRole(role, e)}
                   >

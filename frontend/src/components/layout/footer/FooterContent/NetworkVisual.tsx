@@ -9,6 +9,7 @@ interface NetworkVisualProps {
   density?: number;
   className?: string;
   fillContainer?: boolean;
+  paused?: boolean;
 }
 
 // Footer connected-particles color palette: #00A1CE accent
@@ -471,12 +472,14 @@ function isWebGLAvailable(): boolean {
   if (typeof window === "undefined") return false;
   try {
     const canvas = document.createElement("canvas");
-    return !!(
+    const gl =
       window.WebGLRenderingContext &&
       (canvas.getContext("webgl2") ||
         canvas.getContext("webgl") ||
-        canvas.getContext("experimental-webgl"))
-    );
+        canvas.getContext("experimental-webgl"));
+    if (!gl) return false;
+    (gl as WebGLRenderingContext).getExtension("WEBGL_lose_context")?.loseContext();
+    return true;
   } catch {
     return false;
   }
@@ -510,8 +513,16 @@ export default function NetworkVisual({
   density = 1.0,
   className = "",
   fillContainer = false,
+  paused = false,
 }: NetworkVisualProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const pausedRef = useRef(paused);
+  const syncPlaybackRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+    syncPlaybackRef.current?.();
+  }, [paused]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -531,6 +542,7 @@ export default function NetworkVisual({
     let starField: THREE.Points | null = null;
     let canvas: HTMLCanvasElement | null = null;
     let isVisible = false;
+    let syncPlayback: (() => void) | null = null;
 
     try {
       canvas = document.createElement("canvas");
@@ -729,19 +741,31 @@ export default function NetworkVisual({
         cMat.uniforms.uPulseColors.value[lastPulseIndex].copy(pulseColor);
       };
 
-      // Periodic gentle pulse every 2.6s
-      pulseIntervalId = window.setInterval(() => {
-        if (isVisible) {
-          triggerAmbientPulse();
+      // Periodic gentle pulse & animation loop driven strictly by visibility + pause state
+      const shouldRun = () => isVisible && !pausedRef.current && !document.hidden;
+
+      const startPulses = () => {
+        if (pulseIntervalId !== null) return;
+        pulseIntervalId = window.setInterval(() => {
+          if (shouldRun()) {
+            triggerAmbientPulse();
+          }
+        }, 2600);
+      };
+
+      const stopPulses = () => {
+        if (pulseIntervalId !== null) {
+          clearInterval(pulseIntervalId);
+          pulseIntervalId = null;
         }
-      }, 2600);
+      };
 
       // 8. Simple slow constant rotation: mesh.rotation.y += 0.001
       const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
       const frameInterval = 1000 / (coarsePointer ? 30 : 60);
       let lastFrame = 0;
       const animate = (timestamp = performance.now()) => {
-        if (!isVisible) {
+        if (!shouldRun()) {
           animId = null;
           return;
         }
@@ -769,16 +793,35 @@ export default function NetworkVisual({
         }
       };
 
+      syncPlayback = () => {
+        if (shouldRun()) {
+          startPulses();
+          if (animId === null) {
+            lastFrame = performance.now();
+            triggerAmbientPulse();
+            animate();
+          }
+        } else {
+          if (animId !== null) {
+            cancelAnimationFrame(animId);
+            animId = null;
+          }
+          stopPulses();
+        }
+      };
+
+      syncPlaybackRef.current = syncPlayback;
+      document.addEventListener("visibilitychange", syncPlayback);
+
+      // Render one initial frame synchronously so the panel shows cleanly if already in view
+      renderer.render(scene, camera);
+
       // 9. IntersectionObserver to pause rendering when outside viewport
       intersectionObserver = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
-            const wasVisible = isVisible;
             isVisible = entry.isIntersecting;
-            if (isVisible && !wasVisible && animId === null) {
-              triggerAmbientPulse();
-              animate();
-            }
+            syncPlayback();
           }
         },
         { threshold: 0.01 }
@@ -812,6 +855,10 @@ export default function NetworkVisual({
 
     // 11. Component unmount: dispose renderer, geometries, materials
     return () => {
+      syncPlaybackRef.current = null;
+      if (syncPlayback) {
+        document.removeEventListener("visibilitychange", syncPlayback);
+      }
       if (animId !== null) {
         cancelAnimationFrame(animId);
       }

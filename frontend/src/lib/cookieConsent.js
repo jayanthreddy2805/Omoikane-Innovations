@@ -22,6 +22,22 @@ export function readCookieConsent() {
   return null;
 }
 
+export function getCookieConsentSnapshot() {
+  const consent = readCookieConsent();
+  if (!consent) return null;
+  return consent.analytics ? "analytics" : "essential";
+}
+
+export function subscribeCookieConsent(onChange) {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener(COOKIE_CONSENT_CHANGE_EVENT, onChange);
+  document.addEventListener("visibilitychange", onChange);
+  return () => {
+    window.removeEventListener(COOKIE_CONSENT_CHANGE_EVENT, onChange);
+    document.removeEventListener("visibilitychange", onChange);
+  };
+}
+
 export function writeCookieConsent({ analytics }) {
   if (typeof document === "undefined") return;
 
