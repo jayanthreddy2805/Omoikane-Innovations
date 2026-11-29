@@ -67,7 +67,8 @@
 }
 
 .formNotice {
-  max-width: 62ch;
+  width: 100%;
+  max-width: none;
   margin: -8px 0 0;
   color: #445B75;
   font: 0.875rem/1.6 var(--font-inter, sans-serif);

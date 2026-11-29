@@ -98,13 +98,9 @@ export default function ContactPage({ query }) {
                     </div>
                   </div>
                 </div>
-                <FadeUp delay={0.18}>
-                  <div id="contact-form" style={{scrollMarginTop: 120}} className={styles.formWrapper}>
-                    
-                      <ContactForm query={query} onSuccess={() => setIsSubmitted(true)} />
-                    
-                  </div>
-                </FadeUp>
+                <div id="contact-form" style={{scrollMarginTop: 120}} className={styles.formWrapper}>
+                  <ContactForm query={query} onSuccess={() => setIsSubmitted(true)} />
+                </div>
               </div>
             </>
           ) : (

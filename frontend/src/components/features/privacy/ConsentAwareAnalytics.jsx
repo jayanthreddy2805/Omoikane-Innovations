@@ -1,11 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { Analytics } from "@vercel/analytics/next";
 import {
-  COOKIE_CONSENT_CHANGE_EVENT,
+  getCookieConsentSnapshot,
   readCookieConsent,
+  subscribeCookieConsent,
 } from "@/lib/cookieConsent";
+
+const serverConsentSnapshot = () => undefined;
 
 function removeSensitiveUrlData(event) {
   if (!readCookieConsent()?.analytics) return null;
@@ -21,20 +24,13 @@ function removeSensitiveUrlData(event) {
 }
 
 export default function ConsentAwareAnalytics() {
-  const [enabled, setEnabled] = useState(false);
+  const consentSnapshot = useSyncExternalStore(
+    subscribeCookieConsent,
+    getCookieConsentSnapshot,
+    serverConsentSnapshot
+  );
 
-  useEffect(() => {
-    const syncConsent = () => setEnabled(readCookieConsent()?.analytics === true);
-    const frame = window.requestAnimationFrame(syncConsent);
-
-    window.addEventListener(COOKIE_CONSENT_CHANGE_EVENT, syncConsent);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.removeEventListener(COOKIE_CONSENT_CHANGE_EVENT, syncConsent);
-    };
-  }, []);
-
-  if (!enabled) return null;
+  if (consentSnapshot !== "analytics") return null;
 
   return <Analytics scriptSrc="/_vercel/insights/script.js" endpoint="/_vercel/insights" beforeSend={removeSensitiveUrlData} />;
 }
