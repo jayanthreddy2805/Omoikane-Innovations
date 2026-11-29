@@ -1,11 +1,20 @@
 "use client";
 
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
+import BackendWakeNotice from '@/components/shared/BackendWakeNotice';
 import SubmitButton from '@/components/shared/SubmitButton';
 import InternationalPhoneInput from '@/components/shared/InternationalPhoneInput';
 import CustomSelect from '@/components/shared/CustomSelect';
 import FileUpload from '@/components/shared/FileUpload';
+import { useSlowSubmissionNotice } from '@/hooks/useSlowSubmissionNotice';
+import {
+  fetchWithTimeout,
+  isAbortTimeoutError,
+  isTransientWakeStatus,
+  WAKE_TIMEOUT_ERROR_TEXT,
+  warmBackendApi,
+} from '@/lib/backendWarmup';
 import styles from './ApplyForm.module.css';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ||
@@ -59,6 +68,11 @@ export default function ApplyForm({ onSuccess, query = {} }) {
   const [department, setDepartment] = useState(urlDept || '');
   const [resumeFile, setResumeFile] = useState(null);
   const formRef = useRef(null);
+  const { showSlowNotice, beginSubmissionWait, endSubmissionWait } = useSlowSubmissionNotice();
+
+  useEffect(() => {
+    warmBackendApi(API_BASE_URL);
+  }, []);
 
   if (!API_BASE_URL) {
     return (
@@ -98,6 +112,7 @@ export default function ApplyForm({ onSuccess, query = {} }) {
 
     setStatus('submitting');
     setErrorMsg('');
+    beginSubmissionWait();
 
     const form = formRef.current;
     const nameVal = form.elements['af-name']?.value?.trim() || '';
@@ -133,7 +148,7 @@ export default function ApplyForm({ onSuccess, query = {} }) {
     formData.append('resume', resumeFile);
 
     try {
-      const res = await fetch(`${API_BASE_URL}/api/careers/apply`, {
+      const res = await fetchWithTimeout(`${API_BASE_URL}/api/careers/apply`, {
         method: 'POST',
         // Do not set Content-Type header so browser sets multipart boundary
         body: formData,
@@ -150,6 +165,9 @@ export default function ApplyForm({ onSuccess, query = {} }) {
       } else if (res.status === 413) {
         setStatus('error');
         setErrorMsg('File exceeds maximum size of 5 MB.');
+      } else if (isTransientWakeStatus(res.status)) {
+        setStatus('error');
+        setErrorMsg(WAKE_TIMEOUT_ERROR_TEXT);
       } else if (data?.message) {
         setStatus('error');
         setErrorMsg(data.message);
@@ -159,12 +177,18 @@ export default function ApplyForm({ onSuccess, query = {} }) {
       }
     } catch (err) {
       setStatus('error');
-      setErrorMsg('Unable to reach the server. Please check your connection and try again.');
+      setErrorMsg(
+        isAbortTimeoutError(err)
+          ? WAKE_TIMEOUT_ERROR_TEXT
+          : 'Unable to reach the server. Please check your connection and try again.'
+      );
+    } finally {
+      endSubmissionWait();
     }
   };
 
   return (
-    <form aria-label="Apply to Omoikane" className={styles.formContainer} onSubmit={handleSubmit} ref={formRef}>
+    <form aria-label="Apply to Omoikane" className={styles.formContainer} onSubmit={handleSubmit} onFocusCapture={() => warmBackendApi(API_BASE_URL)} ref={formRef}>
       <div aria-hidden="true" style={{position: 'absolute', left: '-10000px'}}><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
       <div className={styles.formGrid}>
         <div className={styles.inputGroup}>
@@ -244,6 +268,7 @@ export default function ApplyForm({ onSuccess, query = {} }) {
       <div className={styles.submitRow}>
         <SubmitButton status={status === 'error' ? 'idle' : status} />
       </div>
+      <BackendWakeNotice visible={status === 'submitting' && showSlowNotice} />
     </form>
   );
 }
