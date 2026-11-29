@@ -17,4 +17,9 @@ class RetentionJobTest {
         verify(jdbc).update(eq("DELETE FROM career_applications WHERE created_at < ?"), argThat((OffsetDateTime date) -> !date.isBefore(before.minusDays(90)) && date.isBefore(before.minusDays(89))));
         verifyNoMoreInteractions(jdbc);
     }
+    @Test void doesNothingWhenDisabledAtRuntime() {
+        JdbcTemplate jdbc = mock(JdbcTemplate.class);
+        new RetentionJob(jdbc, null, false, 0, 0).purgeExpired();
+        verifyNoInteractions(jdbc);
+    }
 }
