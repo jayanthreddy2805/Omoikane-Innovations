@@ -2,6 +2,15 @@
 
 import { type FormEvent, useState } from "react";
 import Link from "next/link";
+import BackendWakeNotice from "@/components/shared/BackendWakeNotice";
+import { useSlowSubmissionNotice } from "@/hooks/useSlowSubmissionNotice";
+import {
+  fetchWithTimeout,
+  isAbortTimeoutError,
+  isTransientWakeStatus,
+  WAKE_TIMEOUT_ERROR_TEXT,
+  warmBackendApi,
+} from "@/lib/backendWarmup";
 import styles from "./NewsletterSubscriptionForm.module.css";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL?.trim().replace(/\/+$/, "") ||
@@ -12,6 +21,7 @@ type FormStatus = "idle" | "submitting" | "success" | "error";
 export default function NewsletterSubscriptionForm() {
   const [status, setStatus] = useState<FormStatus>("idle");
   const [message, setMessage] = useState("");
+  const { showSlowNotice, beginSubmissionWait, endSubmissionWait } = useSlowSubmissionNotice();
 
   if (!API_BASE_URL) {
     return (
@@ -33,9 +43,10 @@ export default function NewsletterSubscriptionForm() {
 
     setStatus("submitting");
     setMessage("");
+    beginSubmissionWait();
 
     try {
-      const response = await fetch(`${API_BASE_URL}/api/subscriptions`, {
+      const response = await fetchWithTimeout(`${API_BASE_URL}/api/subscriptions`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, consent, website: String(formData.get("website") || "") }),
@@ -54,19 +65,27 @@ export default function NewsletterSubscriptionForm() {
         setMessage("Too many attempts. Please wait a moment and try again.");
       } else if (response.status === 400 && data?.message) {
         setMessage(data.message);
+      } else if (isTransientWakeStatus(response.status)) {
+        setMessage(WAKE_TIMEOUT_ERROR_TEXT);
       } else if (process.env.NODE_ENV === "development") {
         setMessage(`Subscription request failed (HTTP ${response.status}). Check the backend logs and API URL.`);
       } else {
         setMessage("Subscriptions are temporarily unavailable. Please try again later.");
       }
-    } catch {
+    } catch (error) {
       setStatus("error");
-      setMessage("Unable to reach the server. Please try again later.");
+      setMessage(
+        isAbortTimeoutError(error)
+          ? WAKE_TIMEOUT_ERROR_TEXT
+          : "Unable to reach the server. Please try again later."
+      );
+    } finally {
+      endSubmissionWait();
     }
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit} aria-label="Subscribe to company updates">
+    <form className={styles.form} onSubmit={handleSubmit} onFocusCapture={() => warmBackendApi(API_BASE_URL)} aria-label="Subscribe to company updates">
       <div aria-hidden="true" style={{position: "absolute", left: "-10000px"}}><label>Website<input name="website" autoComplete="off" tabIndex={-1} /></label></div>
       <div className={styles.inputRow}>
         <label className={styles.srOnly} htmlFor="footer-subscription-email">
@@ -93,6 +112,8 @@ export default function NewsletterSubscriptionForm() {
         <span>I agree to receive product and company updates by email.</span>
       </label>
       <p className={styles.privacyNote}>Read our <Link href="/privacy">Privacy Notice</Link>.</p>
+
+      <BackendWakeNotice visible={status === "submitting" && showSlowNotice} tone="dark" />
 
       {message && (
         <p

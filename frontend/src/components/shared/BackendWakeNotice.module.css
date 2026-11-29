@@ -1,0 +1,17 @@
+.lightNotice,
+.darkNotice {
+  margin: 0;
+  font-family: var(--font-inter, sans-serif);
+  line-height: 1.5;
+}
+
+.lightNotice {
+  font-size: 0.875rem;
+  color: #445B75;
+}
+
+.darkNotice {
+  font-size: 0.78rem;
+  color: rgba(220, 231, 243, 0.85);
+}
+
