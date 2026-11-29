@@ -1,0 +1,385 @@
+{
+  "verified_date_ist": "2026-11-29",
+  "scope": "Requested follow-up startup optimization; build-time extracted package on the existing Free prelaunch service",
+  "deploy": {
+    "commit": {
+      "createdAt": "2026-11-29T10:12:20Z",
+      "id": "30ac5e1f4194c9ad98a23f2a43c9ba3bcac354fd",
+      "message": "perf: unpack Spring Boot at build time and verify constrained container"
+    },
+    "createdAt": "2026-11-29T10:17:45.321348Z",
+    "finishedAt": "2026-11-29T10:19:55.835354Z",
+    "id": "dep-dc5vnid6e07s73cah3k0",
+    "startedAt": "2026-11-29T10:17:45.296286Z",
+    "status": "live",
+    "trigger": "manual",
+    "updatedAt": "2026-11-29T10:20:25.676862Z"
+  },
+  "service": {
+    "id": "srv-dbpjehei0phs73ac8s0g",
+    "plan": "free",
+    "region": "singapore",
+    "branch": "main",
+    "auto_deploy": "off"
+  },
+  "blueprint": {
+    "id": "exs-dbpive8u01pc738ufdm0",
+    "auto_sync": false,
+    "status": "paused"
+  },
+  "change": {
+    "runtime_application_and_pom_unchanged_from_main": "93aa7cc3148cfb6781b4e738774ee298af2884ff",
+    "runtime_diff": [
+      "backend/Dockerfile"
+    ],
+    "build_time_extraction": true,
+    "jdk_java_options_preserved": "-XX:TieredStopAtLevel=1",
+    "heap_change_applied": false,
+    "credentials_or_other_env_values_requested": false
+  },
+  "application_startup": {
+    "earlier_c1_deployment_seconds": 73.698,
+    "earlier_c1_idle_resume_seconds": 69.509,
+    "extracted_deployment_seconds": 51.504,
+    "extracted_process_uptime_seconds": 54.58,
+    "reduction_vs_prior_deploy_percent": 30.1,
+    "post_packaging_idle_wake_measured": false,
+    "note": "Deployment samples are comparable startup observations, not a guaranteed end-to-end idle wake time."
+  },
+  "checks": {
+    "checked_at_utc": "2026-11-29T10:21:30.585323+00:00",
+    "checks": [
+      {
+        "case": "health",
+        "http": 200,
+        "seconds": 7.36,
+        "allow_origin": null,
+        "status": "UP"
+      },
+      {
+        "case": "approved_origin",
+        "http": 200,
+        "seconds": 5.547,
+        "allow_origin": "https://omoikane-innovations-3h7t.vercel.app"
+      },
+      {
+        "case": "untrusted_origin",
+        "http": 403,
+        "seconds": 5.26,
+        "allow_origin": null
+      },
+      {
+        "case": "unauthenticated_admin",
+        "http": 401,
+        "seconds": 6.594,
+        "allow_origin": null
+      }
+    ]
+  },
+  "metrics": {
+    "resourceId": "srv-dbpjehei0phs73ac8s0g",
+    "timeRange": {
+      "start": "2026-11-29T10:19:00Z",
+      "end": "2026-11-29T10:20:00Z"
+    },
+    "metrics": [
+      {
+        "type": "cpu_usage",
+        "data": [
+          {
+            "labels": [
+              {
+                "field": "instance",
+                "value": "srv-dbpjehei0phs73ac8s0g-8zfmx"
+              },
+              {
+                "field": "service",
+                "value": "srv-dbpjehei0phs73ac8s0g"
+              },
+              {
+                "field": "resource",
+                "value": "srv-dbpjehei0phs73ac8s0g"
+              }
+            ],
+            "unit": "cpu",
+            "values": [
+              {
+                "timestamp": "2026-11-29T10:20:00Z",
+                "value": 0.14053696
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "cpu_limit",
+        "data": [
+          {
+            "labels": [
+              {
+                "field": "service",
+                "value": "srv-dbpjehei0phs73ac8s0g"
+              },
+              {
+                "field": "resource",
+                "value": "srv-dbpjehei0phs73ac8s0g"
+              },
+              {
+                "field": "instance",
+                "value": "srv-dbpjehei0phs73ac8s0g-8zfmx"
+              }
+            ],
+            "unit": "cpu",
+            "values": [
+              {
+                "timestamp": "2026-11-29T10:19:00Z",
+                "value": 0.15
+              },
+              {
+                "timestamp": "2026-11-29T10:20:00Z",
+                "value": 0.15
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "memory_usage",
+        "data": [
+          {
+            "labels": [
+              {
+                "field": "instance",
+                "value": "srv-dbpjehei0phs73ac8s0g-8zfmx"
+              },
+              {
+                "field": "service",
+                "value": "srv-dbpjehei0phs73ac8s0g"
+              },
+              {
+                "field": "resource",
+                "value": "srv-dbpjehei0phs73ac8s0g"
+              }
+            ],
+            "unit": "bytes",
+            "values": [
+              {
+                "timestamp": "2026-11-29T10:19:00Z",
+                "value": 3371008
+              },
+              {
+                "timestamp": "2026-11-29T10:20:00Z",
+                "value": 270442500
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "memory_limit",
+        "data": [
+          {
+            "labels": [
+              {
+                "field": "service",
+                "value": "srv-dbpjehei0phs73ac8s0g"
+              },
+              {
+                "field": "resource",
+                "value": "srv-dbpjehei0phs73ac8s0g"
+              },
+              {
+                "field": "instance",
+                "value": "srv-dbpjehei0phs73ac8s0g-8zfmx"
+              }
+            ],
+            "unit": "bytes",
+            "values": [
+              {
+                "timestamp": "2026-11-29T10:19:00Z",
+                "value": 536870900
+              },
+              {
+                "timestamp": "2026-11-29T10:20:00Z",
+                "value": 536870900
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "startup_log_excerpt": [
+    {
+      "timestamp": "2026-11-29T10:18:43.615404708Z",
+      "message": "#15 16.31 [INFO] BUILD SUCCESS"
+    },
+    {
+      "timestamp": "2026-11-29T10:18:43.818221101Z",
+      "message": "#16 [build 6/6] RUN java -Djarmode=tools -jar target/api-0.0.1-SNAPSHOT.jar extract --destination /build/runtime --application-filename app.jar"
+    },
+    {
+      "timestamp": "2026-11-29T10:18:57.457501513Z",
+      "message": "NOTE: Picked up JDK_JAVA_OPTIONS: -XX:TieredStopAtLevel=1"
+    },
+    {
+      "timestamp": "2026-11-29T10:19:05.750162186Z",
+      "message": "2026-11-29T10:19:05.748Z  INFO 1 --- [omoikane-api] [           main] c.omoikane.api.OmoikaneApiApplication    : Starting OmoikaneApiApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by ? in /app)"
+    },
+    {
+      "timestamp": "2026-11-29T10:19:26.350548735Z",
+      "message": "2026-11-29T10:19:26.350Z  INFO 1 --- [omoikane-api] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 5 migrations (execution time 00:00.309s)"
+    },
+    {
+      "timestamp": "2026-11-29T10:19:26.46706588Z",
+      "message": "2026-11-29T10:19:26.466Z  INFO 1 --- [omoikane-api] [           main] o.f.core.internal.command.DbMigrate      : Schema \"public\" is up to date. No migration necessary."
+    },
+    {
+      "timestamp": "2026-11-29T10:19:52.143961869Z",
+      "message": "2026-11-29T10:19:52.143Z  INFO 1 --- [omoikane-api] [           main] c.omoikane.api.OmoikaneApiApplication    : Started OmoikaneApiApplication in 51.504 seconds (process running for 54.58)"
+    },
+    {
+      "timestamp": "2026-11-29T10:19:56.063197946Z",
+      "message": "==> Your service is live 🎉"
+    }
+  ],
+  "ci": {
+    "commit": "30ac5e1f4194c9ad98a23f2a43c9ba3bcac354fd",
+    "backend_run": 46251179752,
+    "frontend_run": 46251179697,
+    "maven_tests": 88,
+    "postgres_tests": 7,
+    "all_passed": true,
+    "actual_container_limits": {
+      "cpu": 0.15,
+      "memory_mib": 512
+    },
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Initialize containers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Check out repository",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Set up Java 21",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4
+      },
+      {
+        "name": "Run backend tests",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5
+      },
+      {
+        "name": "Validate V3 upgrade and business persistence on disposable PostgreSQL",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6
+      },
+      {
+        "name": "Rehearse backup and restore on the disposable PostgreSQL 18 fixture",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7
+      },
+      {
+        "name": "Set up Node for isolated browser integration",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8
+      },
+      {
+        "name": "Prepare isolated browser tooling and frontend",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9
+      },
+      {
+        "name": "Build deployable container",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 10
+      },
+      {
+        "name": "Verify built container forms with Free-plan CPU and memory limits",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11
+      },
+      {
+        "name": "Retain fixture diagnostics",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 12
+      },
+      {
+        "name": "Verify prelaunch TLS with the built runtime image",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 13
+      },
+      {
+        "name": "Post Set up Node for isolated browser integration",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 23
+      },
+      {
+        "name": "Post Set up Java 21",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 24
+      },
+      {
+        "name": "Post Check out repository",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 25
+      },
+      {
+        "name": "Stop containers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 26
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 27
+      }
+    ],
+    "safe_log_excerpt": [
+      "2026-11-29T10:13:32.0070650Z [INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.086 s -- in com.omoikane.api.subscription.EmailSubscriptionServiceTest",
+      "2026-11-29T10:13:32.7690405Z [INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.761 s -- in com.omoikane.api.subscription.EmailSubscriptionControllerTest",
+      "2026-11-29T10:13:36.1372229Z [INFO] Tests run: 88, Failures: 0, Errors: 0, Skipped: 0",
+      "2026-11-29T10:13:48.0669896Z [INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.016 s -- in com.omoikane.api.email.PostgresReadinessIT",
+      "2026-11-29T10:13:48.1435701Z [INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0",
+      "2026-11-29T10:15:16.7901106Z \u001b[36;1mdocker run --detach --name omoikane-ci-api --network host --cpus=0.15 --memory=512m \\\u001b[0m",
+      "2026-11-29T10:16:05.9519811Z PASS browser -> Spring Boot -> PostgreSQL contact creation and duplicate rejection",
+      "2026-11-29T10:16:06.3540328Z PASS browser -> Spring Boot -> PostgreSQL multipart career submission",
+      "2026-11-29T10:16:07.4469816Z PASS browser -> Spring Boot -> PostgreSQL newsletter consent and duplicates",
+      "2026-11-29T10:16:08.6943763Z PASS authenticated admin listings and exact resume bytes through browser"
+    ]
+  },
+  "new_schema_migrations_applied": false,
+  "live_submissions": 0,
+  "provider_emails_sent": 0,
+  "plan_upgraded": false,
+  "pr_merged": false
+}

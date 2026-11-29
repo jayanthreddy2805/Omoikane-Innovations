@@ -1,6 +1,6 @@
 # Task 9 — prelaunch execution result and next test gate
 
-**Latest live update — 29 Nov 14:59:37 IST:** the requested single-setting JVM trial now runs the same `93aa7cc3148cfb6781b4e738774ee298af2884ff` via `dep-dc5v01l6e07s73c83sfg`. Application startup was 73.698s; health and CORS checks passed at 15:00:50 IST. Free compute, auto-deploy off and Blueprint auto-sync paused were verified. [Current startup evidence](release-evidence/TASK9_20261129/startup-lab/render-live-verification.json).
+**Latest live update — 29 Nov 15:49:56 IST:** requested build-time extraction is deployed as `30ac5e1f4194c9ad98a23f2a43c9ba3bcac354fd` via `dep-dc5vnid6e07s73cah3k0`. Java application/POM and the C1 option are unchanged; startup was 51.504s, down from the earlier C1 deployment's 73.698s. Health, CORS and unauthenticated Admin denial passed at 15:51:30 IST. Free compute and paused deploy/sync controls were verified. [Current evidence](release-evidence/TASK9_20261129/extracted-live-verification.json) · [Follow-up report](TASK_9_JAVA_STARTUP_FOLLOWUP.md).
 
 
 **Original 28 Nov rollout completed:** existing Render service initially ran `93aa7cc3148cfb6781b4e738774ee298af2884ff` via `dep-dc5dlih5efls73f4p020`, live **28 Nov 2026 at 19:18:13 IST**. V5 applied once at startup and matched checksum `-1392285325`. Health and allowed/untrusted-origin checks passed at 19:19:41 IST. Existing business data is unchanged; separate production remains V1–V3.
@@ -11,7 +11,7 @@ Auto-deploy remains off, Blueprint auto-sync paused and the Free plan unchanged.
 
 ## Free-plan startup tuning
 
-The owner requested a Java startup tuning trial on 29 November. [Measured comparison and exact setting](TASK_9_JAVA_STARTUP_TUNING.md): local median Spring startup 137.252s → 78.606s; first usable health 150.492s → 87.935s. All 95 regression tests and isolated browser journeys passed with the option. The new Render deployment logged 73.698s startup versus the earlier 131.501s idle-resume baseline. A post-tuning idle resume remains unmeasured; the report distinguishes these conditions.
+Both requested tuning stages are applied. The first C1 stage reduced observed Render application startup to 73.698s and later showed an actual idle resume of 69.509s application / 91.754s full health request. The current build-time extraction stage logs 51.504s application startup, with the same C1 flag and unchanged Java/POM. [Follow-up results](TASK_9_JAVA_STARTUP_FOLLOWUP.md) include local comparisons and the successful actual-container CI test under 0.15 CPU / 512 MiB. A full idle wake after extraction remains unmeasured.
 
 ## Next stage: labelled form and email tests
 

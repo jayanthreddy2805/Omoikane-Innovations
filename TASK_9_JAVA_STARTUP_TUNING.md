@@ -1,5 +1,7 @@
 # Task 9 — free-plan Java startup tuning
 
+> This report describes the first C1 tuning stage. A later packaging trial is now live at 51.504s application startup; see [the current follow-up report](TASK_9_JAVA_STARTUP_FOLLOWUP.md). C1-only idle resume was subsequently measured at 69.509s application startup / 91.754s full health request. Post-packaging idle wake remains unmeasured.
+
 **Applied and healthy on the existing Render Free service.** The same application commit now runs with `JDK_JAVA_OPTIONS=-XX:TieredStopAtLevel=1`. Observed Render application startup was **73.698s**, compared with the earlier **131.501s** sample (**44.0% lower**). The earlier sample was an idle resume; the new sample is deployment startup. These are not identical platform conditions and do not establish a guaranteed end-to-end idle wake time.
 
 **Controlled local comparison:** Median Spring application startup fell from **137.252s to 78.606s (42.7% lower)**. Median first usable database-backed health response fell from **150.492s to 87.935s (41.6% lower)** across three runs per setting. These are local measurements, not a new live wake-up result or an estimate guaranteed for Render.
