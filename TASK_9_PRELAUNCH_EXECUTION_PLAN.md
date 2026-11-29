@@ -6,6 +6,10 @@
 
 Auto-deploy remains off, Blueprint auto-sync paused and the Free plan unchanged. The saved strict TLS and email/retention suppression configuration was used for the new deployment. Fresh secret reopening was blocked by automatic review and was not bypassed; startup/schema/health verification proceeded safely.
 
+## Free-plan startup tuning
+
+The owner requested a Java startup tuning trial on 29 November. [Measured comparison and exact setting](TASK_9_JAVA_STARTUP_TUNING.md): local median Spring startup 137.252s → 78.606s; first usable health 150.492s → 87.935s. All 95 regression tests and isolated browser journeys passed with the option. The live result must be recorded separately; the original 131.501s Render observation remains the live baseline until that trial is completed.
+
 ## Next stage: labelled form and email tests
 
 1. [The public-form test is prepared](release-evidence/TASK9_20261129/PREPARED_FORM_TEST.md) with three disposable dummy records, a generated résumé and exact cleanup limits. No real person's email is required for this non-delivery phase.

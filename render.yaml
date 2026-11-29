@@ -13,6 +13,9 @@ services:
     autoDeployTrigger: checksPass
     numInstances: 1
     envVars:
+      # Free-plan startup tuning; remove this override when optimizing for peak throughput.
+      - key: JDK_JAVA_OPTIONS
+        value: -XX:TieredStopAtLevel=1
       - key: DATABASE_URL
         sync: false
       - key: DATABASE_USERNAME

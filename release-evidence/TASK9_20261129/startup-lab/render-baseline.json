@@ -1,0 +1,188 @@
+{
+  "scope": "Read-only existing Render startup baseline, before any tuning",
+  "service_id": "srv-dbpjehei0phs73ac8s0g",
+  "live_commit": "93aa7cc3148cfb6781b4e738774ee298af2884ff",
+  "startup_log_excerpt": [
+    {
+      "timestamp": "2026-11-29T08:50:00.613781211Z",
+      "message": "2026-11-29T08:50:00.611Z  INFO 1 --- [omoikane-api] [           main] c.omoikane.api.OmoikaneApiApplication    : Starting OmoikaneApiApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (application JAR)"
+    },
+    {
+      "timestamp": "2026-11-29T08:50:44.709685138Z",
+      "message": "2026-11-29T08:50:44.615Z  INFO 1 --- [omoikane-api] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting..."
+    },
+    {
+      "timestamp": "2026-11-29T08:50:55.512019664Z",
+      "message": "2026-11-29T08:50:55.511Z  INFO 1 --- [omoikane-api] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed."
+    },
+    {
+      "timestamp": "2026-11-29T08:50:57.611848275Z",
+      "message": "2026-11-29T08:50:57.611Z  INFO 1 --- [omoikane-api] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 5 migrations (execution time 00:00.596s)"
+    },
+    {
+      "timestamp": "2026-11-29T08:50:58.111076422Z",
+      "message": "2026-11-29T08:50:58.110Z  INFO 1 --- [omoikane-api] [           main] o.f.core.internal.command.DbMigrate      : Schema \"public\" is up to date. No migration necessary."
+    },
+    {
+      "timestamp": "2026-11-29T08:51:59.311810814Z",
+      "message": "2026-11-29T08:51:59.311Z  INFO 1 --- [omoikane-api] [           main] c.omoikane.api.OmoikaneApiApplication    : Started OmoikaneApiApplication in 131.501 seconds (process running for 141.256)"
+    }
+  ],
+  "metrics": {
+    "resourceId": "srv-dbpjehei0phs73ac8s0g",
+    "timeRange": {
+      "start": "2026-11-29T08:49:00Z",
+      "end": "2026-11-29T08:53:00Z"
+    },
+    "metrics": [
+      {
+        "type": "cpu_usage",
+        "data": [
+          {
+            "labels": [
+              {
+                "field": "instance",
+                "value": "srv-dbpjehei0phs73ac8s0g-wnhcv"
+              },
+              {
+                "field": "service",
+                "value": "srv-dbpjehei0phs73ac8s0g"
+              },
+              {
+                "field": "resource",
+                "value": "srv-dbpjehei0phs73ac8s0g"
+              }
+            ],
+            "unit": "cpu",
+            "values": [
+              {
+                "timestamp": "2026-11-29T08:51:00Z",
+                "value": 0.15
+              },
+              {
+                "timestamp": "2026-11-29T08:52:00Z",
+                "value": 0.15
+              },
+              {
+                "timestamp": "2026-11-29T08:53:00Z",
+                "value": 0.04217305
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "cpu_limit",
+        "data": [
+          {
+            "labels": [
+              {
+                "field": "instance",
+                "value": "srv-dbpjehei0phs73ac8s0g-wnhcv"
+              },
+              {
+                "field": "service",
+                "value": "srv-dbpjehei0phs73ac8s0g"
+              },
+              {
+                "field": "resource",
+                "value": "srv-dbpjehei0phs73ac8s0g"
+              }
+            ],
+            "unit": "cpu",
+            "values": [
+              {
+                "timestamp": "2026-11-29T08:51:00Z",
+                "value": 0.15
+              },
+              {
+                "timestamp": "2026-11-29T08:52:00Z",
+                "value": 0.15
+              },
+              {
+                "timestamp": "2026-11-29T08:53:00Z",
+                "value": 0.15
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "memory_usage",
+        "data": [
+          {
+            "labels": [
+              {
+                "field": "service",
+                "value": "srv-dbpjehei0phs73ac8s0g"
+              },
+              {
+                "field": "resource",
+                "value": "srv-dbpjehei0phs73ac8s0g"
+              },
+              {
+                "field": "instance",
+                "value": "srv-dbpjehei0phs73ac8s0g-wnhcv"
+              }
+            ],
+            "unit": "bytes",
+            "values": [
+              {
+                "timestamp": "2026-11-29T08:50:00Z",
+                "value": 3354624
+              },
+              {
+                "timestamp": "2026-11-29T08:51:00Z",
+                "value": 154234880
+              },
+              {
+                "timestamp": "2026-11-29T08:52:00Z",
+                "value": 266067970
+              },
+              {
+                "timestamp": "2026-11-29T08:53:00Z",
+                "value": 284319740
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "memory_limit",
+        "data": [
+          {
+            "labels": [
+              {
+                "field": "service",
+                "value": "srv-dbpjehei0phs73ac8s0g"
+              },
+              {
+                "field": "resource",
+                "value": "srv-dbpjehei0phs73ac8s0g"
+              },
+              {
+                "field": "instance",
+                "value": "srv-dbpjehei0phs73ac8s0g-wnhcv"
+              }
+            ],
+            "unit": "bytes",
+            "values": [
+              {
+                "timestamp": "2026-11-29T08:51:00Z",
+                "value": 536870900
+              },
+              {
+                "timestamp": "2026-11-29T08:52:00Z",
+                "value": 536870900
+              },
+              {
+                "timestamp": "2026-11-29T08:53:00Z",
+                "value": 536870900
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "scope": "disposable local PostgreSQL 17 and loopback browser/API; no deployed-service writes or provider sends",
+  "jvm_environment": {
+    "JDK_JAVA_OPTIONS": "-XX:TieredStopAtLevel=1"
+  },
+  "maven_verify": {
+    "tests": 88,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "production_jar_packaged": true
+  },
+  "postgres_integration": {
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "isolated_browser_and_restore_checks": [
+    "PASS isolated custom-format backup/restore: migrations, indexes, row counts and resume bytes match",
+    "API /api/contact 201",
+    "API /api/contact 409",
+    "PASS browser -> Spring Boot -> PostgreSQL contact creation and duplicate rejection",
+    "API /api/careers/apply 201",
+    "PASS browser -> Spring Boot -> PostgreSQL multipart career submission",
+    "API /api/subscriptions 201",
+    "API /api/subscriptions 200",
+    "PASS browser -> Spring Boot -> PostgreSQL newsletter consent and duplicates",
+    "API /api/admin/auth/verify 200",
+    "API /api/admin/contacts 200",
+    "API /api/admin/careers 200",
+    "API /api/admin/careers/3/resume 200",
+    "PASS authenticated admin listings and exact resume bytes through browser"
+  ],
+  "notes": [
+    "Regression processes pinned to CPUs 1-8; timed benchmark pinned to CPU 0.",
+    "Java bytecode instrumentation agent used only by tests; not part of deployment setting.",
+    "Packaged JAR SHA-256 remained unchanged during benchmark."
+  ]
+}
