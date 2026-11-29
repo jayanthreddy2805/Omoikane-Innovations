@@ -92,23 +92,39 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/omoikane-browser" --no-save playwright@1.65.1
           "$RUNNER_TEMP/omoikane-browser/node_modules/.bin/playwright" install --with-deps chromium
 
-      - name: Verify browser forms against disposable API and PostgreSQL
+      - name: Build deployable container
+        run: docker build --file Dockerfile --tag omoikane-api:ci .
+
+      - name: Verify built container forms with Free-plan CPU and memory limits
         working-directory: frontend
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/omoikane-browser/node_modules/playwright
         run: |
           set -euo pipefail
-          java -jar ../backend/target/api-0.0.1-SNAPSHOT.jar \
+          cleanup() {
+            docker logs omoikane-ci-api > "$RUNNER_TEMP/omoikane-fixture-api.log" 2>&1 || true
+            docker rm --force omoikane-ci-api >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          docker run --detach --name omoikane-ci-api --network host --cpus=0.15 --memory=512m \
+            --env JDK_JAVA_OPTIONS=-XX:TieredStopAtLevel=1 omoikane-api:ci \
             --spring.profiles.active=prod --spring.config.import= \
             --spring.datasource.url=jdbc:postgresql://127.0.0.1:55432/omoikane_readiness \
             --spring.datasource.username=postgres --spring.datasource.password= \
             --app.admin.secret-key=readiness-test-only --app.cors.allowed-origins=http://127.0.0.1:3019 \
             --app.resend.api-key= --app.resend.from-email= --app.resend.admin-email= \
             --app.retention.enabled=false --app.email.worker-enabled=false \
-            --app.rate-limit.requests-per-minute=1000 --server.address=127.0.0.1 --server.port=18080 \
-            > "$RUNNER_TEMP/omoikane-fixture-api.log" 2>&1 &
-          api_pid=$!
-          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+            --app.rate-limit.requests-per-minute=1000 --server.address=127.0.0.1 --server.port=18080
+          # Wait for the constrained real container before the browser's shorter readiness check.
+          ready=0
+          for attempt in $(seq 1 120); do
+            if curl --fail --silent --max-time 2 http://127.0.0.1:18080/actuator/health >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          test "$ready" = 1
           BUSINESS_API_ORIGIN=http://127.0.0.1:18080 node scripts/verify-integrated-api.mjs
 
       - name: Retain fixture diagnostics
@@ -120,9 +136,6 @@ jobs:
             backend/target/surefire-reports/
             ${{ runner.temp }}/omoikane-fixture-api.log
           retention-days: 7
-
-      - name: Build deployable container
-        run: docker build --file Dockerfile --tag omoikane-api:ci .
 
       # Dated release audit only: SSLRequest/handshake, no login or SQL.
       # Skip after merge and on unrelated branches.

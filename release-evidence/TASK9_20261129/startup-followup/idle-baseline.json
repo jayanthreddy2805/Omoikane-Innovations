@@ -1,0 +1,32 @@
+{
+  "stage": "C1-only baseline before packaging change",
+  "request": {
+    "http": 200,
+    "body": {
+      "status": "UP",
+      "groups": [
+        "liveness",
+        "readiness"
+      ]
+    },
+    "started_at_utc": "2026-11-29T10:00:58.091017+00:00",
+    "finished_at_utc": "2026-11-29T10:02:29.845440+00:00",
+    "elapsed_seconds": 91.754
+  },
+  "startup_logs": [
+    {
+      "timestamp": "2026-11-29T10:01:10.246816941Z",
+      "message": "NOTE: Picked up JDK_JAVA_OPTIONS: -XX:TieredStopAtLevel=1"
+    },
+    {
+      "timestamp": "2026-11-29T10:01:22.346210516Z",
+      "message": "2026-11-29T10:01:22.254Z  INFO 1 --- [omoikane-api] [           main] c.omoikane.api.OmoikaneApiApplication    : Starting OmoikaneApiApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by ? in /app)"
+    },
+    {
+      "timestamp": "2026-11-29T10:02:25.255863318Z",
+      "message": "2026-11-29T10:02:25.255Z  INFO 1 --- [omoikane-api] [           main] c.omoikane.api.OmoikaneApiApplication    : Started OmoikaneApiApplication in 69.509 seconds (process running for 74.914)"
+    }
+  ],
+  "application_start_seconds": 69.509,
+  "comparison": "A new JVM started after the health request, following approximately 30 minutes since our previous live probe. Measured full health request includes platform/network overhead."
+}

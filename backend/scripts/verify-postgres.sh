@@ -41,7 +41,7 @@ fi
 
 if [[ ${READINESS_FRONTEND_E2E:-0} == 1 ]]; then
   # All production-sensitive configuration is overridden. No provider calls or retention jobs.
-  "${JAVA_HOME:+$JAVA_HOME/bin/}java" -jar target/api-0.0.1-SNAPSHOT.jar \
+  "${JAVA_HOME:+$JAVA_HOME/bin/}java" -jar "${READINESS_RUNTIME_JAR:-target/api-0.0.1-SNAPSHOT.jar}" \
     --spring.profiles.active=prod --spring.config.import= \
     "--spring.datasource.url=jdbc:postgresql://127.0.0.1:$port/omoikane_readiness" \
     "--spring.datasource.username=$(id -un)" --spring.datasource.password= \

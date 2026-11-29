@@ -1,0 +1,23 @@
+{
+  "scope": "isolated local extracted runtime; no live submissions or provider sends",
+  "same_resource_bytes": 42,
+  "same_dependency_jars": 76,
+  "java_code_and_pom_unchanged": true,
+  "postgres_integration_tests": 7,
+  "failures": 0,
+  "browser": [
+    "API /api/contact 201",
+    "API /api/contact 409",
+    "PASS browser -> Spring Boot -> PostgreSQL contact creation and duplicate rejection",
+    "API /api/careers/apply 201",
+    "PASS browser -> Spring Boot -> PostgreSQL multipart career submission",
+    "API /api/subscriptions 201",
+    "API /api/subscriptions 200",
+    "PASS browser -> Spring Boot -> PostgreSQL newsletter consent and duplicates",
+    "API /api/admin/auth/verify 200",
+    "API /api/admin/contacts 200",
+    "API /api/admin/careers 200",
+    "API /api/admin/careers/3/resume 200",
+    "PASS authenticated admin listings and exact resume bytes through browser"
+  ]
+}
