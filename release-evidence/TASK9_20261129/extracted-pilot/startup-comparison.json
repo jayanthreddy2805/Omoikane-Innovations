@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "scope": "isolated local comparison; not Render cold-start validation",
+  "java_version": "openjdk version \"21.0.13.1\" 2026-11-17\nOpenJDK Runtime Environment (build 21.0.13.1+2-1-deb13u1-Debian)\nOpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-deb13u1-Debian, mixed mode, sharing)",
+  "postgres_version": "postgres (PostgreSQL) 17.12 (Debian 17.12-0+deb13u1)",
+  "jar_sha256": "f39a1cfc9310934a00cb13327763f19e8a228575d6900a7bdde95df5b69d1f4f",
+  "comparison": "extracted",
+  "shared_jvm_flags": [
+    "-XX:MaxRAM=512m",
+    "-XX:ActiveProcessorCount=1"
+  ],
+  "cpu_method": "single-CPU affinity; no duty-cycle throttling",
+  "limitations": [
+    "Warm local filesystem and loopback PostgreSQL; no Render scheduler/image/network or Neon resume.",
+    "MaxRAM models JVM ergonomics, not an OS memory limit.",
+    "C1-only compilation can reduce peak throughput; load tests are still needed."
+  ],
+  "runs": [
+    {
+      "label": "baseline-1",
+      "jvm_flags": [
+        "-XX:TieredStopAtLevel=1"
+      ],
+      "launch_mode": "nested",
+      "spring_start_seconds": 11.535,
+      "first_health_seconds": 12.683,
+      "cpu_seconds": 12.56,
+      "achieved_cpu_fraction": 0.99,
+      "max_resident_kib": 242240
+    },
+    {
+      "label": "tuned-1",
+      "jvm_flags": [
+        "-XX:TieredStopAtLevel=1"
+      ],
+      "launch_mode": "extracted",
+      "spring_start_seconds": 8.179,
+      "first_health_seconds": 8.967,
+      "cpu_seconds": 8.87,
+      "achieved_cpu_fraction": 0.989,
+      "max_resident_kib": 243540
+    },
+    {
+      "label": "tuned-2",
+      "jvm_flags": [
+        "-XX:TieredStopAtLevel=1"
+      ],
+      "launch_mode": "extracted",
+      "spring_start_seconds": 7.95,
+      "first_health_seconds": 8.749,
+      "cpu_seconds": 8.66,
+      "achieved_cpu_fraction": 0.99,
+      "max_resident_kib": 244372
+    },
+    {
+      "label": "baseline-2",
+      "jvm_flags": [
+        "-XX:TieredStopAtLevel=1"
+      ],
+      "launch_mode": "nested",
+      "spring_start_seconds": 11.562,
+      "first_health_seconds": 12.761,
+      "cpu_seconds": 12.66,
+      "achieved_cpu_fraction": 0.992,
+      "max_resident_kib": 236332
+    }
+  ],
+  "median_first_health_seconds": {
+    "baseline": 12.722,
+    "tuned": 8.858
+  },
+  "reduction_percent": 30.4
+}

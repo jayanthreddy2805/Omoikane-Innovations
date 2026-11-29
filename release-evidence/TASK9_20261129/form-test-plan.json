@@ -1,0 +1,139 @@
+{
+  "run_id": "OI-QA-20261129-V5",
+  "status": "prepared_not_executed",
+  "approval_required": "Create at most three explicitly disposable synthetic records and four held email jobs, then remove only those generated fixtures/jobs after verification. No emails, environment changes, deployment, migration or real-data deletion.",
+  "targets": {
+    "website": "https://omoikane-innovations-3h7t.vercel.app",
+    "api": "https://omoikane-api.onrender.com",
+    "neon_project": "curly-darkness-86465014",
+    "branch": "br-falling-poetry-aoabyynd",
+    "database": "neondb",
+    "expected_live_commit": "93aa7cc3148cfb6781b4e738774ee298af2884ff"
+  },
+  "fixtures": {
+    "contact": {
+      "name": "TEST ONLY - Deployment QA 20261129",
+      "email": "omoikane-qa-20261129@example.invalid",
+      "company": "Synthetic QA fixture",
+      "phone": "",
+      "message": "TEST ONLY. Controlled prelaunch verification. Not a real enquiry. Run OI-QA-20261129-V5. No reply required.",
+      "website": ""
+    },
+    "application": {
+      "name": "TEST ONLY - Applicant QA 20261129",
+      "email": "omoikane-qa-20261129@example.invalid",
+      "phone": "",
+      "department": "electronics",
+      "role": "prod-eng-elec",
+      "roleTitle": "Product Engineer",
+      "message": "TEST ONLY. Generated QA application for run OI-QA-20261129-V5. Not a real candidate; do not process as recruitment.",
+      "website": "",
+      "resume": {
+        "file": "fixtures/TEST-ONLY-resume.pdf",
+        "content_type": "application/pdf",
+        "bytes": 836,
+        "sha256": "8ec5ea3f3d9fea123158daa470da6c2979946cdcb6441e8a06a389f048045c5f"
+      }
+    },
+    "newsletter": {
+      "email": "omoikane-qa-20261129@example.invalid",
+      "consent": true,
+      "website": ""
+    }
+  },
+  "checks": [
+    {
+      "case": "contact creation",
+      "expected_http": 201,
+      "new_records": 1
+    },
+    {
+      "case": "same contact details",
+      "expected_http": 409,
+      "new_records": 0
+    },
+    {
+      "case": "application and generated PDF",
+      "expected_http": 201,
+      "new_records": 1
+    },
+    {
+      "case": "newsletter without consent",
+      "expected_http": 400,
+      "new_records": 0
+    },
+    {
+      "case": "newsletter with synthetic test consent",
+      "expected_http": 201,
+      "new_records": 1
+    },
+    {
+      "case": "duplicate newsletter",
+      "expected_http": 200,
+      "new_records": 0
+    },
+    {
+      "case": "unsubscribe own fixture token",
+      "expected_http": 200
+    },
+    {
+      "case": "reactivate same fixture and rotate token",
+      "expected_http": 200,
+      "new_records": 0
+    },
+    {
+      "case": "old token after reactivation",
+      "expected_http": 404
+    },
+    {
+      "case": "unsubscribe new fixture token",
+      "expected_http": 200
+    },
+    {
+      "case": "stored generated PDF length and SHA-256 match",
+      "expected_match": true
+    },
+    {
+      "case": "four held Contact/Career outbox events remain PENDING with zero attempts for at least 30 seconds",
+      "expected_events": 4,
+      "expected_attempts": 0
+    }
+  ],
+  "limits": {
+    "maximum_mutating_requests_per_rolling_minute": 3,
+    "pause_between_three_request_batches_seconds": 65,
+    "do_not_change_existing_rate_limit": true,
+    "unknown_write_response": "Stop; resolve by fixture-scoped read before retrying. Do not blindly retry application creation.",
+    "new_resume_bytes": 836
+  },
+  "cleanup": {
+    "only_after_explicit_disposable_fixture_approval": true,
+    "identify_by": "captured new record IDs AND exact reserved email/run-label AND creation time; verify no pre-existing fixture matches",
+    "email_jobs": "only four captured CONTACT_/CAREER_ jobs referencing newly created fixture IDs; require PENDING and zero attempts",
+    "delete_only_created_fixture_contact_application_subscriber": true,
+    "preserve_all_pre_existing_rows_and_jobs": true,
+    "retain_only_redacted_statuses_counts_and_generated_fixture_digest": true,
+    "stop_on_unexpected_status_recipient_attempts_or_multiple_matches": true
+  },
+  "not_in_scope": [
+    "provider sends or worker activation",
+    "editing secret variables",
+    "real applicant data exports",
+    "production branch changes",
+    "migrations/deployments",
+    "authenticated admin download without an authorized session"
+  ],
+  "preparation_evidence": {
+    "live_deploy": "dep-dc5dlih5efls73f4p020",
+    "health_http": 200,
+    "health_status": "UP",
+    "checked_at_utc": "2026-11-29T08:52:30Z",
+    "initial_90_second_health_request_timed_out": true,
+    "observed_free_instance_startup_seconds": 131.501,
+    "observed_process_startup_seconds": 141.256,
+    "server_failure_events_found": 0,
+    "outbox_jobs": 0,
+    "existing_fixture_matches": 0,
+    "verified_sender_domains": 0
+  }
+}
