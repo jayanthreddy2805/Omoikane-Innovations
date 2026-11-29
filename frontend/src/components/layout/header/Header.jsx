@@ -177,7 +177,7 @@ export default function Header() {
     <>
       <motion.header
         className={`${styles.header} ${isScrolled ? styles.headerScrolled : (isDarkHero ? styles.headerOnDark : (isWhiteNav ? styles.headerWhite : ""))} ${mobileOpen ? styles.headerMobileOpen : ""}`}
-        animate={{ y: !mobileOpen && !searchOpen && isHidden ? "-100%" : (isScrolled ? 16 : 0), opacity: !mobileOpen && !searchOpen && isHidden ? 0 : 1 }}
+        animate={{ y: !mobileOpen && !searchOpen && isHidden && isScrolled ? "-100%" : (isScrolled ? 16 : 0), opacity: !mobileOpen && !searchOpen && isHidden && isScrolled ? 0 : 1 }}
         transition={{ duration: 0.3, ease: "easeInOut" }}
       >
         {/* ── LOGO ── */}
