@@ -97,9 +97,6 @@ public class AdminController {
             @RequestParam(value = "page", required = false) Integer page,
             @RequestParam(value = "size", required = false) Integer size) {
         authenticate(headerKey);
-        if (page == null && size == null) {
-            return ResponseEntity.ok(contactRepository.findAllByOrderByCreatedAtDesc());
-        }
         Pageable pageable = PageRequest.of(
                 Math.max(0, page != null ? page : 0),
                 Math.clamp(size != null ? size : DEFAULT_PAGE_SIZE, 1, MAX_PAGE_SIZE)
@@ -132,11 +129,11 @@ public class AdminController {
             @RequestParam(value = "page", required = false) Integer page,
             @RequestParam(value = "size", required = false) Integer size) {
         authenticate(headerKey);
-        var rows = (page == null && size == null)
-                ? careerRepository.findApplicationSummaries()
-                : careerRepository.findApplicationSummaries(PageRequest.of(
-                        Math.max(0, page != null ? page : 0),
-                        Math.clamp(size != null ? size : DEFAULT_PAGE_SIZE, 1, MAX_PAGE_SIZE)));
+        Pageable pageable = PageRequest.of(
+                Math.max(0, page != null ? page : 0),
+                Math.clamp(size != null ? size : DEFAULT_PAGE_SIZE, 1, MAX_PAGE_SIZE)
+        );
+        var rows = careerRepository.findApplicationSummaries(pageable);
         List<CareerApplicationSummary> summaries = rows.stream()
                 .map(CareerApplicationSummary::fromProjection)
                 .collect(Collectors.toList());

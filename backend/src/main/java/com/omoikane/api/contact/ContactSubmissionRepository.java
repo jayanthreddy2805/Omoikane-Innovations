@@ -16,4 +16,9 @@ public interface ContactSubmissionRepository extends JpaRepository<ContactSubmis
     @Query("select case when count(c) > 0 then true else false end from ContactSubmission c " +
             "where lower(trim(c.email)) = :email and coalesce(trim(c.phone), '') = :phone")
     boolean existsByContactDetails(@Param("email") String email, @Param("phone") String phone);
+
+    @Query("select case when count(c) > 0 then true else false end from ContactSubmission c " +
+            "where lower(trim(c.email)) = :email and " +
+            "replace(replace(replace(replace(replace(coalesce(trim(c.phone), ''), ' ', ''), '-', ''), '(', ''), ')', ''), '.', '') = :normalizedPhone")
+    boolean existsByNormalizedContactDetails(@Param("email") String email, @Param("normalizedPhone") String normalizedPhone);
 }

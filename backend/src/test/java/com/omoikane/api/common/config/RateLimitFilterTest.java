@@ -200,4 +200,35 @@ class RateLimitFilterTest {
                         .content("{}"))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void rateLimitedResponseDeclaresUtf8CharacterEncoding() throws Exception {
+        ContactSubmission saved = new ContactSubmission();
+        saved.setName("Test");
+        saved.setEmail("test@example.com");
+        saved.setMessage("Hello");
+        when(contactService.processContactRequest(any(ContactRequest.class), anyString())).thenReturn(saved);
+
+        ContactRequest req = new ContactRequest();
+        req.setName("Encoding Test");
+        req.setEmail("enc@example.com");
+        req.setMessage("Hello");
+        String body = objectMapper.writeValueAsString(req);
+        String testIp = "198.51.100.88";
+
+        for (int i = 0; i < 5; i++) {
+            mockMvc.perform(post("/api/contact")
+                            .with(request -> { request.setRemoteAddr(testIp); return request; })
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(body))
+                    .andExpect(status().isCreated());
+        }
+
+        mockMvc.perform(post("/api/contact")
+                        .with(request -> { request.setRemoteAddr(testIp); return request; })
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(content().encoding("UTF-8"));
+    }
 }

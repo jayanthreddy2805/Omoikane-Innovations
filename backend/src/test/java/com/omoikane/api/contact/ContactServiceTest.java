@@ -147,4 +147,19 @@ class ContactServiceTest {
                 () -> contactService.processContactRequest(req, "127.0.0.1"));
         verifyNoInteractions(emailOutbox);
     }
+
+    @Test
+    void formattedPhoneVariant_rejectedAsDuplicate() {
+        ContactRequest req = new ContactRequest();
+        req.setName("Alice");
+        req.setEmail("alice@example.com");
+        req.setPhone("+91 9876-543210");
+        req.setMessage("Enquiry");
+        when(repository.existsByContactDetails("alice@example.com", "+91 9876-543210")).thenReturn(false);
+        when(repository.existsByNormalizedContactDetails("alice@example.com", "+919876543210")).thenReturn(true);
+
+        assertThrows(DuplicateContactException.class, () -> contactService.processContactRequest(req, "127.0.0.1"));
+        verify(repository, never()).saveAndFlush(any());
+        verifyNoInteractions(emailOutbox);
+    }
 }

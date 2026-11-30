@@ -56,7 +56,9 @@ public class ContactService {
     }
 
     private ContactSubmission persistContact(ContactRequest request, String clientIp, String email, String phone) {
-        if (repository.existsByContactDetails(email, phone)) {
+        String normalizedPhone = com.omoikane.api.common.dto.PhoneNumbers.normalize(phone);
+        if (repository.existsByContactDetails(email, phone)
+                || (!normalizedPhone.isEmpty() && repository.existsByNormalizedContactDetails(email, normalizedPhone))) {
             throw new DuplicateContactException();
         }
 

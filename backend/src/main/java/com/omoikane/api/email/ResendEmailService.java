@@ -184,8 +184,12 @@ public class ResendEmailService {
         }
 
         String subject = "Company Updates Subscription Confirmed | Omoikane Innovations";
-        String htmlContent = buildSubscriptionEmailHtml(subscriber.getUnsubscribeToken());
-        return sendEmail(subscriber.getEmail(), subject, htmlContent, null, "subscription confirmation", subscriber.getId());
+        String token = subscriber.getUnsubscribeToken();
+        String htmlContent = buildSubscriptionEmailHtml(token);
+        String key = (token != null && !token.isBlank())
+                ? "subscription-confirmation-" + subscriber.getId() + "-" + token.substring(0, Math.min(12, token.length()))
+                : "subscription-confirmation-" + subscriber.getId();
+        return sendEmail(subscriber.getEmail(), subject, htmlContent, null, "subscription confirmation", subscriber.getId(), key);
     }
 
     /**
@@ -219,9 +223,8 @@ public class ResendEmailService {
                 : application.getRoleId();
         String subject = "[New Job Application] " + role + " - " + application.getName();
         String htmlContent = buildAdminCareerAlertHtml(application);
-        List<Map<String, Object>> attachments = buildResumeAttachments(application);
 
-        return sendEmail(adminEmail, subject, htmlContent, attachments, "admin career alert", application.getId());
+        return sendEmail(adminEmail, subject, htmlContent, buildResumeAttachments(application), "admin career alert", application.getId());
     }
 
     public boolean isConfigured() {
@@ -243,17 +246,29 @@ public class ResendEmailService {
     private boolean sendEmail(String recipientEmail, String subject, String htmlContent,
                               List<Map<String, Object>> attachments,
                               String contextType, Long entityId) {
-        try {
-            String jsonPayload = buildEmailJson(recipientEmail, subject, htmlContent, attachments);
+        String idempotencyKey = contextType.replaceAll("[^a-zA-Z0-9]", "-") + "-" + entityId;
+        return sendEmail(recipientEmail, subject, htmlContent, attachments, contextType, entityId, idempotencyKey);
+    }
 
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(RESEND_API_URL))
-                    .header("Authorization", "Bearer " + apiKey)
-                    .header("Content-Type", "application/json")
-                    .header("Idempotency-Key", contextType.replaceAll("[^a-zA-Z0-9]", "-") + "-" + entityId)
-                    .POST(HttpRequest.BodyPublishers.ofString(jsonPayload))
-                    .timeout(Duration.ofSeconds(20))
-                    .build();
+    private HttpRequest buildResendRequest(String recipientEmail, String subject, String htmlContent,
+                                           List<Map<String, Object>> attachments, String idempotencyKey) {
+        String jsonPayload = buildEmailJson(recipientEmail, subject, htmlContent, attachments);
+        return HttpRequest.newBuilder()
+                .uri(URI.create(RESEND_API_URL))
+                .header("Authorization", "Bearer " + apiKey)
+                .header("Content-Type", "application/json")
+                .header("Idempotency-Key", idempotencyKey)
+                .POST(HttpRequest.BodyPublishers.ofString(jsonPayload))
+                .timeout(Duration.ofSeconds(20))
+                .build();
+    }
+
+    private boolean sendEmail(String recipientEmail, String subject, String htmlContent,
+                              List<Map<String, Object>> attachments,
+                              String contextType, Long entityId, String idempotencyKey) {
+        try {
+            HttpRequest request = buildResendRequest(recipientEmail, subject, htmlContent, attachments, idempotencyKey);
+            attachments = null;
 
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 

@@ -2,6 +2,7 @@ package com.omoikane.api.common.config;
 
 import com.omoikane.api.careers.CareerApplication;
 import com.omoikane.api.careers.CareerApplicationListItem;
+import com.omoikane.api.careers.CareerApplicationMetadataItem;
 import com.omoikane.api.careers.CareerApplicationRequest;
 import com.omoikane.api.careers.CareerApplicationSummary;
 import com.omoikane.api.common.dto.ApiResponse;
@@ -43,6 +44,7 @@ public class OmoikaneRuntimeHints implements RuntimeHintsRegistrar {
                 CareerApplication.class,
                 CareerApplicationSummary.class,
                 CareerApplicationListItem.class,
+                CareerApplicationMetadataItem.class,
                 SubscriptionRequest.class,
                 EmailSubscriber.class,
                 EmailSubscriber.Status.class,
@@ -53,6 +55,12 @@ public class OmoikaneRuntimeHints implements RuntimeHintsRegistrar {
 
         hints.proxies().registerJdkProxy(
                 CareerApplicationListItem.class,
+                TargetAware.class,
+                SpringProxy.class,
+                DecoratingProxy.class
+        );
+        hints.proxies().registerJdkProxy(
+                CareerApplicationMetadataItem.class,
                 TargetAware.class,
                 SpringProxy.class,
                 DecoratingProxy.class

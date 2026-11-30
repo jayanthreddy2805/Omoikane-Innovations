@@ -18,5 +18,6 @@ public class EmailDeliveryJob {
     public OffsetDateTime getNextAttemptAt(){return nextAttemptAt;}
     public void claim(){status="PROCESSING"; attempts++; nextAttemptAt=OffsetDateTime.now().plusMinutes(5);}
     public void finish(String value){status=value;}
+    public void resetForManualRetry(){status="PENDING"; attempts=0; nextAttemptAt=OffsetDateTime.now();}
     public void retry(){status="PENDING"; nextAttemptAt=OffsetDateTime.now().plusSeconds(Math.min(300, 5L << Math.min(attempts, 5)));}
 }

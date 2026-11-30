@@ -36,6 +36,10 @@ public class EmailDeliveryWorker {
         this.outbox=outbox;this.email=email;this.contacts=contacts;this.careers=careers;this.subscribers=subscribers;this.workerEnabled=workerEnabled;
     }
     @Scheduled(fixedDelayString="${app.email.poll-ms:5000}",initialDelayString="${app.email.initial-delay-ms:10000}")
+    public void scheduledPoll(){
+        if(!outbox.hasPendingWork())return;
+        poll();
+    }
     public void poll(){
         if(!workerEnabled || !email.isConfigured())return; // Retain pending jobs until enabled and configured.
         for(int i=0;i<4;i++){

@@ -20,6 +20,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.EnumMap;
 import java.util.Map;
@@ -55,7 +56,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         for (BucketGroup group : BucketGroup.values()) {
             bucketCaches.put(group, Caffeine.newBuilder()
                     .expireAfterAccess(Duration.ofMinutes(5))
-                    .maximumSize(100_000)
+                    .maximumSize(10_000)
                     .build());
         }
     }
@@ -84,6 +85,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
             log.info("Rate limit exceeded [group={}]", group.name().toLowerCase(java.util.Locale.ROOT));
             response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+            response.setCharacterEncoding(StandardCharsets.UTF_8.name());
             response.getWriter().write(
                 objectMapper.writeValueAsString(
                     Map.of("success", false, "message", "Too many requests. Please try again later.")

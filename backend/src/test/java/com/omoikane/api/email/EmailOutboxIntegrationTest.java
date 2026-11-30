@@ -73,4 +73,47 @@ class EmailOutboxIntegrationTest {
         verifyNoInteractions(email);
         assertTrue(jobs.findAll().stream().allMatch(j -> "PENDING".equals(j.getStatus())));
     }
+
+    @Test void manualRetryResetsAttemptsAndWakesPendingHint() {
+        service.processContactRequest(request(), "127.0.0.1");
+        EmailDeliveryJob job = outbox.claim();
+        org.springframework.test.util.ReflectionTestUtils.setField(job, "attempts", 4);
+        org.springframework.test.util.ReflectionTestUtils.setField(job, "status", "FAILED");
+        org.springframework.test.util.ReflectionTestUtils.setField(job, "nextAttemptAt", java.time.OffsetDateTime.now().plusMinutes(10));
+        jobs.saveAndFlush(job);
+
+        assertTrue(outbox.retryFailedJob(job.getId()));
+        EmailDeliveryJob refreshed = jobs.findById(job.getId()).orElseThrow();
+        assertEquals("PENDING", refreshed.getStatus());
+        assertEquals(0, refreshed.getAttempts());
+        assertFalse(refreshed.getNextAttemptAt().isAfter(java.time.OffsetDateTime.now().plusSeconds(2)));
+        assertTrue(outbox.hasPendingWork());
+
+        when(email.isConfigured()).thenReturn(true);
+        when(email.sendConfirmation(any())).thenReturn(true);
+        when(email.sendAdminContactAlert(any())).thenReturn(true);
+        var worker = new EmailDeliveryWorker(outbox, email, contacts, careers);
+        worker.scheduledPoll();
+        assertEquals("SENT", jobs.findById(job.getId()).orElseThrow().getStatus());
+        assertNull(outbox.claim());
+        assertFalse(outbox.hasPendingWork());
+    }
+
+    @Test void formattedPhoneVariantsBlockedByDatabase() {
+        var first = request();
+        first.setPhone("+91 9876543210");
+        service.processContactRequest(first, "127.0.0.1");
+
+        var duplicateCompact = request();
+        duplicateCompact.setEmail("  OUTBOX@example.com ");
+        duplicateCompact.setPhone("+919876543210");
+        assertThrows(DuplicateContactException.class,
+                () -> service.processContactRequest(duplicateCompact, "127.0.0.1"));
+
+        var duplicateDashed = request();
+        duplicateDashed.setPhone("+91-9876-543210");
+        assertThrows(DuplicateContactException.class,
+                () -> service.processContactRequest(duplicateDashed, "127.0.0.1"));
+        assertEquals(1, contacts.count());
+    }
 }

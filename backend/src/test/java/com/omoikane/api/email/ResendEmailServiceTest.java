@@ -243,4 +243,38 @@ class ResendEmailServiceTest {
         assertTrue(html.contains("tok_123"));
         assertTrue(html.contains("www.omoikaneinnovations.com/omoikane-logo.png"));
     }
+
+    @Test
+    void subscriptionConfirmationRotatesIdempotencyKeyAcrossTokens() throws Exception {
+        var service = new ResendEmailService("test-key", "sender@example.com");
+        var client = org.mockito.Mockito.mock(java.net.http.HttpClient.class);
+        java.net.http.HttpResponse<String> response = org.mockito.Mockito.mock(java.net.http.HttpResponse.class);
+        org.springframework.test.util.ReflectionTestUtils.setField(service, "httpClient", client);
+        org.mockito.Mockito.when(response.statusCode()).thenReturn(200);
+        org.mockito.Mockito.when(client.send(
+                org.mockito.ArgumentMatchers.any(java.net.http.HttpRequest.class),
+                org.mockito.ArgumentMatchers.<java.net.http.HttpResponse.BodyHandler<String>>any()))
+                .thenReturn(response);
+
+        var subscriber = new com.omoikane.api.subscription.EmailSubscriber();
+        subscriber.setEmail("sub@example.com");
+        subscriber.setUnsubscribeToken("token_first_123456");
+        org.springframework.test.util.ReflectionTestUtils.setField(subscriber, "id", 77L);
+        assertTrue(service.sendSubscriptionConfirmation(subscriber));
+        assertTrue(service.sendSubscriptionConfirmation(subscriber));
+
+        subscriber.setUnsubscribeToken("token_second_654321");
+        assertTrue(service.sendSubscriptionConfirmation(subscriber));
+
+        var request = org.mockito.ArgumentCaptor.forClass(java.net.http.HttpRequest.class);
+        org.mockito.Mockito.verify(client, org.mockito.Mockito.times(3)).send(
+                request.capture(),
+                org.mockito.ArgumentMatchers.<java.net.http.HttpResponse.BodyHandler<String>>any());
+        var keys = request.getAllValues().stream()
+                .map(r -> r.headers().firstValue("Idempotency-Key").orElseThrow())
+                .toList();
+        assertEquals(keys.get(0), keys.get(1));
+        assertNotEquals(keys.get(0), keys.get(2));
+        assertTrue(keys.get(0).startsWith("subscription-confirmation-77-"));
+    }
 }

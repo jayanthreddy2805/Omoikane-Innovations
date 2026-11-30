@@ -26,4 +26,6 @@ public interface EmailDeliveryJobRepository extends JpaRepository<EmailDeliveryJ
     void deleteByKindAndSubmissionId(@Param("kind") String kind, @Param("submissionId") Long submissionId);
 
     List<EmailDeliveryJob> findTop50ByStatusInOrderByCreatedAtDescIdDesc(List<String> statuses);
+
+    boolean existsByStatusIn(List<String> statuses);
 }
