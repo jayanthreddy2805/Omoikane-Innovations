@@ -32,11 +32,33 @@ export default function AboutHero() {
       return;
     }
     if (!video.hasAttribute('src')) {
-      video.src = video.canPlayType('video/webm') ? '/videos/about/omoikane.webm' : COMPANY_VIDEO;
-      video.load();
-      video.currentTime = resumeTime.current;
+      let cancelled = false;
+      const attachSource = () => {
+        if (cancelled || video.hasAttribute('src')) return;
+        video.src = video.canPlayType('video/webm') ? '/videos/about/omoikane.webm' : COMPANY_VIDEO;
+        video.load();
+        video.currentTime = resumeTime.current;
+        video.play().catch(() => { });
+      };
+      if (playRequested) {
+        attachSource();
+        return undefined;
+      }
+      if (typeof window.requestIdleCallback === 'function') {
+        const idleId = window.requestIdleCallback(attachSource, { timeout: 350 });
+        return () => {
+          cancelled = true;
+          window.cancelIdleCallback(idleId);
+        };
+      }
+      const timerId = window.setTimeout(attachSource, 180);
+      return () => {
+        cancelled = true;
+        window.clearTimeout(timerId);
+      };
     }
     video.play().catch(() => { });
+    return undefined;
   }, [visible, pageVisible, autoplayEnabled, playRequested]);
   const [isMuted, setIsMuted] = useState(true);
 

@@ -53,13 +53,9 @@
   flex-shrink: 0;
 }
 
-.selectTrigger:hover .chevron, 
+.selectTrigger:hover .chevron,
 .selectTrigger.open .chevron {
   color: #0757C8;
-}
-
-.selectTrigger.open .chevron {
-  transform: rotate(180deg);
 }
 
 /* Dropdown Panel */

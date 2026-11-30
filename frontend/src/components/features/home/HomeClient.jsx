@@ -77,22 +77,22 @@ const WHY_US_PILLARS = [
 
 // ─── Subtle Animation Variants ────────────────────────────────────
 const headerVariants = {
-  hidden: { opacity: 0, y: 16 },
+  hidden: { opacity: 1, y: 12 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
+    transition: { duration: 0.35, ease: [0.16, 1, 0.3, 1] },
   },
 };
 
 const cardVariants = {
-  hidden: { opacity: 0, y: 22 },
+  hidden: { opacity: 1, y: 16 },
   visible: (i = 0) => ({
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.55,
-      delay: i * 0.08,
+      duration: 0.35,
+      delay: i * 0.06,
       ease: [0.16, 1, 0.3, 1],
     },
   }),

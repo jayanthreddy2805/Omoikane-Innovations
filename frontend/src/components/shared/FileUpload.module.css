@@ -61,7 +61,7 @@
 }
 
 .hasError {
-  border-bottom-color: #e57373;
+  border-bottom-color: #b91c1c;
 }
 
 /* Empty State */
@@ -195,7 +195,7 @@
   display: flex;
   align-items: center;
   gap: 0.375rem;
-  color: #e57373;
+  color: #b91c1c;
   font-size: 0.875rem;
   font-family: var(--font-inter, sans-serif);
   font-weight: 500;
@@ -211,7 +211,7 @@
     width: 100% !important;
     min-width: 0 !important;
   }
-  
+
   .chooseAction {
     display: inline-flex !important;
     align-items: center !important;

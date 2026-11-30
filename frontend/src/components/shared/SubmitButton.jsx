@@ -4,10 +4,11 @@ import { Check } from "lucide-react";
 import styles from "./SubmitButton.module.css";
 
 export default function SubmitButton({ status = "idle" }) {
+  const statusClass = status !== "idle" ? styles[status] : "";
   return (
     <button
       type="submit"
-      className={`${styles.button} ${styles[status]}`} data-type-role="button"
+      className={statusClass ? `${styles.button} ${statusClass}` : styles.button} data-type-role="button"
       disabled={status === "submitting" || status === "success"}
     >
       <span className={styles.content}>

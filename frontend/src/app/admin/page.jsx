@@ -3,8 +3,11 @@
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { Activity, AlertTriangle, BriefcaseBusiness, Eye, EyeOff, FileText, LockKeyhole, Mail, Phone } from 'lucide-react';
 import { API_BASE_URL } from '@/lib/apiBaseUrl';
+import { fetchWithTimeout, isAbortTimeoutError, isTransientWakeStatus, WAKE_TIMEOUT_ERROR_TEXT } from '@/lib/backendWarmup';
 import styles from './admin.module.css';
 import AccessibleDialog from '@/components/shared/AccessibleDialog';
+
+const ADMIN_PAGE_SIZE = 50;
 
 const DEPARTMENT_LABELS = {
   software: 'Software Development',
@@ -30,13 +33,18 @@ export default function AdminDashboardPage() {
   const [deptFilter, setDeptFilter] = useState('all');
   const [contacts, setContacts] = useState([]);
   const [careers, setCareers] = useState([]);
+  const [contactsPage, setContactsPage] = useState(0);
+  const [careersPage, setCareersPage] = useState(0);
+  const [hasMoreContacts, setHasMoreContacts] = useState(false);
+  const [hasMoreCareers, setHasMoreCareers] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
   // Modals
   const [selectedDetail, setSelectedDetail] = useState(null);
-  const [deleteTarget, setDeleteTarget] = useState(null); // { type: 'contact' | 'career', item }
+  const [deleteTarget, setDeleteTarget] = useState(null); // { type: 'contact' | 'career', item, returnToDetail? }
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
   const [copiedId, setCopiedId] = useState(null);
@@ -44,65 +52,134 @@ export default function AdminDashboardPage() {
   const [downloadingId, setDownloadingId] = useState(null);
   const [dataError, setDataError] = useState('');
   const copyTimerRef = useRef(null);
+  const fetchAbortRef = useRef(null);
+  const blobUrlsRef = useRef(new Set());
+  const isMountedRef = useRef(true);
 
   useEffect(() => {
+    isMountedRef.current = true;
+    const blobUrls = blobUrlsRef.current;
     return () => {
+      isMountedRef.current = false;
+      fetchAbortRef.current?.abort();
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      blobUrls.forEach((url) => URL.revokeObjectURL(url));
+      blobUrls.clear();
     };
   }, []);
 
+  const handleLogout = useCallback(() => {
+    fetchAbortRef.current?.abort();
+    blobUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    blobUrlsRef.current.clear();
+    setAdminKey('');
+    setKeyInput('');
+    setIsAuthenticated(false);
+    setContacts([]);
+    setCareers([]);
+    setContactsPage(0);
+    setCareersPage(0);
+    setHasMoreContacts(false);
+    setHasMoreCareers(false);
+    setSelectedDetail(null);
+    setDeleteTarget(null);
+    setDeleteError('');
+    setDownloadError('');
+    setDataError('');
+  }, []);
+
   const loadData = useCallback(async (keyToUse) => {
+    fetchAbortRef.current?.abort();
+    const controller = new AbortController();
+    fetchAbortRef.current = controller;
+
     setIsLoading(true);
     setDataError('');
     try {
       const [contactsRes, careersRes] = await Promise.all([
-        fetch(`${API_BASE_URL}/api/admin/contacts`, {
+        fetchWithTimeout(`${API_BASE_URL}/api/admin/contacts`, {
           headers: { 'X-Admin-Key': keyToUse },
-        }),
-        fetch(`${API_BASE_URL}/api/admin/careers`, {
+          signal: controller.signal,
+        }, 30_000),
+        fetchWithTimeout(`${API_BASE_URL}/api/admin/careers`, {
           headers: { 'X-Admin-Key': keyToUse },
-        }),
+          signal: controller.signal,
+        }, 30_000),
       ]);
 
+      if (!isMountedRef.current || controller.signal.aborted) return;
+      if (contactsRes.status === 401 || contactsRes.status === 403 || careersRes.status === 401 || careersRes.status === 403) {
+        handleLogout();
+        setAuthError('Your admin session expired or was rejected. Please enter your secret key again.');
+        return;
+      }
       if (!contactsRes.ok || !careersRes.ok) throw new Error('Dashboard data unavailable');
       const [contactsData, careersData] = await Promise.all([contactsRes.json(), careersRes.json()]);
-      setContacts(contactsData);
-      setCareers(careersData);
-    } catch {
-      setContacts([]);
-      setCareers([]);
-      setDataError('Unable to load submissions. Check the API connection and refresh the dashboard.');
+      if (!isMountedRef.current || controller.signal.aborted) return;
+      setContacts(Array.isArray(contactsData) ? contactsData : []);
+      setCareers(Array.isArray(careersData) ? careersData : []);
+      setContactsPage(0);
+      setCareersPage(0);
+      setHasMoreContacts(Array.isArray(contactsData) && contactsData.length === ADMIN_PAGE_SIZE);
+      setHasMoreCareers(Array.isArray(careersData) && careersData.length === ADMIN_PAGE_SIZE);
+    } catch (err) {
+      if (!isMountedRef.current || controller.signal.aborted) return;
+      setDataError(
+        isAbortTimeoutError(err)
+          ? WAKE_TIMEOUT_ERROR_TEXT
+          : 'Unable to refresh submissions. Showing previously loaded data if available.'
+      );
     } finally {
-      setIsLoading(false);
-      setIsRefreshing(false);
+      if (isMountedRef.current && fetchAbortRef.current === controller) {
+        setIsLoading(false);
+        setIsRefreshing(false);
+      }
     }
-  }, []);
+  }, [handleLogout]);
 
   const verifyAndLoad = useCallback(
     async (key) => {
+      fetchAbortRef.current?.abort();
+      const controller = new AbortController();
+      fetchAbortRef.current = controller;
       setIsVerifying(true);
       setAuthError('');
       try {
-        const res = await fetch(`${API_BASE_URL}/api/admin/auth/verify`, {
+        const res = await fetchWithTimeout(`${API_BASE_URL}/api/admin/auth/verify`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             'X-Admin-Key': key,
           },
-        });
+          signal: controller.signal,
+        }, 30_000);
+        if (!isMountedRef.current || controller.signal.aborted) return;
 
         if (res.ok) {
           setIsAuthenticated(true);
           setAdminKey(key);
-          loadData(key);
+          await loadData(key);
+        } else if (res.status === 429) {
+          setAuthError('Too many verification attempts. Please wait a minute and try again.');
+          setIsAuthenticated(false);
+        } else if (isTransientWakeStatus(res.status)) {
+          setAuthError(WAKE_TIMEOUT_ERROR_TEXT);
+          setIsAuthenticated(false);
         } else {
           setAuthError('Invalid admin secret key. Please check your credentials and try again.');
           setIsAuthenticated(false);
         }
-      } catch {
-        setAuthError('Unable to connect to the backend server. Please verify the Spring Boot service is active.');
+      } catch (err) {
+        if (!isMountedRef.current || controller.signal.aborted) return;
+        setAuthError(
+          isAbortTimeoutError(err)
+            ? WAKE_TIMEOUT_ERROR_TEXT
+            : 'Unable to connect to the backend server. Please verify the Spring Boot service is active.'
+        );
       } finally {
-        setIsVerifying(false);
+        if (isMountedRef.current) {
+          setIsVerifying(false);
+        }
       }
     },
     [loadData]
@@ -110,50 +187,99 @@ export default function AdminDashboardPage() {
 
   const handleLoginSubmit = (e) => {
     e.preventDefault();
-    if (!keyInput.trim()) return;
+    if (!keyInput.trim() || isVerifying) return;
     verifyAndLoad(keyInput.trim());
   };
 
-  const handleLogout = () => {
-    setAdminKey('');
-    setKeyInput('');
-    setIsAuthenticated(false);
-    setContacts([]);
-    setCareers([]);
-    setSelectedDetail(null);
-    setDeleteTarget(null);
-    setDeleteError('');
-    setDownloadError('');
+  const loadMoreRecords = useCallback(async (tab) => {
+    if (isLoadingMore || isLoading) return;
+    const nextPage = (tab === 'careers' ? careersPage : contactsPage) + 1;
+    setIsLoadingMore(true);
     setDataError('');
-  };
+    try {
+      const endpoint = tab === 'careers'
+        ? `${API_BASE_URL}/api/admin/careers?page=${nextPage}&size=${ADMIN_PAGE_SIZE}`
+        : `${API_BASE_URL}/api/admin/contacts?page=${nextPage}&size=${ADMIN_PAGE_SIZE}`;
+      const res = await fetchWithTimeout(endpoint, {
+        headers: { 'X-Admin-Key': adminKey },
+      }, 30_000);
+      if (!isMountedRef.current) return;
+      if (res.status === 401 || res.status === 403) {
+        handleLogout();
+        setAuthError('Your admin session expired. Please sign in again.');
+        return;
+      }
+      if (!res.ok) throw new Error('Load more failed');
+      const rows = await res.json();
+      const batch = Array.isArray(rows) ? rows : [];
+      if (tab === 'careers') {
+        setCareers((prev) => {
+          const seen = new Set(prev.map((item) => item.id));
+          return [...prev, ...batch.filter((item) => !seen.has(item.id))];
+        });
+        setCareersPage(nextPage);
+        setHasMoreCareers(batch.length === ADMIN_PAGE_SIZE);
+      } else {
+        setContacts((prev) => {
+          const seen = new Set(prev.map((item) => item.id));
+          return [...prev, ...batch.filter((item) => !seen.has(item.id))];
+        });
+        setContactsPage(nextPage);
+        setHasMoreContacts(batch.length === ADMIN_PAGE_SIZE);
+      }
+    } catch {
+      if (isMountedRef.current) {
+        setDataError('Unable to load older records. Please try again.');
+      }
+    } finally {
+      if (isMountedRef.current) {
+        setIsLoadingMore(false);
+      }
+    }
+  }, [adminKey, careersPage, contactsPage, handleLogout, isLoading, isLoadingMore]);
 
   const downloadResume = async (application) => {
     if (downloadingId !== null) return;
     setDownloadingId(application.id);
     setDownloadError('');
     try {
-      const response = await fetch(`${API_BASE_URL}/api/admin/careers/${application.id}/resume`, {
+      const response = await fetchWithTimeout(`${API_BASE_URL}/api/admin/careers/${application.id}/resume`, {
         headers: { 'X-Admin-Key': adminKey },
         cache: 'no-store',
-      });
+      }, 30_000);
+      if (!isMountedRef.current) return;
+      if (response.status === 401 || response.status === 403) {
+        handleLogout();
+        setAuthError('Your admin session expired. Please sign in again to download resumes.');
+        return;
+      }
       if (!response.ok) throw new Error('Resume download failed');
 
       const objectUrl = URL.createObjectURL(await response.blob());
+      blobUrlsRef.current.add(objectUrl);
       const link = document.createElement('a');
       link.href = objectUrl;
       link.download = application.resumeFilename?.split(/[\\/]/).pop() || 'resume';
       document.body.appendChild(link);
       link.click();
       link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+      window.setTimeout(() => {
+        URL.revokeObjectURL(objectUrl);
+        blobUrlsRef.current.delete(objectUrl);
+      }, 60000);
     } catch {
-      setDownloadError('Unable to download the resume. Please check your connection and sign in again if needed.');
+      if (isMountedRef.current) {
+        setDownloadError('Unable to download the resume. Please check your connection and sign in again if needed.');
+      }
     } finally {
-      setDownloadingId(null);
+      if (isMountedRef.current) {
+        setDownloadingId(null);
+      }
     }
   };
 
   const handleRefresh = () => {
+    if (isRefreshing || isLoading) return;
     setIsRefreshing(true);
     loadData(adminKey);
   };
@@ -171,10 +297,17 @@ export default function AdminDashboardPage() {
           ? `${API_BASE_URL}/api/admin/contacts/${item.id}`
           : `${API_BASE_URL}/api/admin/careers/${item.id}`;
 
-      const res = await fetch(endpoint, {
+      const res = await fetchWithTimeout(endpoint, {
         method: 'DELETE',
         headers: { 'X-Admin-Key': adminKey },
-      });
+      }, 30_000);
+      if (!isMountedRef.current) return;
+
+      if (res.status === 401 || res.status === 403) {
+        handleLogout();
+        setAuthError('Your admin session expired. Please sign in again.');
+        return;
+      }
 
       if (res.ok) {
         if (type === 'contact') {
@@ -191,9 +324,13 @@ export default function AdminDashboardPage() {
         setDeleteError('Failed to delete record. Please verify your session and try again.');
       }
     } catch {
-      setDeleteError('Network error while deleting record. Please check your connection.');
+      if (isMountedRef.current) {
+        setDeleteError('Network error while deleting record. Please check your connection.');
+      }
     } finally {
-      setIsDeleting(false);
+      if (isMountedRef.current) {
+        setIsDeleting(false);
+      }
     }
   };
 
@@ -212,6 +349,7 @@ export default function AdminDashboardPage() {
     if (!dateStr) return 'N/A';
     try {
       const d = new Date(dateStr);
+      if (Number.isNaN(d.getTime())) return 'N/A';
       return d.toLocaleDateString('en-US', {
         month: 'short',
         day: 'numeric',
@@ -220,7 +358,7 @@ export default function AdminDashboardPage() {
         minute: '2-digit',
       });
     } catch {
-      return dateStr;
+      return 'N/A';
     }
   };
 
@@ -266,8 +404,11 @@ export default function AdminDashboardPage() {
         (c) =>
           c.name?.toLowerCase().includes(term) ||
           c.email?.toLowerCase().includes(term) ||
+          c.department?.toLowerCase().includes(term) ||
           c.roleTitle?.toLowerCase().includes(term) ||
           c.roleId?.toLowerCase().includes(term) ||
+          c.resumeFilename?.toLowerCase().includes(term) ||
+          String(c.id || '').includes(term) ||
           c.phone?.toLowerCase().includes(term) ||
           c.message?.toLowerCase().includes(term)
       );
@@ -323,7 +464,7 @@ export default function AdminDashboardPage() {
 
               <form onSubmit={handleLoginSubmit} className={styles.authForm}>
                 {authError && (
-                  <div className={styles.errorBanner}>
+                  <div className={styles.errorBanner} role="alert">
                     <AlertTriangle size={18} aria-hidden="true" />
                     <span>{authError}</span>
                   </div>
@@ -348,13 +489,15 @@ export default function AdminDashboardPage() {
                       onClick={() => setShowPassword((prev) => !prev)}
                       className={styles.togglePassBtn}
                       title={showPassword ? 'Hide password' : 'Show password'}
+                      aria-label={showPassword ? 'Hide secret key' : 'Show secret key'}
+                      aria-pressed={showPassword}
                     >
                       {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
                     </button>
                   </div>
                 </div>
 
-                <button type="submit" disabled={isVerifying || !keyInput} className={styles.authSubmitBtn}>
+                <button type="submit" disabled={isVerifying || !keyInput.trim()} className={styles.authSubmitBtn}>
                   {isVerifying ? 'Authenticating Clearance...' : 'Access Management Console →'}
                 </button>
               </form>
@@ -392,14 +535,14 @@ export default function AdminDashboardPage() {
 
           <div className={styles.heroRight}>
             <div className={styles.systemBadge}>
-              <span className={styles.pulsingDot} />
+              <span className={styles.pulsingDot} style={dataError ? { background: '#DC2626' } : undefined} />
               <span>{dataError ? 'DATA UNAVAILABLE' : isLoading ? 'LOADING DATA' : 'DATA LOADED'}</span>
             </div>
-            <button onClick={handleRefresh} className={styles.refreshBtn} title="Sync latest data">
-              <span className={isRefreshing ? styles.spinning : ''}>↻</span>
+            <button type="button" onClick={handleRefresh} disabled={isLoading || isRefreshing} className={styles.refreshBtn} title="Sync latest data">
+              <span className={isRefreshing ? styles.spinning : ''} aria-hidden="true">↻</span>
               <span>Sync Data</span>
             </button>
-            <button onClick={handleLogout} className={styles.lockBtn} title="End session">
+            <button type="button" onClick={handleLogout} className={styles.lockBtn} title="End session">
               <LockKeyhole size={15} aria-hidden="true" /><span>Lock Console</span>
             </button>
           </div>
@@ -452,14 +595,22 @@ export default function AdminDashboardPage() {
         <div className={styles.toolbarCard}>
           <div className={styles.tabGroup}>
             <button
-              onClick={() => setActiveTab('careers')}
+              type="button"
+              onClick={() => {
+                setActiveTab('careers');
+                setSearchTerm('');
+              }}
               className={`${styles.tabItem} ${activeTab === 'careers' ? styles.activeTabItem : ''}`}
             >
               <span>Career Applications</span>
               <span className={styles.tabCounter}>{careers.length}</span>
             </button>
             <button
-              onClick={() => setActiveTab('contacts')}
+              type="button"
+              onClick={() => {
+                setActiveTab('contacts');
+                setSearchTerm('');
+              }}
               className={`${styles.tabItem} ${activeTab === 'contacts' ? styles.activeTabItem : ''}`}
             >
               <span>Client Enquiries</span>
@@ -473,6 +624,7 @@ export default function AdminDashboardPage() {
                 value={deptFilter}
                 onChange={(e) => setDeptFilter(e.target.value)}
                 className={styles.deptFilterSelect}
+                aria-label="Filter career applications by department"
               >
                 <option value="all">All Departments</option>
                 <option value="software">Software Development</option>
@@ -482,16 +634,22 @@ export default function AdminDashboardPage() {
             )}
 
             <div className={styles.searchContainer}>
-              <span className={styles.searchIcon}>🔍</span>
+              <span className={styles.searchIcon} aria-hidden="true">🔍</span>
               <input
                 type="text"
                 placeholder={`Search ${activeTab === 'careers' ? 'applicants, roles...' : 'clients, messages...'}`}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className={styles.searchField}
+                aria-label={`Search ${activeTab === 'careers' ? 'career applications' : 'client enquiries'}`}
               />
               {searchTerm && (
-                <button onClick={() => setSearchTerm('')} className={styles.clearSearchBtn}>
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm('')}
+                  className={styles.clearSearchBtn}
+                  aria-label="Clear search"
+                >
                   ✕
                 </button>
               )}
@@ -559,13 +717,13 @@ export default function AdminDashboardPage() {
                         </td>
                         <td>
                           <span
-                            className={`${styles.chip} ${app.department === 'software'
-                                ? styles.chipBlue
-                                : app.department === 'electronics'
-                                  ? styles.chipPurple
-                                  : app.department === 'mechanical'
-                                    ? styles.chipOrange
-                                    : styles.chipGrey
+                            className={`${styles.chip} ${app.department?.toLowerCase() === 'software'
+                              ? styles.chipBlue
+                              : app.department?.toLowerCase() === 'electronics' || app.department?.toLowerCase() === 'electrical'
+                                ? styles.chipPurple
+                                : app.department?.toLowerCase() === 'mechanical'
+                                  ? styles.chipOrange
+                                  : styles.chipGrey
                               }`}
                           >
                             {formatDepartmentLabel(app.department)}
@@ -578,9 +736,11 @@ export default function AdminDashboardPage() {
                                 {app.email}
                               </a>
                               <button
+                                type="button"
                                 onClick={() => copyToClipboard(app.email, `career-${app.id}`)}
                                 className={styles.copyBtn}
                                 title="Copy email"
+                                aria-label={`Copy email address ${app.email}`}
                               >
                                 {copiedId === `career-${app.id}` ? '✓ Copied' : '📋'}
                               </button>
@@ -622,13 +782,21 @@ export default function AdminDashboardPage() {
                         <td>
                           <div className={styles.actionButtonGroup}>
                             <button
-                              onClick={() => setSelectedDetail({ type: 'career', data: app })}
+                              type="button"
+                              onClick={() => {
+                                setDownloadError('');
+                                setSelectedDetail({ type: 'career', data: app });
+                              }}
                               className={styles.viewDetailsBtn}
                             >
                               Review
                             </button>
                             <button
-                              onClick={() => setDeleteTarget({ type: 'career', item: app })}
+                              type="button"
+                              onClick={() => {
+                                setDeleteError('');
+                                setDeleteTarget({ type: 'career', item: app });
+                              }}
                               className={styles.deleteActionBtn}
                               title="Delete application"
                             >
@@ -640,6 +808,18 @@ export default function AdminDashboardPage() {
                     ))}
                   </tbody>
                 </table>
+              )}
+              {hasMoreCareers && (
+                <div style={{ padding: '16px', textAlign: 'center', borderTop: '1px solid #DCE7F3' }}>
+                  <button
+                    type="button"
+                    disabled={isLoadingMore}
+                    onClick={() => loadMoreRecords('careers')}
+                    className={styles.viewDetailsBtn}
+                  >
+                    {isLoadingMore ? 'Loading...' : 'Load Older Applications'}
+                  </button>
+                </div>
               )}
             </div>
           ) : (
@@ -691,9 +871,11 @@ export default function AdminDashboardPage() {
                                 {c.email}
                               </a>
                               <button
+                                type="button"
                                 onClick={() => copyToClipboard(c.email, `contact-${c.id}`)}
                                 className={styles.copyBtn}
                                 title="Copy email"
+                                aria-label={`Copy email address ${c.email}`}
                               >
                                 {copiedId === `contact-${c.id}` ? '✓ Copied' : '📋'}
                               </button>
@@ -719,13 +901,21 @@ export default function AdminDashboardPage() {
                         <td>
                           <div className={styles.actionButtonGroup}>
                             <button
-                              onClick={() => setSelectedDetail({ type: 'contact', data: c })}
+                              type="button"
+                              onClick={() => {
+                                setDownloadError('');
+                                setSelectedDetail({ type: 'contact', data: c });
+                              }}
                               className={styles.viewDetailsBtn}
                             >
                               Review
                             </button>
                             <button
-                              onClick={() => setDeleteTarget({ type: 'contact', item: c })}
+                              type="button"
+                              onClick={() => {
+                                setDeleteError('');
+                                setDeleteTarget({ type: 'contact', item: c });
+                              }}
                               className={styles.deleteActionBtn}
                               title="Delete enquiry"
                             >
@@ -738,6 +928,18 @@ export default function AdminDashboardPage() {
                   </tbody>
                 </table>
               )}
+              {hasMoreContacts && (
+                <div style={{ padding: '16px', textAlign: 'center', borderTop: '1px solid #DCE7F3' }}>
+                  <button
+                    type="button"
+                    disabled={isLoadingMore}
+                    onClick={() => loadMoreRecords('contacts')}
+                    className={styles.viewDetailsBtn}
+                  >
+                    {isLoadingMore ? 'Loading...' : 'Load Older Enquiries'}
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -747,8 +949,29 @@ export default function AdminDashboardPage() {
           MNC DELETE CONFIRMATION DIALOG (PROMINENT & SAFE)
       ───────────────────────────────────────────────────────────── */}
       {deleteTarget && (
-        <div className={styles.modalBackdrop} onClick={() => { if (!isDeleting) { setDeleteError(''); setDeleteTarget(null); } }}>
-          <AccessibleDialog className={styles.deleteConfirmCard} labelledBy="delete-record-title" onClose={() => { if (!isDeleting) { setDeleteError(''); setDeleteTarget(null); } }}>
+        <div
+          className={styles.modalBackdrop}
+          onClick={() => {
+            if (!isDeleting) {
+              const prev = deleteTarget.returnToDetail;
+              setDeleteError('');
+              setDeleteTarget(null);
+              if (prev) setSelectedDetail(prev);
+            }
+          }}
+        >
+          <AccessibleDialog
+            className={styles.deleteConfirmCard}
+            labelledBy="delete-record-title"
+            onClose={() => {
+              if (!isDeleting) {
+                const prev = deleteTarget.returnToDetail;
+                setDeleteError('');
+                setDeleteTarget(null);
+                if (prev) setSelectedDetail(prev);
+              }
+            }}
+          >
             <div className={styles.dangerIconBadge}><AlertTriangle aria-hidden="true" /></div>
 
             <h3 id="delete-record-title" className={styles.deleteModalTitle}>
@@ -791,7 +1014,12 @@ export default function AdminDashboardPage() {
               <button
                 type="button"
                 disabled={isDeleting}
-                onClick={() => { setDeleteError(''); setDeleteTarget(null); }}
+                onClick={() => {
+                  const prev = deleteTarget.returnToDetail;
+                  setDeleteError('');
+                  setDeleteTarget(null);
+                  if (prev) setSelectedDetail(prev);
+                }}
                 className={styles.cancelModalBtn}
               >
                 Cancel
@@ -904,6 +1132,8 @@ export default function AdminDashboardPage() {
               <div className={styles.detailMessageContent}>{selectedDetail.data.message}</div>
             </div>
 
+            {downloadError && <p className={styles.errorBanner} role="alert">{downloadError}</p>}
+
             <div className={styles.detailFooterActions}>
               <div className={styles.footerLeftGroup}>
                 <a
@@ -928,12 +1158,19 @@ export default function AdminDashboardPage() {
               <button
                 type="button"
                 onClick={() => {
-                  setDeleteTarget({ type: selectedDetail.type, item: selectedDetail.data });
+                  const detailSnapshot = selectedDetail;
+                  setDeleteError('');
+                  setSelectedDetail(null);
+                  setDeleteTarget({
+                    type: detailSnapshot.type,
+                    item: detailSnapshot.data,
+                    returnToDetail: detailSnapshot,
+                  });
                 }}
                 className={styles.deleteActionBtn}
                 style={{ padding: '10px 16px' }}
               >
-                <span>🗑 Delete Record</span>
+                <span aria-hidden="true">🗑</span> <span>Delete Record</span>
               </button>
             </div>
           </AccessibleDialog>

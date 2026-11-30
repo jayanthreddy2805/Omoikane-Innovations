@@ -53,7 +53,8 @@ export default function CookiePreferences() {
 
     return () => {
       document.body.style.overflow = originalOverflow;
-      const focusTarget = returnFocusRef.current;
+      const fallbackTarget = document.querySelector('[data-cookie-settings], footer button, main');
+      const focusTarget = returnFocusRef.current?.isConnected ? returnFocusRef.current : fallbackTarget;
       window.requestAnimationFrame(() => focusTarget?.focus?.());
     };
   }, [preferencesOpen]);
@@ -82,10 +83,13 @@ export default function CookiePreferences() {
     const first = controls[0];
     const last = controls[controls.length - 1];
 
-    if (event.shiftKey && document.activeElement === first) {
+    if (event.shiftKey && (document.activeElement === first || document.activeElement === dialogRef.current)) {
       event.preventDefault();
       last?.focus();
     } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first?.focus();
+    } else if (!dialogRef.current.contains(document.activeElement)) {
       event.preventDefault();
       first?.focus();
     }
@@ -131,6 +135,7 @@ export default function CookiePreferences() {
         >
           <section
             ref={dialogRef}
+            tabIndex={-1}
             className={styles.dialog}
             role="dialog"
             aria-modal="true"
@@ -170,24 +175,27 @@ export default function CookiePreferences() {
                 <span className={styles.alwaysOn}>Always on</span>
               </div>
 
-              <label className={styles.preferenceRow}>
-                <span>
-                  <span className={styles.preferenceTitle}>Analytics</span>
-                  <span className={styles.preferenceText}>
+              <div className={styles.preferenceRow}>
+                <div>
+                  <label htmlFor="analytics-cookie-switch" id="analytics-pref-label" className={styles.preferenceTitle}>Analytics</label>
+                  <p id="analytics-pref-desc" className={styles.preferenceText}>
                     Uses Vercel Web Analytics to measure anonymous, aggregated visits without
                     third-party cookies. Off by default.
-                  </span>
-                </span>
+                  </p>
+                </div>
                 <span className={styles.switch}>
                   <input
+                    id="analytics-cookie-switch"
                     type="checkbox"
+                    aria-labelledby="analytics-pref-label"
+                    aria-describedby="analytics-pref-desc"
                     checked={analyticsEnabled}
                     onChange={(event) => setAnalyticsEnabled(event.target.checked)}
                   />
                   <span className={styles.switchTrack} aria-hidden="true" />
-                  <span className={styles.switchLabel}>{analyticsEnabled ? "On" : "Off"}</span>
+                  <span className={styles.switchLabel} aria-hidden="true">{analyticsEnabled ? "On" : "Off"}</span>
                 </span>
-              </label>
+              </div>
             </div>
 
             <div className={styles.dialogActions}>

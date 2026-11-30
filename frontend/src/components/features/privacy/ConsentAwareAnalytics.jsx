@@ -31,6 +31,9 @@ export default function ConsentAwareAnalytics() {
   );
 
   if (consentSnapshot !== "analytics") return null;
+  if (typeof window !== "undefined" && ["localhost", "127.0.0.1"].includes(window.location.hostname)) {
+    return null;
+  }
 
   return <Analytics scriptSrc="/_vercel/insights/script.js" endpoint="/_vercel/insights" beforeSend={removeSensitiveUrlData} />;
 }

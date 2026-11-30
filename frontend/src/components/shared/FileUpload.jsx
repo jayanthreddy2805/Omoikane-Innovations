@@ -12,6 +12,7 @@ export default function FileUpload({ id = "cv", required = false, onChange, file
   const [isDragging, setIsDragging] = useState(false);
   const [error, setError] = useState("");
   const inputRef = useRef(null);
+  const triggerRef = useRef(null);
 
   const updateFile = (newFile) => {
     if (externalFile === undefined) {
@@ -65,6 +66,7 @@ export default function FileUpload({ id = "cv", required = false, onChange, file
     updateFile(null);
     setError("");
     if (inputRef.current) inputRef.current.value = "";
+    window.requestAnimationFrame(() => triggerRef.current?.focus());
   };
 
   const onDragOver = (e) => {
@@ -74,6 +76,7 @@ export default function FileUpload({ id = "cv", required = false, onChange, file
 
   const onDragLeave = (e) => {
     e.preventDefault();
+    if (e.currentTarget.contains(e.relatedTarget)) return;
     setIsDragging(false);
   };
 
@@ -96,7 +99,7 @@ export default function FileUpload({ id = "cv", required = false, onChange, file
 
   return (
     <Field>
-      <FieldLabel htmlFor={id}>
+      <FieldLabel htmlFor={id} onClick={(e) => { if (file) e.preventDefault(); }}>
         <span className={styles.labelContainer}>
           <Upload size={14} strokeWidth={2.5} className={styles.labelIcon} />
           <span className={styles.labelText}>UPLOAD RESUME</span>
@@ -108,7 +111,6 @@ export default function FileUpload({ id = "cv", required = false, onChange, file
         ref={inputRef}
         type="file"
         id={id}
-        required={required && !file}
         accept=".pdf,.doc,.docx"
         aria-describedby={error ? `${id}-error` : undefined}
         aria-invalid={Boolean(error)}
@@ -119,6 +121,8 @@ export default function FileUpload({ id = "cv", required = false, onChange, file
 
       {/* Custom interactive container */}
       <div
+        id={`${id}-trigger`}
+        ref={triggerRef}
         className={`${styles.container} ${isDragging ? styles.isDragging : ""} ${error ? styles.hasError : ""}`}
         onClick={() => {
           if (!file) {
@@ -131,7 +135,7 @@ export default function FileUpload({ id = "cv", required = false, onChange, file
         onDrop={onDrop}
         tabIndex={file ? -1 : 0}
         role={file ? "group" : "button"}
-        aria-label={file ? "Selected resume" : "Upload resume"}
+        aria-label={file ? "Selected resume" : undefined}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
@@ -192,7 +196,7 @@ export default function FileUpload({ id = "cv", required = false, onChange, file
       <div className={styles.bottomArea}>
         <AnimatePresence>
           {error && (
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, height: 0, marginTop: 0 }}
               animate={{ opacity: 1, height: "auto", marginTop: 4 }}
               exit={{ opacity: 0, height: 0, marginTop: 0 }}

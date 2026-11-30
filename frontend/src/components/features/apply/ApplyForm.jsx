@@ -77,10 +77,17 @@ export default function ApplyForm({ onSuccess, query = {} }) {
   const [department, setDepartment] = useState(urlDept || '');
   const [resumeFile, setResumeFile] = useState(null);
   const formRef = useRef(null);
+  const abortRef = useRef(null);
+  const isMountedRef = useRef(true);
   const { showSlowNotice, beginSubmissionWait, endSubmissionWait } = useSlowSubmissionNotice();
 
   useEffect(() => {
+    isMountedRef.current = true;
     warmBackendApi(API_BASE_URL);
+    return () => {
+      isMountedRef.current = false;
+      abortRef.current?.abort();
+    };
   }, []);
 
   if (!API_BASE_URL) {
@@ -117,20 +124,46 @@ export default function ApplyForm({ onSuccess, query = {} }) {
 
     if (status === 'submitting') return;
 
+    const form = formRef.current;
+    const nameInput = form?.elements['af-name'];
+    const emailInput = form?.elements['af-email'];
+    const messageInput = form?.elements['af-message'];
+    const nameVal = nameInput?.value?.trim() || '';
+    const emailVal = emailInput?.value?.trim() || '';
+    const messageVal = messageInput?.value?.trim() || '';
+
+    if (!nameVal) {
+      setStatus('error');
+      setErrorMsg('Please enter your name.');
+      nameInput?.focus();
+      return;
+    }
+    if (!emailVal) {
+      setStatus('error');
+      setErrorMsg('Please enter your email address.');
+      emailInput?.focus();
+      return;
+    }
     if (!resumeFile) {
       setStatus('error');
       setErrorMsg('Please upload your resume before submitting.');
+      document.getElementById('af-cv-trigger')?.focus();
       return;
     }
+    if (!messageVal) {
+      setStatus('error');
+      setErrorMsg('Please enter a cover letter or message.');
+      messageInput?.focus();
+      return;
+    }
+
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
 
     setStatus('submitting');
     setErrorMsg('');
     beginSubmissionWait();
-
-    const form = formRef.current;
-    const nameVal = form.elements['af-name']?.value?.trim() || '';
-    const emailVal = form.elements['af-email']?.value?.trim() || '';
-    const messageVal = form.elements['af-message']?.value?.trim() || '';
 
     const selectedOption = availableRoles.find(r => r.id === role);
     const isSplitOther = role.startsWith('other-');
@@ -165,9 +198,11 @@ export default function ApplyForm({ onSuccess, query = {} }) {
         method: 'POST',
         // Do not set Content-Type header so browser sets multipart boundary
         body: formData,
+        signal: controller.signal,
       });
 
       const data = await res.json().catch(() => null);
+      if (!isMountedRef.current || controller.signal.aborted) return;
 
       if (res.status === 201) {
         setStatus('success');
@@ -181,14 +216,15 @@ export default function ApplyForm({ onSuccess, query = {} }) {
       } else if (isTransientWakeStatus(res.status)) {
         setStatus('error');
         setErrorMsg(WAKE_TIMEOUT_ERROR_TEXT);
-      } else if (data?.message) {
+      } else if ((res.status === 400 || res.status === 409) && data?.message) {
         setStatus('error');
         setErrorMsg(data.message);
       } else {
         setStatus('error');
         setErrorMsg('Something went wrong. Please try again later.');
       }
-    } catch {
+    } catch (err) {
+      if (!isMountedRef.current || controller.signal.aborted) return;
       setStatus('error');
       setErrorMsg(
         isAbortTimeoutError(err)
@@ -196,13 +232,15 @@ export default function ApplyForm({ onSuccess, query = {} }) {
           : 'Unable to reach the server. Please check your connection and try again.'
       );
     } finally {
-      endSubmissionWait();
+      if (isMountedRef.current) {
+        endSubmissionWait();
+      }
     }
   };
 
   return (
     <form aria-label="Apply to Omoikane" className={styles.formContainer} onSubmit={handleSubmit} onFocusCapture={() => warmBackendApi(API_BASE_URL)} ref={formRef}>
-      <div aria-hidden="true" style={{position: 'absolute', left: '-10000px'}}><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
+      <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px' }}><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
       <div className={styles.formGrid}>
         <div className={styles.inputGroup}>
           <label htmlFor="af-name" className={styles.label}>Name</label>

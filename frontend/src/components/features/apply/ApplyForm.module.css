@@ -4,7 +4,6 @@
   display: flex;
   flex-direction: column;
   gap: 32px;
-  animation: fadeUp 0.6s ease-out backwards 0.4s;
 }
 
 .formGrid {
@@ -33,7 +32,8 @@
   text-transform: uppercase;
 }
 
-.input, .textarea {
+.input,
+.textarea {
   background-color: transparent;
   border: none;
   border-bottom: 1px solid #DCE7F3;
@@ -50,11 +50,13 @@
   min-height: 140px;
 }
 
-.input::placeholder, .textarea::placeholder {
+.input::placeholder,
+.textarea::placeholder {
   color: #62748A;
 }
 
-.input:focus, .textarea:focus {
+.input:focus,
+.textarea:focus {
   outline: none;
   background-color: transparent;
   border-bottom-color: #0757C8;
@@ -89,9 +91,21 @@
   color: #102746;
 }
 
-.formUnavailable h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin-bottom: 0.75rem; }
-.formUnavailable p { line-height: 1.65; margin-top: 0.75rem; }
-.formUnavailable a { color: #0757C8; text-decoration: underline; text-underline-offset: 0.15em; }
+.formUnavailable h2 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  margin-bottom: 0.75rem;
+}
+
+.formUnavailable p {
+  line-height: 1.65;
+  margin-top: 0.75rem;
+}
+
+.formUnavailable a {
+  color: #0757C8;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
 
 /* ERROR MESSAGE */
 .errorMessage {
@@ -178,6 +192,7 @@
     opacity: 0;
     transform: translateY(10px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -191,11 +206,11 @@
     gap: 20px;
   }
 
-  /* Contact page UI design for filling bars on mobile - Applied to all form inputs */
-  .input, 
+  /* Contact page UI design for filling bars on mobile - Applied to top-level form inputs only */
+  .input,
   .textarea,
-  .formContainer input:not([type="file"]),
-  .formContainer textarea {
+  .inputGroup>input:not([type="file"]),
+  .inputGroup>textarea {
     background-color: #FFFFFF !important;
     border: 1px solid #DCE7F3 !important;
     border-radius: 4px !important;
@@ -209,22 +224,22 @@
   }
 
   .textarea,
-  .formContainer textarea {
+  .inputGroup>textarea {
     resize: vertical !important;
     min-height: 140px !important;
   }
 
-  .input::placeholder, 
+  .input::placeholder,
   .textarea::placeholder,
-  .formContainer input::placeholder,
-  .formContainer textarea::placeholder {
+  .inputGroup>input::placeholder,
+  .inputGroup>textarea::placeholder {
     color: #62748A !important;
   }
 
-  .input:focus, 
+  .input:focus,
   .textarea:focus,
-  .formContainer input:focus,
-  .formContainer textarea:focus {
+  .inputGroup>input:focus,
+  .inputGroup>textarea:focus {
     outline: none !important;
     background-color: #FFFFFF !important;
     border-color: #0757C8 !important;
@@ -290,7 +305,7 @@
 
   /* File upload filling bar */
   .formContainer [class*="FileUpload_container"],
-  .formContainer [class*="fieldContainer"] > div[role="button"] {
+  .formContainer [class*="fieldContainer"]>div[role="button"] {
     background-color: #FFFFFF !important;
     border: 1px solid #DCE7F3 !important;
     border-radius: 4px !important;
@@ -303,8 +318,8 @@
 
   .formContainer [class*="FileUpload_container"]:hover,
   .formContainer [class*="FileUpload_container"]:focus-visible,
-  .formContainer [class*="fieldContainer"] > div[role="button"]:hover,
-  .formContainer [class*="fieldContainer"] > div[role="button"]:focus-visible {
+  .formContainer [class*="fieldContainer"]>div[role="button"]:hover,
+  .formContainer [class*="fieldContainer"]>div[role="button"]:focus-visible {
     border-color: #0757C8 !important;
     box-shadow: 0 0 0 3px rgba(7, 87, 200, 0.12) !important;
   }
@@ -319,10 +334,27 @@
 }
 
 @media (max-width: 768px) {
-  .formContainer { min-width: 0; scroll-margin-top: 144px; }
-  .formGrid { grid-template-columns: minmax(0, 1fr); min-width: 0; }
-  .inputGroup { min-width: 0; }
-  .input, .textarea { width: 100%; min-width: 0; box-sizing: border-box; }
+  .formContainer {
+    min-width: 0;
+    scroll-margin-top: 144px;
+  }
+
+  .formGrid {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+
+  .inputGroup {
+    min-width: 0;
+  }
+
+  .input,
+  .textarea {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
   .formContainer :is(input, textarea, button) {
     scroll-margin-top: 144px;
     scroll-margin-bottom: 32px;

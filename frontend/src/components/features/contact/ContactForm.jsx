@@ -23,10 +23,17 @@ export default function ContactForm({ onSuccess, query = {} }) {
   const [errorMsg, setErrorMsg] = useState('');
   const [phone, setPhone] = useState('');
   const formRef = useRef(null);
+  const abortRef = useRef(null);
+  const isMountedRef = useRef(true);
   const { showSlowNotice, beginSubmissionWait, endSubmissionWait } = useSlowSubmissionNotice();
 
   useEffect(() => {
+    isMountedRef.current = true;
     warmBackendApi(API_BASE_URL);
+    return () => {
+      isMountedRef.current = false;
+      abortRef.current?.abort();
+    };
   }, []);
 
   if (!API_BASE_URL) {
@@ -48,18 +55,48 @@ export default function ContactForm({ onSuccess, query = {} }) {
     // Prevent duplicate submissions
     if (status === 'submitting') return;
 
+    const form = formRef.current;
+    const nameInput = form?.elements['cf-name'];
+    const emailInput = form?.elements['cf-email'];
+    const messageInput = form?.elements['cf-message'];
+    const nameVal = nameInput?.value?.trim() || '';
+    const emailVal = emailInput?.value?.trim() || '';
+    const messageVal = messageInput?.value?.trim() || '';
+
+    if (!nameVal) {
+      setStatus('error');
+      setErrorMsg('Please enter your name.');
+      nameInput?.focus();
+      return;
+    }
+    if (!emailVal) {
+      setStatus('error');
+      setErrorMsg('Please enter your email address.');
+      emailInput?.focus();
+      return;
+    }
+    if (!messageVal) {
+      setStatus('error');
+      setErrorMsg('Please enter your message.');
+      messageInput?.focus();
+      return;
+    }
+
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setStatus('submitting');
     setErrorMsg('');
     beginSubmissionWait();
 
-    const form = formRef.current;
     const payload = {
       website: form.elements.website.value,
-      name: form.elements['cf-name'].value.trim(),
-      email: form.elements['cf-email'].value.trim(),
+      name: nameVal,
+      email: emailVal,
       company: form.elements['cf-company'].value.trim() || undefined,
       phone: phone.trim() || undefined,
-      message: `${enquiryPrefix}${form.elements['cf-message'].value.trim()}`,
+      message: `${enquiryPrefix}${messageVal}`,
     };
 
     try {
@@ -67,9 +104,11 @@ export default function ContactForm({ onSuccess, query = {} }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
+        signal: controller.signal,
       });
 
       const data = await res.json().catch(() => null);
+      if (!isMountedRef.current || controller.signal.aborted) return;
 
       if (res.status === 201) {
         setStatus('success');
@@ -77,17 +116,18 @@ export default function ContactForm({ onSuccess, query = {} }) {
       } else if (res.status === 429) {
         setStatus('error');
         setErrorMsg('Too many submissions. Please wait a moment and try again.');
-      } else if ((res.status === 400 || res.status === 409) && data?.message) {
-        setStatus('error');
-        setErrorMsg(data.message);
       } else if (isTransientWakeStatus(res.status)) {
         setStatus('error');
         setErrorMsg(WAKE_TIMEOUT_ERROR_TEXT);
+      } else if ((res.status === 400 || res.status === 409) && data?.message) {
+        setStatus('error');
+        setErrorMsg(data.message);
       } else {
         setStatus('error');
         setErrorMsg('Something went wrong. Please try again later.');
       }
     } catch (err) {
+      if (!isMountedRef.current || controller.signal.aborted) return;
       setStatus('error');
       setErrorMsg(
         isAbortTimeoutError(err)
@@ -95,44 +135,46 @@ export default function ContactForm({ onSuccess, query = {} }) {
           : 'Unable to reach the server. Please check your connection and try again.'
       );
     } finally {
-      endSubmissionWait();
+      if (isMountedRef.current) {
+        endSubmissionWait();
+      }
     }
   };
 
   return (
     <form aria-label="Contact Omoikane" tabIndex={-1} className={styles.formContainer} onSubmit={handleSubmit} onFocusCapture={() => warmBackendApi(API_BASE_URL)} ref={formRef}>
       {enquirySubject && <p className={styles.enquirySubject}>Enquiry about <strong>{enquirySubject}</strong></p>}
-      <div aria-hidden="true" style={{position: 'absolute', left: '-10000px'}}><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
+      <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px' }}><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
       <div className={styles.formGrid}>
         <div className={styles.inputGroup}>
           <label htmlFor="cf-name" className={styles.label}>Name</label>
-          <input 
-            type="text" 
+          <input
+            type="text"
             id="cf-name"
             maxLength={255}
-            className={styles.input} 
-            required 
+            className={styles.input}
+            required
           />
         </div>
-        
+
         <div className={styles.inputGroup}>
           <label htmlFor="cf-email" className={styles.label}>Email</label>
-          <input 
-            type="email" 
+          <input
+            type="email"
             id="cf-email"
             maxLength={255}
-            className={styles.input} 
-            required 
+            className={styles.input}
+            required
           />
         </div>
 
         <div className={styles.inputGroup}>
           <label htmlFor="cf-company" className={styles.label}>Company</label>
-          <input 
-            type="text" 
+          <input
+            type="text"
             id="cf-company"
             maxLength={255}
-            className={styles.input} 
+            className={styles.input}
           />
         </div>
 
@@ -147,13 +189,13 @@ export default function ContactForm({ onSuccess, query = {} }) {
 
         <div className={`${styles.inputGroup} ${styles.fullWidth}`}>
           <label htmlFor="cf-message" className={styles.label}>Message</label>
-          <textarea 
+          <textarea
             id="cf-message"
             maxLength={5000 - enquiryPrefix.length}
-            className={styles.textarea} 
+            className={styles.textarea}
             placeholder="Write your message..."
             rows={5}
-            required 
+            required
           />
         </div>
       </div>

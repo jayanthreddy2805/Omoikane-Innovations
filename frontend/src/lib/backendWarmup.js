@@ -50,6 +50,14 @@ export async function fetchWithTimeout(
   timeoutMs = DEFAULT_SUBMISSION_TIMEOUT_MS,
 ) {
   const controller = new AbortController();
+  const externalSignal = options.signal;
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort(externalSignal.reason);
+    } else {
+      externalSignal.addEventListener("abort", () => controller.abort(externalSignal.reason), { once: true });
+    }
+  }
   const timer = globalThis.setTimeout(() => controller.abort(), timeoutMs);
   try {
     return await fetch(url, { ...options, signal: controller.signal });

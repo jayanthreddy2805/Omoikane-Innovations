@@ -60,22 +60,48 @@ export default function FooterVisual() {
       setLifecycle((prev) => ({ ...prev, tabHidden: document.hidden }));
     };
 
+    let idleId = 0;
+    let fallbackTimer = 0;
+    let cancelled = false;
+
+    const scheduleInitialize = () => {
+      if (cancelled) return;
+      const activate = () => {
+        if (!cancelled) {
+          setLifecycle((prev) => (prev.initialized ? prev : { ...prev, initialized: true }));
+        }
+      };
+      if (typeof window.requestIdleCallback === "function") {
+        idleId = window.requestIdleCallback(activate, { timeout: 220 });
+      } else {
+        fallbackTimer = window.setTimeout(activate, 120);
+      }
+    };
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         const isNear = entry.isIntersecting;
         setLifecycle((prev) => ({
-          initialized: prev.initialized || isNear,
+          ...prev,
           nearViewport: isNear,
           tabHidden: document.hidden,
         }));
+        if (isNear) {
+          scheduleInitialize();
+        }
       },
-      { rootMargin: "240px" }
+      { rootMargin: "40px 0px" }
     );
 
     observer.observe(element);
     document.addEventListener("visibilitychange", handleVisibility);
 
     return () => {
+      cancelled = true;
+      if (idleId && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleId);
+      }
+      if (fallbackTimer) window.clearTimeout(fallbackTimer);
       observer.disconnect();
       document.removeEventListener("visibilitychange", handleVisibility);
       media.removeEventListener("change", handleIneligible);

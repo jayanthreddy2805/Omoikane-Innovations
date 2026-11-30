@@ -30,6 +30,7 @@ export default function FormSuccessState({ variant = "contact" }) {
         <div className={styles.videoWrapper}>
           <video 
             src="/videos/shared/success.mp4"
+            preload="metadata"
             autoPlay={!reducedMotion}
             loop={!reducedMotion}
             muted

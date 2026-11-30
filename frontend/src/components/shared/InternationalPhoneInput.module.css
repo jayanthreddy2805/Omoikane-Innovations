@@ -77,6 +77,7 @@
 .phoneInputCareer::placeholder {
   color: rgba(10, 10, 10, 0.25);
 }
+
 /* ── END CAREER VARIANT ── */
 
 
@@ -114,7 +115,8 @@
   border-bottom-color: #0757C8;
 }
 
-.inputGroup.invalid, .inputGroupLine.invalid {
+.inputGroup.invalid,
+.inputGroupLine.invalid {
   border-color: #f85149;
 }
 
@@ -276,9 +278,11 @@
 .dropdownList::-webkit-scrollbar {
   width: 6px;
 }
+
 .dropdownList::-webkit-scrollbar-track {
   background: transparent;
 }
+
 .dropdownList::-webkit-scrollbar-thumb {
   background-color: #102746;
   border-radius: 6px;
@@ -333,7 +337,7 @@
 }
 
 .errorText {
-  color: #f85149;
+  color: #b91c1c;
   font-size: 0.875rem;
   font-family: var(--font-inter, sans-serif);
   margin-top: 4px;
@@ -342,14 +346,15 @@
 /* Mobile Adjustments */
 @media (max-width: 768px) {
   .dropdown {
-    width: calc(100vw - 48px); /* Account for generic padding */
+    width: calc(100vw - 48px);
+    /* Account for generic padding */
     position: fixed;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
     max-height: 60vh;
   }
-  
+
   /* Modal Overlay on mobile */
   .dropdownOverlay {
     position: fixed;
@@ -369,10 +374,10 @@
   top: calc(100% + 6px);
   left: 0;
   width: 100%;
-  background-color: var(--bg-secondary, var(--bg-secondary));
-  border: 1px solid rgba(10, 10, 10, 0.15);
+  background-color: #FFFFFF;
+  border: 1px solid #DCE7F3;
   border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 8px 24px rgba(6, 29, 64, 0.08);
   z-index: 100;
   display: flex;
   flex-direction: column;
@@ -381,18 +386,18 @@
 
 .searchHeaderCareer {
   padding: 10px 12px;
-  border-bottom: 1px solid rgba(10, 10, 10, 0.08);
-  background-color: var(--bg-secondary, var(--bg-secondary));
+  border-bottom: 1px solid #DCE7F3;
+  background-color: #F7FBFF;
 }
 
 .searchInputCareer {
   width: 100%;
-  background-color: rgba(10, 10, 10, 0.05) !important;
-  border: 1px solid rgba(10, 10, 10, 0.15) !important;
-  border-bottom: 1px solid rgba(10, 10, 10, 0.15) !important;
+  background-color: #FFFFFF !important;
+  border: 1px solid #DCE7F3 !important;
+  border-bottom: 1px solid #DCE7F3 !important;
   border-radius: 6px !important;
   padding: 8px 12px 8px 32px !important;
-  color: #F7FBFF !important;
+  color: #102746 !important;
   font-family: var(--font-inter, sans-serif);
   font-size: 0.9rem;
   outline: none;
@@ -400,7 +405,7 @@
 }
 
 .searchInputCareer:focus {
-  border-color: #DCE7F3 !important;
+  border-color: #0757C8 !important;
   outline: none;
 }
 
@@ -412,12 +417,21 @@
   list-style: none;
   max-height: 280px;
   scrollbar-width: thin;
-  scrollbar-color: #102746 transparent;
+  scrollbar-color: #C7D7E8 transparent;
 }
 
-.dropdownListCareer::-webkit-scrollbar { width: 6px; }
-.dropdownListCareer::-webkit-scrollbar-track { background: transparent; }
-.dropdownListCareer::-webkit-scrollbar-thumb { background-color: #102746; border-radius: 6px; }
+.dropdownListCareer::-webkit-scrollbar {
+  width: 6px;
+}
+
+.dropdownListCareer::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dropdownListCareer::-webkit-scrollbar-thumb {
+  background-color: #C7D7E8;
+  border-radius: 6px;
+}
 
 .countryOptionCareer {
   display: flex;
@@ -431,7 +445,7 @@
   border-left: 3px solid transparent;
   text-align: left;
   cursor: pointer;
-  color: #8FA6C0;
+  color: #102746;
   font-family: var(--font-inter, sans-serif);
   font-size: 0.95rem;
   transition: all 0.15s ease;
@@ -441,8 +455,8 @@
 .countryOptionCareer:hover,
 .countryOptionCareer[aria-selected="true"] {
   background-color: rgba(7, 87, 200, 0.05);
-  color: var(--text-primary);
-  border-left-color: #DCE7F3;
+  color: var(--text-primary, #061D40);
+  border-left-color: #0757C8;
 }
 
 .countryNameCareer {
@@ -466,6 +480,7 @@
   font-size: 0.9rem;
   font-family: var(--font-inter, sans-serif);
 }
+
 /* ── END CAREER DROPDOWN ── */
 
 /* Mobile-only Contact Page UI design for line variant (Apply form) */

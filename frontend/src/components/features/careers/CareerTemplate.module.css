@@ -7,7 +7,7 @@
   --border-subtle: #DCE7F3;
   --text-primary: #061D40;
   --text-muted: #62748A;
-  
+
   background-color: var(--bg-primary);
   color: var(--text-primary);
   font-family: var(--font-inter);
@@ -147,7 +147,7 @@
   aspect-ratio: 4/3;
   background: transparent;
   border-radius: 24px;
-  box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
   overflow: hidden;
   opacity: 1;
 }
@@ -291,6 +291,7 @@
 .navItemHighlighted {
   color: var(--text-primary);
 }
+
 .navItemHighlighted::after {
   content: '';
   position: absolute;
@@ -346,7 +347,8 @@
 
 /* Right Pane */
 .roleContentPane {
-  min-width: 0; /* Prevents flex/grid blowout */
+  min-width: 0;
+  /* Prevents flex/grid blowout */
 }
 
 .roleDetails {
@@ -400,7 +402,7 @@
   aspect-ratio: 16/9;
   background: transparent;
   border-radius: 24px;
-  box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
   margin-bottom: 4rem;
   overflow: hidden;
 }
@@ -457,7 +459,7 @@
   gap: 2rem 1.5rem;
 }
 
-.contactGrid > div:nth-child(even) {
+.contactGrid>div:nth-child(even) {
   padding-left: 25px;
 }
 
@@ -617,7 +619,8 @@
   border-color: var(--theme-accent);
 }
 
-.premiumApplyBtn span, .premiumApplyBtn > * {
+.premiumApplyBtn span,
+.premiumApplyBtn>* {
   position: relative;
   z-index: 1;
 }
@@ -726,7 +729,7 @@
   color: var(--text-primary);
 }
 
-.applyText > p {
+.applyText>p {
   color: var(--text-muted);
   line-height: 1.65;
   font-size: var(--type-body);
@@ -902,7 +905,8 @@
   font-family: var(--font-inter);
   font-size: 1.1rem;
   outline: none;
-  border-radius: 0; /* Reset for iOS */
+  border-radius: 0;
+  /* Reset for iOS */
   transition: border-color 0.3s ease;
 }
 
@@ -952,7 +956,8 @@
   font-weight: 400;
   padding: 0.6rem 1rem;
   cursor: pointer;
-  pointer-events: none; /* Row handles click */
+  pointer-events: none;
+  /* Row handles click */
   transition: background 0.2s ease;
 }
 
@@ -1013,7 +1018,10 @@
 }
 
 /* Preserve contrast before career imagery has loaded. */
-.heroVisual, .roleVisualFull { background: var(--color-footer, #000812); }
+.heroVisual,
+.roleVisualFull {
+  background: var(--color-footer, #000812);
+}
 
 /* ─────────────────────────────────────────────────────────
    MOBILE AND AIR CAREER ROLE TABS
@@ -1039,7 +1047,7 @@
     -webkit-overflow-scrolling: touch !important;
     scroll-behavior: smooth !important;
     gap: 0.65rem !important;
-    padding: 4px 0 10px 0 !important;
+    padding: 8px 6px 12px 6px !important;
     width: 100% !important;
     box-sizing: border-box !important;
   }
@@ -1122,7 +1130,7 @@
 
   .headline,
   :global(#main-content) .headline {
-    font-size: clamp(1.2rem, 5.2vw, 1.65rem) !important;
+    font-size: clamp(1.75rem, 6.4vw, 2.25rem) !important;
     line-height: 1.18 !important;
     margin-bottom: 1.25rem !important;
     width: 100% !important;
@@ -1271,9 +1279,17 @@
 
 /* The page must not become a separate scroll container around the sticky rail. */
 @media (min-width: 901px) {
-  :global(body):has(.pageContainer) { overflow-x: clip; }
-  .pageContainer { overflow-x: clip; }
-  .roleNav { align-self: start; }
+  :global(body):has(.pageContainer) {
+    overflow-x: clip;
+  }
+
+  .pageContainer {
+    overflow-x: clip;
+  }
+
+  .roleNav {
+    align-self: start;
+  }
 }
 
 /* Wider tablets retain the sticky Pro role rail. */

@@ -28,13 +28,28 @@ export function getCookieConsentSnapshot() {
   return consent.analytics ? "analytics" : "essential";
 }
 
+const listeners = new Set();
+let attached = false;
+
+function notifyConsentListeners(event) {
+  listeners.forEach((listener) => listener(event));
+}
+
 export function subscribeCookieConsent(onChange) {
-  if (typeof window === "undefined") return () => {};
-  window.addEventListener(COOKIE_CONSENT_CHANGE_EVENT, onChange);
-  document.addEventListener("visibilitychange", onChange);
+  if (typeof window === "undefined") return () => { };
+  listeners.add(onChange);
+  if (!attached) {
+    attached = true;
+    window.addEventListener(COOKIE_CONSENT_CHANGE_EVENT, notifyConsentListeners);
+    document.addEventListener("visibilitychange", notifyConsentListeners);
+  }
   return () => {
-    window.removeEventListener(COOKIE_CONSENT_CHANGE_EVENT, onChange);
-    document.removeEventListener("visibilitychange", onChange);
+    listeners.delete(onChange);
+    if (listeners.size === 0 && attached) {
+      attached = false;
+      window.removeEventListener(COOKIE_CONSENT_CHANGE_EVENT, notifyConsentListeners);
+      document.removeEventListener("visibilitychange", notifyConsentListeners);
+    }
   };
 }
 

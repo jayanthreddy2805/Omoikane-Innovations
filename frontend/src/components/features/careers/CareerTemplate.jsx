@@ -3,7 +3,7 @@
 import { useState, useRef } from 'react';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import Image from '@/components/shared/LoadAwareImage';
-import Link from 'next/link';
+import Link from '@/components/shared/IntentLink';
 import useReducedMotionPreference from '@/hooks/useReducedMotionPreference';
 import styles from './CareerTemplate.module.css';
 
@@ -34,7 +34,8 @@ export default function CareerTemplate({ data }) {
     theme = "software"
   } = data;
 
-  const [activeRole, setActiveRole] = useState(roles[0]);
+  const roleList = Array.isArray(roles) ? roles : [];
+  const [activeRole, setActiveRole] = useState(roleList[0] || null);
   const navListRef = useRef(null);
   const reducedMotion = useReducedMotionPreference();
 
@@ -86,11 +87,12 @@ export default function CareerTemplate({ data }) {
           {/* Left Nav */}
           <nav className={styles.roleNav} aria-label="Career roles">
             <ul ref={navListRef} className={styles.navList}>
-              {roles.map((role) => (
+              {roleList.map((role) => (
                 <li key={role.id}>
                   <button
                     type="button"
-                    className={`${styles.navItem} ${activeRole.id === role.id ? styles.navItemActive : ''}`}
+                    aria-pressed={activeRole?.id === role.id}
+                    className={`${styles.navItem} ${activeRole?.id === role.id ? styles.navItemActive : ''}`}
                     onClick={(e) => handleSelectRole(role, e)}
                   >
                       <span className={styles.navNumber}>{role.number}</span>
@@ -106,25 +108,25 @@ export default function CareerTemplate({ data }) {
 
           {/* Right Content */}
           <div className={styles.roleContentPane}>
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeRole.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.5, ease: [0.25, 1, 0.5, 1] }}
-                className={styles.roleDetails}
-              >
-                <div className={styles.roleHeader}>
-                  <h2>{activeRole.title}</h2>
-                  <span className={styles.roleSubtitle}>{activeRole.subtitle}</span>
-                </div>
-                
-                <p className={styles.roleDesc}>{activeRole.description}</p>
-                
-                <div className={styles.roleVisualFull}>
-                  <Image src={activeRole.visual} alt={activeRole.title} fill className={styles.roleVisualImg} />
-                </div>
+            {activeRole && (
+              <AnimatePresence initial={false}>
+                <motion.div
+                  key={activeRole.id}
+                  initial={reducedMotion ? false : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: reducedMotion ? 0 : 0.14, ease: [0.25, 1, 0.5, 1] }}
+                  className={styles.roleDetails}
+                >
+                  <div className={styles.roleHeader}>
+                    <h2>{activeRole.title}</h2>
+                    <span className={styles.roleSubtitle}>{activeRole.subtitle}</span>
+                  </div>
+                  
+                  <p className={styles.roleDesc}>{activeRole.description}</p>
+                  
+                  <div className={styles.roleVisualFull}>
+                    <Image src={activeRole.visual} alt={activeRole.title} fill className={styles.roleVisualImg} sizes="(max-width: 900px) 100vw, (max-width: 1200px) 62vw, 720px" />
+                  </div>
                 
                 <div className={styles.roleContentEditorial}>
                   {activeRole.work && activeRole.work.length > 0 && (
@@ -160,29 +162,30 @@ export default function CareerTemplate({ data }) {
                     </div>
                   )}
                   
-                  <div className={styles.editorialCol}>
-                    <h3>CORE SKILLS</h3>
-                    <ul className={styles.editorialTechList}>
-                      {activeRole.tech.map((item, i) => <li key={i}>{item}</li>)}
-                    </ul>
+                    <div className={styles.editorialCol}>
+                      <h3>CORE SKILLS</h3>
+                      <ul className={styles.editorialTechList}>
+                        {(activeRole.tech || []).map((item, i) => <li key={i}>{item}</li>)}
+                      </ul>
+                    </div>
                   </div>
-                </div>
 
 
 
-                <div className={styles.roleFooterActions}>
-                  <div className={styles.roleApplyAction}>
-                    <Link 
-                      href={`/apply?dept=${theme}&role=${activeRole.id}`}
-                      className={styles.premiumApplyBtn}
-                      style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}
-                    >
-                      <span>APPLY FOR THIS ROLE →</span>
-                    </Link>
+                  <div className={styles.roleFooterActions}>
+                    <div className={styles.roleApplyAction}>
+                      <Link 
+                        href={`/apply?dept=${theme}&role=${activeRole?.id || 'other'}`}
+                        className={styles.premiumApplyBtn}
+                        style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}
+                      >
+                        <span>APPLY FOR THIS ROLE →</span>
+                      </Link>
+                    </div>
                   </div>
-                </div>
-              </motion.div>
-            </AnimatePresence>
+                </motion.div>
+              </AnimatePresence>
+            )}
           </div>
         </div>
       </section>

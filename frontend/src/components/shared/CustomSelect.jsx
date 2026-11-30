@@ -9,9 +9,16 @@ export default function CustomSelect({ options, value, onChange, placeholder = "
   const [isOpen, setIsOpen] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState(-1);
   const dropdownRef = useRef(null);
+  const optionRefs = useRef([]);
   const listboxId = useId();
 
   const selectedOption = options.find(opt => opt.id === value);
+
+  useEffect(() => {
+    if (isOpen && focusedIndex >= 0) {
+      optionRefs.current[focusedIndex]?.scrollIntoView({ block: 'nearest' });
+    }
+  }, [isOpen, focusedIndex]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -40,6 +47,7 @@ export default function CustomSelect({ options, value, onChange, placeholder = "
 
     switch (e.key) {
       case 'Escape':
+      case 'Tab':
         setIsOpen(false);
         break;
       case 'ArrowDown':
@@ -66,6 +74,11 @@ export default function CustomSelect({ options, value, onChange, placeholder = "
       className={styles.selectContainer} 
       ref={dropdownRef}
       onKeyDown={handleKeyDown}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) {
+          setIsOpen(false);
+        }
+      }}
     >
       <div 
         id={id}
@@ -107,6 +120,7 @@ export default function CustomSelect({ options, value, onChange, placeholder = "
               {options.map((option, index) => (
                 <div
                   key={option.id}
+                  ref={(node) => { optionRefs.current[index] = node; }}
                   id={`${listboxId}-option-${index}`}
                   role="option"
                   aria-selected={value === option.id}

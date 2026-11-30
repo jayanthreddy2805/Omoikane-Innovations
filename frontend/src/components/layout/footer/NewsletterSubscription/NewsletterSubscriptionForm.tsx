@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import Link from "@/components/shared/IntentLink";
 import { API_BASE_URL } from "@/lib/apiBaseUrl";
 import BackendWakeNotice from "@/components/shared/BackendWakeNotice";
@@ -19,7 +19,24 @@ type FormStatus = "idle" | "submitting" | "success" | "error";
 export default function NewsletterSubscriptionForm() {
   const [status, setStatus] = useState<FormStatus>("idle");
   const [message, setMessage] = useState("");
+  const abortRef = useRef<AbortController | null>(null);
+  const isMountedRef = useRef(true);
   const { showSlowNotice, beginSubmissionWait, endSubmissionWait } = useSlowSubmissionNotice();
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      abortRef.current?.abort();
+    };
+  }, []);
+
+  function clearFeedback() {
+    if (status === "error" || status === "success") {
+      setStatus("idle");
+      setMessage("");
+    }
+  }
 
   if (!API_BASE_URL) {
     return (
@@ -39,6 +56,10 @@ export default function NewsletterSubscriptionForm() {
     const email = String(formData.get("email") || "").trim();
     const consent = formData.get("consent") === "on";
 
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setStatus("submitting");
     setMessage("");
     beginSubmissionWait();
@@ -48,8 +69,10 @@ export default function NewsletterSubscriptionForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, consent, website: String(formData.get("website") || "") }),
+        signal: controller.signal,
       });
       const data = await response.json().catch(() => null);
+      if (!isMountedRef.current || controller.signal.aborted) return;
 
       if (response.ok) {
         setStatus("success");
@@ -71,6 +94,7 @@ export default function NewsletterSubscriptionForm() {
         setMessage("Subscriptions are temporarily unavailable. Please try again later.");
       }
     } catch (error) {
+      if (!isMountedRef.current || controller.signal.aborted) return;
       setStatus("error");
       setMessage(
         isAbortTimeoutError(error)
@@ -78,13 +102,15 @@ export default function NewsletterSubscriptionForm() {
           : "Unable to reach the server. Please try again later."
       );
     } finally {
-      endSubmissionWait();
+      if (isMountedRef.current) {
+        endSubmissionWait();
+      }
     }
   }
 
   return (
     <form className={styles.form} onSubmit={handleSubmit} onFocusCapture={() => warmBackendApi(API_BASE_URL)} aria-label="Subscribe to company updates">
-      <div aria-hidden="true" style={{position: "absolute", left: "-10000px"}}><label>Website<input name="website" autoComplete="off" tabIndex={-1} /></label></div>
+      <div aria-hidden="true" style={{ position: "absolute", left: "-10000px" }}><label>Website<input name="website" autoComplete="off" tabIndex={-1} /></label></div>
       <div className={styles.inputRow}>
         <label className={styles.srOnly} htmlFor="footer-subscription-email">
           Email address
@@ -98,6 +124,7 @@ export default function NewsletterSubscriptionForm() {
           inputMode="email"
           maxLength={255}
           placeholder="Email address"
+          onChange={clearFeedback}
           required
         />
         <button className={styles.submitButton} type="submit" disabled={status === "submitting"}>
@@ -106,7 +133,7 @@ export default function NewsletterSubscriptionForm() {
       </div>
 
       <label className={styles.consent}>
-        <input name="consent" type="checkbox" required />
+        <input name="consent" type="checkbox" onChange={clearFeedback} required />
         <span>I agree to receive product and company updates by email.</span>
       </label>
       <p className={styles.privacyNote}>Read our <Link href="/privacy">Privacy Notice</Link>.</p>
