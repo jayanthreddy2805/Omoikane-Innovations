@@ -108,9 +108,8 @@ export default function CookiePreferences() {
         >
           <div className={styles.bannerCopy}>
             <h2>Cookie choices</h2>
-            <p>
-              Essential cookies run this site. Analytics is optional and off by default.
-            </p>
+            <p>Essential cookies run this site.</p>
+            <p>Analytics is optional and off by default.</p>
           </div>
           <div className={styles.bannerActions}>
             <button className={styles.secondaryButton} type="button" onClick={() => saveConsent(false)}>

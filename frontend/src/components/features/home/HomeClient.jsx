@@ -83,7 +83,7 @@ function expertiseCard(id, variant) {
         <h3 className={styles.bentoTitle} data-type-role="bentoTitle">{item.title}</h3>
         <div className={styles.bentoMetaList}>{item.items.map(system => <div key={system.label} className={styles.bentoMetaItem}><span className={styles.bentoMetaIcon}>{system.icon}</span><span>{system.label}</span></div>)}</div>
       </div>
-      <div className={styles.bentoImgWrapper}><Image src={item.image} alt={item.alt} fill className={styles.bentoCardImg} sizes={variant === 'horizontal' ? '(max-width: 680px) calc(100vw - 124px), 190px' : variant === 'wide' ? '(max-width: 680px) calc(100vw - 124px), (max-width: 959px) 240px, 320px' : '(max-width: 680px) calc(100vw - 124px), (max-width: 959px) 240px, 42vw'} /></div>
+      <div className={styles.bentoImgWrapper}><Image src={item.image} alt={item.alt} fill fetchPriority="low" decoding="async" className={styles.bentoCardImg} sizes={variant === 'horizontal' ? '(max-width: 680px) calc(100vw - 124px), 190px' : variant === 'wide' ? '(max-width: 680px) calc(100vw - 124px), (max-width: 959px) 240px, 320px' : '(max-width: 680px) calc(100vw - 124px), (max-width: 959px) 240px, 42vw'} /></div>
     </Link>
   </div>);
 }
@@ -151,6 +151,8 @@ export default function HomeClient() {
                   src={activeExpertise.image}
                   alt={activeExpertise.alt}
                   fill
+                  fetchPriority="low"
+                  decoding="async"
                   className={styles.bentoCardImg}
                   sizes="(min-width: 601px) 480px, calc(100vw - 3rem)"
                 />
@@ -216,6 +218,8 @@ export default function HomeClient() {
                     alt=""
                     width={180}
                     height={140}
+                    fetchPriority="low"
+                    decoding="async"
                     sizes="142px"
                     className={styles.whyCardImg}
                   />

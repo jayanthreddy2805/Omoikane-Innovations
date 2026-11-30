@@ -38,7 +38,21 @@
   line-height: 1.6;
 }
 
-.bannerCopy p { margin: 0.35rem 0 0; }
+.bannerCopy h2 {
+  margin: 0 0 0.35rem;
+}
+
+.bannerCopy p { margin: 0; }
+
+@media (min-width: 769px) {
+  .bannerCopy p {
+    display: inline;
+  }
+
+  .bannerCopy p + p {
+    margin-left: 0.35ch;
+  }
+}
 
 .bannerActions {
   display: flex;

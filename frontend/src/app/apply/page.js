@@ -2,8 +2,7 @@ import Client from './ApplyClient';
 import { breadcrumbJsonLd, serializeJsonLd } from '@/lib/structuredData';
 import { SITE_URL } from '@/lib/siteMetadata';
 
-export default async function Page({ searchParams }) {
-  const query = await searchParams;
+export default function Page() {
   return (
     <>
       <script type="application/ld+json">
@@ -20,7 +19,7 @@ export default async function Page({ searchParams }) {
           ]),
         ])}
       </script>
-      <Client key={`${query.dept || ''}:${query.role || ''}`} query={query} />
+      <Client />
     </>
   );
 }

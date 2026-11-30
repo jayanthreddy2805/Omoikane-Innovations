@@ -1,12 +1,20 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Building2, MapPin, Mail, Phone, ArrowRight } from 'lucide-react';
 import ApplyForm from '@/components/features/apply/ApplyForm';
 import FormSuccessState from '@/components/shared/FormSuccessState';
 import styles from './page.module.css';
 
-export default function ApplyPage({ query }) {
+function ApplyFormWithQuery({ onSuccess }) {
+  const searchParams = useSearchParams();
+  const dept = searchParams.get('dept') || '';
+  const role = searchParams.get('role') || '';
+  return <ApplyForm key={`${dept}:${role}`} query={{ dept, role }} onSuccess={onSuccess} />;
+}
+
+export default function ApplyPage() {
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   return (
@@ -83,7 +91,9 @@ export default function ApplyPage({ query }) {
                 </div>
 
                 <div className={styles.formWrapper}>
-                  <ApplyForm query={query} onSuccess={() => setIsSubmitted(true)} />
+                  <Suspense fallback={<ApplyForm onSuccess={() => setIsSubmitted(true)} />}>
+                    <ApplyFormWithQuery onSuccess={() => setIsSubmitted(true)} />
+                  </Suspense>
                 </div>
               </div>
             </>

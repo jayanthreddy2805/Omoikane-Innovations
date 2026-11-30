@@ -54,7 +54,8 @@ export default function ContactPage() {
                       alt="Aeronautical Drawing" 
                       fill
                       sizes="(max-width: 768px) 100vw, 45vw"
-                      priority
+                      loading="eager"
+                      decoding="sync"
                       className={styles.drawingImage} 
                     />
                 </div>

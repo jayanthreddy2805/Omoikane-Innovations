@@ -136,8 +136,12 @@ export default function AerospaceVideoSequence({
 
     let cancelled = false;
     let revertContext: (() => void) | undefined;
+    let idleHandle: number | undefined;
+    let timeoutHandle: number | undefined;
 
-    import("gsap").then(({ gsap }) => {
+    const initSequence = () => {
+      if (cancelled) return;
+      import("gsap").then(({ gsap }) => {
       if (cancelled) return;
       const context = gsap.context(() => {
         // Base state: center is xPercent: -50, yPercent: -50
@@ -190,9 +194,22 @@ export default function AerospaceVideoSequence({
       revertContext = () => context.revert();
       setTimelineReady((version) => version + 1);
     });
+    };
+
+    if (typeof window.requestIdleCallback === "function") {
+      idleHandle = window.requestIdleCallback(initSequence, { timeout: 250 });
+    } else {
+      timeoutHandle = window.setTimeout(initSequence, 120);
+    }
 
     return () => {
       cancelled = true;
+      if (idleHandle !== undefined && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleHandle);
+      }
+      if (timeoutHandle !== undefined) {
+        window.clearTimeout(timeoutHandle);
+      }
       timelineRef.current?.kill();
       timelineRef.current = null;
       revertContext?.();

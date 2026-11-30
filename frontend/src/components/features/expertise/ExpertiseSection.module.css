@@ -69,7 +69,7 @@
   line-height: .96;
   letter-spacing: -.05em;
   text-wrap: balance;
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
 }
 
 .description {
@@ -81,7 +81,7 @@
   line-height: 1.6;
   letter-spacing: -.018em;
   color: var(--color-on-dark-muted, #B6C8DE);
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
 }
 
 .systems {
@@ -213,7 +213,6 @@
 
 .navText {
   display: inline-block;
-  will-change: letter-spacing;
 }
 
 .navGlow {
@@ -365,6 +364,15 @@
 }
 
 @media (max-width: 1100px) {
+  .title,
+  .description,
+  .navArrow,
+  .sceneCanvas,
+  .sceneGrid,
+  .sceneObject {
+    will-change: auto;
+  }
+
   .section {
     grid-template-columns: 1fr;
     background: var(--black) !important;

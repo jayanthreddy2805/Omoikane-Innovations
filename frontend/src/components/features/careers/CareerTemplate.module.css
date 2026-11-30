@@ -368,6 +368,8 @@
 .roleContentPane {
   min-width: 0;
   /* Prevents flex/grid blowout */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
 }
 
 .roleDetails {
@@ -671,6 +673,8 @@
   max-width: 1600px;
   margin: 0 auto;
   border-top: 1px solid var(--border-subtle);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
 }
 
 .whyGrid {
@@ -710,6 +714,8 @@
   scroll-margin-top: 100px;
   padding: 3.5rem 5% 8rem 5%;
   background: var(--bg-primary);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
 }
 
 .applyLayout {
@@ -1213,6 +1219,8 @@
     max-width: 100% !important;
     box-sizing: border-box !important;
     overflow: hidden !important;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 900px;
   }
 
   .explorerLayout {

@@ -6,7 +6,6 @@ import Footer from "@/components/layout/footer";
 import ChatbotMount from "@/components/features/chatbot/ChatbotMount";
 import ConsentAwareAnalytics from "@/components/features/privacy/ConsentAwareAnalytics";
 import CookiePreferences from "@/components/features/privacy/CookiePreferences";
-import MotionPreferences from "@/components/layout/motion/MotionPreferences";
 import "./globals.css";
 import "./clientTypography.css";
 
@@ -52,16 +51,14 @@ export default function RootLayout({ children }) {
     >
       <body suppressHydrationWarning>
         <a href="#main-content" className="skipLink">Skip to main content</a>
-        <MotionPreferences>
-          <span id="header-top-threshold" aria-hidden="true" style={{ position: 'absolute', top: 20, left: 0, width: 1, height: 1, pointerEvents: 'none' }} />
-          <Header />
-          <main id="main-content" tabIndex={-1}>{children}</main>
-          <Footer />
-          <span id="header-bottom-threshold" aria-hidden="true" style={{ display: 'block', height: 1, marginTop: -1, pointerEvents: 'none' }} />
-          <ChatbotMount />
-          <CookiePreferences />
-          <ConsentAwareAnalytics />
-        </MotionPreferences>
+        <span id="header-top-threshold" aria-hidden="true" style={{ position: 'absolute', top: 20, left: 0, width: 1, height: 1, pointerEvents: 'none' }} />
+        <Header />
+        <main id="main-content" tabIndex={-1}>{children}</main>
+        <Footer />
+        <span id="header-bottom-threshold" aria-hidden="true" style={{ display: 'block', height: 1, marginTop: -1, pointerEvents: 'none' }} />
+        <ChatbotMount />
+        <CookiePreferences />
+        <ConsentAwareAnalytics />
         <script type="application/ld+json">{serializeJsonLd(organizationJsonLd())}</script>
       </body>
     </html>

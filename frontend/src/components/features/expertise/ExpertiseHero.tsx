@@ -11,7 +11,7 @@ export function ExpertiseHero() {
       <div className={styles.imageLayer} aria-hidden="true">
         <picture>
           <source media="(max-width: 600px)" srcSet={mobile.srcSet} sizes="100vw" />
-          <Image src="/images/expertise/hero.png" alt="" fill sizes="100vw" loading="eager" fetchPriority="high" className={styles.heroImage} />
+          <Image src="/images/expertise/hero.png" alt="" fill sizes="100vw" loading="eager" fetchPriority="high" decoding="sync" className={styles.heroImage} />
         </picture>
       </div>
 

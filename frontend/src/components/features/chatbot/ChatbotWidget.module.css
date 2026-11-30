@@ -20,6 +20,21 @@
   color: #102746;
   cursor: pointer;
   box-shadow: 0 10px 25px -4px rgba(0, 0, 0, 0.14), 0 4px 10px -2px rgba(0, 0, 0, 0.08);
+  transition: transform 0.12s ease;
+}
+
+.launcherButton:active {
+  transform: scale(0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .launcherButton {
+    transition: none;
+  }
+
+  .launcherButton:active {
+    transform: none;
+  }
 }
 
 .launcherInner {

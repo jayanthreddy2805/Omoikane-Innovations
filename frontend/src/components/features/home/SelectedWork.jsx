@@ -102,6 +102,8 @@ export default function SelectedWork() {
                           src={project.image}
                           alt={project.alt}
                           fill
+                          fetchPriority="low"
+                          decoding="async"
                           className={`${styles.projectImage} ${isActive ? styles.projectImageActive : ""}`}
                           sizes="(max-width: 860px) calc(100vw - 40px), (max-width: 1280px) 45vw, 560px"
                         />}

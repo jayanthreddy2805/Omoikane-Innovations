@@ -6,6 +6,8 @@
   background: var(--color-bg);
   display: flex;
   justify-content: center;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 280px;
 }
 
 .ctaCard {

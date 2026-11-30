@@ -74,7 +74,7 @@ export default function CareerTemplate({ data }) {
           </div>
         </div>
         <div className={styles.heroVisual}>
-          <Image src={heroVisual} alt={`${categoryLabel} Engineering`} fill className={styles.heroImg} priority sizes="(min-width: 1024px) 50vw, 100vw" />
+          <Image src={heroVisual} alt={`${categoryLabel} Engineering`} fill className={styles.heroImg} loading="eager" fetchPriority="high" decoding="sync" sizes="(min-width: 1024px) 50vw, 100vw" />
         </div>
       </section>
 
@@ -117,7 +117,7 @@ export default function CareerTemplate({ data }) {
                   <p className={styles.roleDesc}>{activeRole.description}</p>
                   
                   <div className={styles.roleVisualFull}>
-                    <Image src={activeRole.visual} alt={activeRole.title} fill className={styles.roleVisualImg} sizes="(max-width: 900px) 100vw, (max-width: 1200px) 62vw, 720px" />
+                    <Image src={activeRole.visual} alt={activeRole.title} fill fetchPriority="low" decoding="async" className={styles.roleVisualImg} sizes="(max-width: 900px) 100vw, (max-width: 1200px) 62vw, 720px" />
                   </div>
                 
                 <div className={styles.roleContentEditorial}>

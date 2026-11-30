@@ -89,7 +89,10 @@ export default function Header() {
   }, []);
 
   // Close on route change
+  const prevPathnameRef = React.useRef(pathname);
   React.useEffect(() => {
+    if (prevPathnameRef.current === pathname) return;
+    prevPathnameRef.current = pathname;
     const frame = window.requestAnimationFrame(() => {
       setCareersOpen(false);
       setSearchOpen(false);
@@ -199,7 +202,8 @@ export default function Header() {
             alt=""
             width={56}
             height={56}
-            priority
+            loading="eager"
+            decoding="async"
             className={styles.logoImage}
           />
           <div className={styles.logoBrand}>

@@ -83,7 +83,6 @@ export default function ApplyForm({ onSuccess, query = {} }) {
 
   useEffect(() => {
     isMountedRef.current = true;
-    warmBackendApi(API_BASE_URL);
     return () => {
       isMountedRef.current = false;
       abortRef.current?.abort();
@@ -239,7 +238,7 @@ export default function ApplyForm({ onSuccess, query = {} }) {
   };
 
   return (
-    <form aria-label="Apply to Omoikane" className={styles.formContainer} onSubmit={handleSubmit} onFocusCapture={() => warmBackendApi(API_BASE_URL)} ref={formRef}>
+    <form aria-label="Apply to Omoikane" className={styles.formContainer} onSubmit={handleSubmit} onFocusCapture={() => warmBackendApi(API_BASE_URL)} onPointerDownCapture={() => warmBackendApi(API_BASE_URL)} ref={formRef}>
       <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px' }}><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
       <div className={styles.formGrid}>
         <div className={styles.inputGroup}>

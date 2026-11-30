@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { usePathname } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import ChatbotLauncher from './ChatbotLauncher';
 import dynamic from 'next/dynamic';
 const ChatbotHeader = dynamic(() => import('./ChatbotHeader'), { ssr: false });
@@ -140,7 +140,7 @@ export default function ChatbotWidget({ initiallyOpen = false }) {
   };
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       {/* 1. Launcher Button */}
       <ChatbotLauncher
         isOpen={isOpen}
@@ -195,6 +195,6 @@ export default function ChatbotWidget({ initiallyOpen = false }) {
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+    </MotionConfig>
   );
 }
