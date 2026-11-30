@@ -45,7 +45,7 @@
   color: #061D40;
 }
 
-.heading > span {
+.heading>span {
   display: block;
   white-space: nowrap;
 }
@@ -60,7 +60,7 @@
   color: #102746;
 }
 
-.description > span {
+.description>span {
   display: block;
 }
 
@@ -100,7 +100,7 @@
     line-height: 1.1;
   }
 
-  .heading > span {
+  .heading>span {
     white-space: normal;
   }
 
@@ -109,7 +109,7 @@
     margin-top: 20px;
   }
 
-  .description > span {
+  .description>span {
     display: inline;
   }
 }
@@ -132,6 +132,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .hero *,
   .hero *::before,
   .hero *::after {
@@ -141,10 +142,28 @@
   }
 }
 
-.heroImage { object-fit: cover; object-position: right bottom; }
-@media(max-width:1050px) { .heroImage { object-position:65% bottom; } }
-@media(max-width:768px) { .heroImage { object-position:center bottom; } }
-@media(max-width:600px) { .heroImage { object-position:center bottom; } }
+.heroImage {
+  object-fit: cover;
+  object-position: right bottom;
+}
+
+@media(max-width:1050px) {
+  .heroImage {
+    object-position: 65% bottom;
+  }
+}
+
+@media(max-width:768px) {
+  .heroImage {
+    object-position: center bottom;
+  }
+}
+
+@media(max-width:600px) {
+  .heroImage {
+    object-position: center bottom;
+  }
+}
 
 /* Responsive image composition: the 1760×893 desktop artwork occupies a
    dedicated visual area instead of covering the headline. */
@@ -174,7 +193,7 @@
     font-size: clamp(36px, 5.2vw, 54px);
   }
 
-  .heading > span {
+  .heading>span {
     white-space: normal;
   }
 }
