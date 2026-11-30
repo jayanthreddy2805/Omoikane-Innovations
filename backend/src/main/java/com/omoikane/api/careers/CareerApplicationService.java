@@ -1,5 +1,7 @@
 package com.omoikane.api.careers;
 
+import com.omoikane.api.common.dto.InputSanitizer;
+import com.omoikane.api.common.dto.PhoneNumbers;
 import com.omoikane.api.email.EmailOutbox;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -94,8 +96,8 @@ public class CareerApplicationService {
         application.setMessage(request.getMessage().trim());
 
         String originalFilename = file.getOriginalFilename();
-        application.setResumeFilename(originalFilename != null ? originalFilename.replaceAll("[\\r\\n\\\\/]", "_") : "resume");
         String ext = originalFilename.substring(originalFilename.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
+        application.setResumeFilename(InputSanitizer.sanitizeFilename(originalFilename, ext));
         application.setResumeContentType(switch (ext) {
             case "pdf" -> "application/pdf";
             case "docx" -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -115,7 +117,10 @@ public class CareerApplicationService {
     private record NormalizedRoleSelection(String department, String roleId) {}
 
     private NormalizedRoleSelection validateAndNormalizeRequest(CareerApplicationRequest request) {
-        com.omoikane.api.common.dto.PhoneNumbers.validateOptional(request.getPhone());
+        if (request == null) {
+            throw new IllegalArgumentException("Invalid application request.");
+        }
+        PhoneNumbers.validateOptional(request.getPhone());
         if ((request.getName() != null && request.getName().length() > 255)
                 || (request.getEmail() != null && request.getEmail().length() > 255)
                 || (request.getPhone() != null && request.getPhone().length() > 50)
@@ -123,13 +128,20 @@ public class CareerApplicationService {
                 || (request.getRoleTitle() != null && request.getRoleTitle().length() > 255)) {
             throw new IllegalArgumentException("Submission exceeds field length limits.");
         }
+        InputSanitizer.rejectSingleLineControlChars(request.getName(), "Name");
+        InputSanitizer.rejectSingleLineControlChars(request.getEmail(), "Email");
+        InputSanitizer.rejectSingleLineControlChars(request.getPhone(), "Phone");
+        InputSanitizer.rejectSingleLineControlChars(request.getDepartment(), "Department");
+        InputSanitizer.rejectSingleLineControlChars(request.getRole(), "Role");
+        InputSanitizer.rejectUnsafeControlChars(request.getMessage(), "Message");
+
         if (request.getName() == null || request.getName().trim().isEmpty()) {
             throw new IllegalArgumentException("Name is required");
         }
         if (request.getEmail() == null || request.getEmail().trim().isEmpty()) {
             throw new IllegalArgumentException("Email is required");
         }
-        if (!EMAIL_PATTERN.matcher(request.getEmail().trim()).matches()) {
+        if (!EMAIL_PATTERN.matcher(request.getEmail().trim()).matches() || request.getEmail().contains("..")) {
             throw new IllegalArgumentException("Invalid email format");
         }
         if (request.getMessage() == null || request.getMessage().trim().isEmpty()) {
@@ -202,7 +214,7 @@ public class CareerApplicationService {
 
         String filename = file.getOriginalFilename();
         int dotIndex = filename != null ? filename.lastIndexOf('.') : -1;
-        if (filename == null || filename.length() > 255 || dotIndex <= 0) {
+        if (filename == null || filename.indexOf('\0') >= 0 || filename.length() > 255 || dotIndex <= 0) {
             throw new IllegalArgumentException("Resume must have a valid file extension (.pdf, .doc, .docx)");
         }
 
@@ -233,8 +245,15 @@ public class CareerApplicationService {
                 byte[] buffer = new byte[8192];
                 while ((entry = zip.getNextEntry()) != null) {
                     if (++entries > 1000) throw new IllegalArgumentException("Invalid DOCX archive.");
-                    contentTypes |= "[Content_Types].xml".equals(entry.getName());
-                    document |= "word/document.xml".equals(entry.getName());
+                    String entryName = entry.getName();
+                    if (entryName.contains("..") || entryName.startsWith("/") || entryName.startsWith("\\")) {
+                        throw new IllegalArgumentException("Invalid DOCX archive.");
+                    }
+                    if ("word/vbaProject.bin".equalsIgnoreCase(entryName)) {
+                        throw new IllegalArgumentException("Macro-enabled DOCX files are not permitted.");
+                    }
+                    contentTypes |= "[Content_Types].xml".equals(entryName);
+                    document |= "word/document.xml".equals(entryName);
                     int read;
                     while ((read = zip.read(buffer)) != -1) {
                         expanded += read;

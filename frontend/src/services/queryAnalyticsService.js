@@ -12,6 +12,12 @@
 const MAX_LOG_ENTRIES = 200;
 let inMemoryLogs = [];
 
+function redactQueryPii(rawQuery) {
+  return rawQuery
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[redacted-email]')
+    .replace(/\+?\d[\d\s().-]{6,}\d/g, '[redacted-number]');
+}
+
 export const queryAnalyticsService = {
   /**
    * Log an incoming visitor question and the resolution status
@@ -19,7 +25,7 @@ export const queryAnalyticsService = {
   logQuery({ query, hasVerifiedEvidence, responseSource, isFallback = false, isUnanswered = false }) {
     if (!query || typeof query !== 'string') return;
 
-    const trimmed = query.trim().slice(0, 300);
+    const trimmed = redactQueryPii(query.trim().slice(0, 300));
     const entry = {
       id: `log-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`,
       timestamp: new Date().toISOString(),
@@ -35,9 +41,9 @@ export const queryAnalyticsService = {
       inMemoryLogs = inMemoryLogs.slice(0, MAX_LOG_ENTRIES);
     }
 
-    // In development or server environment, emit concise audit line for monitoring
-    if (process.env.NODE_ENV !== 'production' || isUnanswered) {
-      console.log(`[Chatbot Analytics] [${entry.status}] [${entry.category}]: "${trimmed}"`);
+    // Never emit raw user query text (potential PII) into server logs.
+    if (process.env.NODE_ENV !== 'production') {
+      console.log(`[Chatbot Analytics] [${entry.status}] [${entry.category}]`);
     }
 
     return entry;

@@ -2,9 +2,11 @@ package com.omoikane.api.admin;
 
 import com.omoikane.api.careers.CareerApplicationSummary;
 import com.omoikane.api.careers.CareerApplication;
-import com.omoikane.api.contact.ContactSubmission;
-import com.omoikane.api.careers.CareerApplicationRepository;
+import com.omoikane.api.common.config.AdminSecretValidator;
+import com.omoikane.api.common.dto.InputSanitizer;
 import com.omoikane.api.contact.ContactSubmissionRepository;
+import com.omoikane.api.contact.ContactSubmissionSummary;
+import com.omoikane.api.careers.CareerApplicationRepository;
 import com.omoikane.api.email.EmailDeliveryJob;
 import com.omoikane.api.email.EmailDeliveryJobRepository;
 import com.omoikane.api.email.EmailOutbox;
@@ -23,8 +25,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -70,10 +70,15 @@ public class AdminController {
     }
 
     private void authenticate(String headerKey) {
-        String key = headerKey != null ? headerKey.trim() : null;
-        if (adminSecretKey.isBlank() || key == null || !MessageDigest.isEqual(adminSecretKey.getBytes(StandardCharsets.UTF_8), key.getBytes(StandardCharsets.UTF_8))) {
+        if (!AdminSecretValidator.isValid(adminSecretKey, headerKey)) {
             log.warn("Unauthorized attempt to access admin endpoint");
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid admin credentials");
+        }
+    }
+
+    private static void requirePositiveId(Long id) {
+        if (id == null || id <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid record ID");
         }
     }
 
@@ -92,7 +97,7 @@ public class AdminController {
     // ── Contacts ──
 
     @GetMapping("/contacts")
-    public ResponseEntity<List<ContactSubmission>> getContacts(
+    public ResponseEntity<List<ContactSubmissionSummary>> getContacts(
             @RequestHeader(value = "X-Admin-Key", required = false) String headerKey,
             @RequestParam(value = "page", required = false) Integer page,
             @RequestParam(value = "size", required = false) Integer size) {
@@ -101,7 +106,11 @@ public class AdminController {
                 Math.max(0, page != null ? page : 0),
                 Math.clamp(size != null ? size : DEFAULT_PAGE_SIZE, 1, MAX_PAGE_SIZE)
         );
-        return ResponseEntity.ok(contactRepository.findAllByOrderByCreatedAtDesc(pageable));
+        List<ContactSubmissionSummary> summaries = contactRepository.findAllByOrderByCreatedAtDesc(pageable)
+                .stream()
+                .map(ContactSubmissionSummary::fromEntity)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(summaries);
     }
 
     @DeleteMapping("/contacts/{id}")
@@ -110,6 +119,7 @@ public class AdminController {
             @PathVariable Long id,
             @RequestHeader(value = "X-Admin-Key", required = false) String headerKey) {
         authenticate(headerKey);
+        requirePositiveId(id);
         if (!contactRepository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Submission not found");
         }
@@ -145,6 +155,7 @@ public class AdminController {
             @PathVariable Long id,
             @RequestHeader(value = "X-Admin-Key", required = false) String headerKey) {
         authenticate(headerKey);
+        requirePositiveId(id);
 
         CareerApplication application = careerRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Application not found"));
@@ -160,10 +171,11 @@ public class AdminController {
             mediaType = MediaType.APPLICATION_OCTET_STREAM;
         }
 
-        String filename = application.getResumeFilename() != null
+        String rawName = application.getResumeFilename() != null
                 ? application.getResumeFilename().replace('\\', '/').replaceAll(".*/", "").replaceAll("[\\r\\n]", "")
                 : "resume.pdf";
-        if (filename.isBlank()) filename = "resume.pdf";
+        String fallbackExt = MediaType.APPLICATION_PDF.equals(mediaType) ? "pdf" : "doc";
+        String filename = rawName.isBlank() ? InputSanitizer.sanitizeFilename(null, fallbackExt) : rawName;
 
         return ResponseEntity.ok()
                 .contentType(mediaType)
@@ -179,6 +191,7 @@ public class AdminController {
             @PathVariable Long id,
             @RequestHeader(value = "X-Admin-Key", required = false) String headerKey) {
         authenticate(headerKey);
+        requirePositiveId(id);
         if (!careerRepository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Application not found");
         }
@@ -218,6 +231,7 @@ public class AdminController {
             @PathVariable Long id,
             @RequestHeader(value = "X-Admin-Key", required = false) String headerKey) {
         authenticate(headerKey);
+        requirePositiveId(id);
         if (emailOutbox == null || !emailOutbox.retryFailedJob(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed email job not found");
         }

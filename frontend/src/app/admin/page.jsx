@@ -4,10 +4,12 @@ import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react'
 import { Activity, AlertTriangle, BriefcaseBusiness, Eye, EyeOff, FileText, LockKeyhole, Mail, Phone } from 'lucide-react';
 import { API_BASE_URL } from '@/lib/apiBaseUrl';
 import { fetchWithTimeout, isAbortTimeoutError, isTransientWakeStatus, WAKE_TIMEOUT_ERROR_TEXT } from '@/lib/backendWarmup';
+import { sanitizeContactUriTarget } from '@/lib/safeUrl';
 import styles from './admin.module.css';
 import AccessibleDialog from '@/components/shared/AccessibleDialog';
 
 const ADMIN_PAGE_SIZE = 50;
+const ADMIN_IDLE_TIMEOUT_MS = 15 * 60 * 1000;
 
 const DEPARTMENT_LABELS = {
   software: 'Software Development',
@@ -88,6 +90,29 @@ export default function AdminDashboardPage() {
     setDataError('');
   }, []);
 
+  useEffect(() => {
+    if (!isAuthenticated) return undefined;
+    let idleTimer = window.setTimeout(() => {
+      handleLogout();
+      setAuthError('Admin session locked due to inactivity. Please sign in again.');
+    }, ADMIN_IDLE_TIMEOUT_MS);
+
+    const resetIdleTimer = () => {
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(() => {
+        handleLogout();
+        setAuthError('Admin session locked due to inactivity. Please sign in again.');
+      }, ADMIN_IDLE_TIMEOUT_MS);
+    };
+
+    const events = ['pointerdown', 'keydown', 'scroll'];
+    events.forEach((evt) => window.addEventListener(evt, resetIdleTimer, { passive: true }));
+    return () => {
+      window.clearTimeout(idleTimer);
+      events.forEach((evt) => window.removeEventListener(evt, resetIdleTimer));
+    };
+  }, [isAuthenticated, handleLogout]);
+
   const loadData = useCallback(async (keyToUse) => {
     fetchAbortRef.current?.abort();
     const controller = new AbortController();
@@ -158,6 +183,8 @@ export default function AdminDashboardPage() {
         if (res.ok) {
           setIsAuthenticated(true);
           setAdminKey(key);
+          setKeyInput('');
+          setShowPassword(false);
           await loadData(key);
         } else if (res.status === 429) {
           setAuthError('Too many verification attempts. Please wait a minute and try again.');
@@ -732,7 +759,7 @@ export default function AdminDashboardPage() {
                         <td>
                           <div className={styles.contactLinks}>
                             <div className={styles.emailRow}>
-                              <a href={`mailto:${app.email}`} className={styles.emailLink}>
+                              <a href={`mailto:${sanitizeContactUriTarget(app.email)}`} className={styles.emailLink}>
                                 {app.email}
                               </a>
                               <button
@@ -748,7 +775,7 @@ export default function AdminDashboardPage() {
                             {app.phone && (
                               <div className={styles.phoneText}>
                                 <Phone size={14} aria-hidden="true" />
-                                <a href={`tel:${app.phone}`} style={{ color: 'inherit' }}>
+                                <a href={`tel:${sanitizeContactUriTarget(app.phone)}`} style={{ color: 'inherit' }}>
                                   {app.phone}
                                 </a>
                               </div>
@@ -867,7 +894,7 @@ export default function AdminDashboardPage() {
                         <td>
                           <div className={styles.contactLinks}>
                             <div className={styles.emailRow}>
-                              <a href={`mailto:${c.email}`} className={styles.emailLink}>
+                              <a href={`mailto:${sanitizeContactUriTarget(c.email)}`} className={styles.emailLink}>
                                 {c.email}
                               </a>
                               <button
@@ -883,7 +910,7 @@ export default function AdminDashboardPage() {
                             {c.phone && (
                               <div className={styles.phoneText}>
                                 <Phone size={14} aria-hidden="true" />
-                                <a href={`tel:${c.phone}`} style={{ color: 'inherit' }}>
+                                <a href={`tel:${sanitizeContactUriTarget(c.phone)}`} style={{ color: 'inherit' }}>
                                   {c.phone}
                                 </a>
                               </div>
@@ -1061,7 +1088,7 @@ export default function AdminDashboardPage() {
               <div className={styles.detailFieldBox}>
                 <div className={styles.detailFieldLabel}>Email Address</div>
                 <div className={styles.detailFieldValue}>
-                  <a href={`mailto:${selectedDetail.data.email}`} style={{ color: '#0757C8' }}>
+                  <a href={`mailto:${sanitizeContactUriTarget(selectedDetail.data.email)}`} style={{ color: '#0757C8' }}>
                     {selectedDetail.data.email}
                   </a>
                 </div>
@@ -1071,7 +1098,7 @@ export default function AdminDashboardPage() {
                 <div className={styles.detailFieldBox}>
                   <div className={styles.detailFieldLabel}>Phone Number</div>
                   <div className={styles.detailFieldValue}>
-                    <a href={`tel:${selectedDetail.data.phone}`} style={{ color: 'inherit' }}>
+                    <a href={`tel:${sanitizeContactUriTarget(selectedDetail.data.phone)}`} style={{ color: 'inherit' }}>
                       {selectedDetail.data.phone}
                     </a>
                   </div>
@@ -1137,7 +1164,7 @@ export default function AdminDashboardPage() {
             <div className={styles.detailFooterActions}>
               <div className={styles.footerLeftGroup}>
                 <a
-                  href={`mailto:${selectedDetail.data.email}`}
+                  href={`mailto:${sanitizeContactUriTarget(selectedDetail.data.email)}`}
                   className={styles.emailApplicantBtn}
                 >
                   <Mail size={15} aria-hidden="true" /> Reply via Email

@@ -89,11 +89,17 @@ const nextConfig = {
       },
       {
         source: "/api/:path*",
-        headers: [{ key: "Cache-Control", value: privateNoStore }],
+        headers: [
+          { key: "Cache-Control", value: privateNoStore },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
       },
       {
         source: "/admin/:path*",
-        headers: [{ key: "Cache-Control", value: privateNoStore }],
+        headers: [
+          { key: "Cache-Control", value: privateNoStore },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
       },
     ];
   },

@@ -1,6 +1,7 @@
 package com.omoikane.api.subscription;
 
 import com.omoikane.api.common.config.KeyedStripedLock;
+import com.omoikane.api.common.dto.InputSanitizer;
 import com.omoikane.api.email.EmailOutbox;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -45,8 +46,11 @@ public class EmailSubscriptionService {
     }
 
     public Result subscribe(SubscriptionRequest request, String clientIp) {
+        if (request == null) {
+            throw new IllegalArgumentException("Invalid request body.");
+        }
         if (request.getWebsite() != null && !request.getWebsite().isBlank()) throw new IllegalArgumentException("Invalid submission.");
-        String normalizedEmail = normalizeEmail(request.getEmail());
+        String normalizedEmail = InputSanitizer.normalizeAndValidateEmail(request.getEmail());
 
         synchronized (locks.lockFor(normalizedEmail)) {
             if (transactionManager != null) {
@@ -67,8 +71,12 @@ public class EmailSubscriptionService {
         if (token == null || token.isBlank()) {
             return false;
         }
+        String trimmed = token.trim();
+        if (!trimmed.matches("^[A-Za-z0-9-]{1,64}$")) {
+            return false;
+        }
 
-        return repository.findByUnsubscribeToken(token.trim())
+        return repository.findByUnsubscribeToken(trimmed)
                 .map(subscriber -> {
                     if (subscriber.getStatus() == EmailSubscriber.Status.UNSUBSCRIBED) {
                         return true;
@@ -120,10 +128,6 @@ public class EmailSubscriptionService {
         }
         log.info("Email subscription reactivated [id={}]", subscriber != null ? subscriber.getId() : null);
         return Result.REACTIVATED;
-    }
-
-    private String normalizeEmail(String email) {
-        return email.trim().toLowerCase(Locale.ROOT);
     }
 
     private String newUnsubscribeToken() {

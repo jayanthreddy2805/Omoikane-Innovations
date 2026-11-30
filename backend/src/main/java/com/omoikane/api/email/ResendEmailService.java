@@ -58,9 +58,9 @@ public class ResendEmailService {
         this.fromEmail = fromEmail != null ? fromEmail.trim() : "";
         this.fromName = fromName != null ? fromName.trim() : "";
         this.adminEmail = adminEmail != null ? adminEmail.trim() : "";
-        this.logoUrl = (logoUrl != null && !logoUrl.isBlank()) ? logoUrl.trim() : DEFAULT_LOGO_URL;
+        this.logoUrl = (logoUrl != null && !logoUrl.isBlank()) ? sanitizeHttpUrl(logoUrl.trim(), DEFAULT_LOGO_URL) : DEFAULT_LOGO_URL;
         this.adminDashboardUrl = (adminDashboardUrl != null && !adminDashboardUrl.isBlank())
-                ? adminDashboardUrl.trim()
+                ? sanitizeHttpUrl(adminDashboardUrl.trim(), "https://www.omoikaneinnovations.com/admin")
                 : "https://www.omoikaneinnovations.com/admin";
         this.httpClient = HttpClient.newBuilder()
 
@@ -300,11 +300,14 @@ public class ResendEmailService {
     }
 
     String buildEmailJson(String toEmail, String subject, String html, List<Map<String, Object>> attachments) {
+        if (toEmail == null || toEmail.isBlank() || toEmail.contains("\r") || toEmail.contains("\n") || toEmail.indexOf('\0') >= 0) {
+            throw new IllegalArgumentException("Invalid recipient email address.");
+        }
         try {
             Map<String, Object> payload = new LinkedHashMap<>();
             payload.put("from", getFromHeader());
-            payload.put("to", List.of(toEmail));
-            payload.put("subject", subject.replaceAll("[\\r\\n]", " "));
+            payload.put("to", List.of(toEmail.trim()));
+            payload.put("subject", subject.replaceAll("[\\r\\n\\u0000]", " "));
             payload.put("html", html);
             if (attachments != null && !attachments.isEmpty()) {
                 payload.put("attachments", attachments);
@@ -313,6 +316,19 @@ public class ResendEmailService {
         } catch (Exception e) {
             throw new RuntimeException("Failed to serialize email payload to JSON", e);
         }
+    }
+
+    private static String sanitizeHttpUrl(String candidate, String fallback) {
+        try {
+            URI uri = URI.create(candidate);
+            String scheme = uri.getScheme();
+            if ("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme)) {
+                return candidate;
+            }
+        } catch (IllegalArgumentException ignored) {
+            // Fall back to verified official asset/admin URL if configured value is invalid.
+        }
+        return fallback;
     }
 
     String buildContactEmailHtml(String recipientName) {

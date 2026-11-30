@@ -1,6 +1,8 @@
 package com.omoikane.api.contact;
 
 import com.omoikane.api.common.config.KeyedStripedLock;
+import com.omoikane.api.common.dto.InputSanitizer;
+import com.omoikane.api.common.dto.PhoneNumbers;
 import com.omoikane.api.email.EmailOutbox;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,9 +45,18 @@ public class ContactService {
      * @return the saved entity
      */
     public ContactSubmission processContactRequest(ContactRequest request, String clientIp) {
-        com.omoikane.api.common.dto.PhoneNumbers.validateOptional(request.getPhone());
-        if (request.getWebsite() != null && !request.getWebsite().isBlank()) throw new IllegalArgumentException("Invalid submission.");
-        String email = request.getEmail().trim().toLowerCase(Locale.ROOT);
+        if (request == null) {
+            throw new IllegalArgumentException("Invalid request body.");
+        }
+        if (request.getWebsite() != null && !request.getWebsite().isBlank()) {
+            throw new IllegalArgumentException("Invalid submission.");
+        }
+        InputSanitizer.rejectSingleLineControlChars(request.getName(), "Name");
+        InputSanitizer.rejectSingleLineControlChars(request.getCompany(), "Company");
+        InputSanitizer.rejectSingleLineControlChars(request.getPhone(), "Phone");
+        InputSanitizer.rejectUnsafeControlChars(request.getMessage(), "Message");
+        PhoneNumbers.validateOptional(request.getPhone());
+        String email = InputSanitizer.normalizeAndValidateEmail(request.getEmail());
         String phone = request.getPhone() == null ? "" : request.getPhone().trim();
         synchronized (locks.lockFor(email)) {
             if (transactionManager != null) {

@@ -12,14 +12,13 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.security.SecurityProperties;
-import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.EnumMap;
@@ -33,7 +32,6 @@ import java.util.Map;
  * before horizontally scaling multiple API instances.
  */
 @Component
-@Order(SecurityProperties.DEFAULT_FILTER_ORDER + 10)
 public class RateLimitFilter extends OncePerRequestFilter {
 
     private static final Logger log = LoggerFactory.getLogger(RateLimitFilter.class);
@@ -75,7 +73,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
 
         String clientIp = request.getRemoteAddr();
-        BucketGroup group = resolveGroup(request.getRequestURI());
+        String uri = normalizePath(request.getRequestURI());
+        BucketGroup group = resolveGroup(uri);
         int limit = group == BucketGroup.ADMIN_API ? ADMIN_REQUESTS_PER_MINUTE : requestsPerMinute;
         Bucket bucket = bucketCaches.get(group).get(clientIp, key -> createBucket(limit));
 
@@ -94,9 +93,36 @@ public class RateLimitFilter extends OncePerRequestFilter {
         }
     }
 
+    /**
+     * Normalizes request URIs before bucket matching so matrix parameters ({@code ;v=1}),
+     * repeated slashes, URL-encoded delimiters, or trailing slashes cannot bypass rate limits.
+     */
+    public static String normalizePath(String rawUri) {
+        if (rawUri == null || rawUri.isEmpty()) {
+            return "";
+        }
+        String path = rawUri;
+        int queryIdx = path.indexOf('?');
+        if (queryIdx >= 0) {
+            path = path.substring(0, queryIdx);
+        }
+        try {
+            path = URLDecoder.decode(path, StandardCharsets.UTF_8);
+        } catch (IllegalArgumentException ignored) {
+            // Keep raw path when malformed percent-escapes appear so filter still handles it safely.
+        }
+        path = path.replace('\\', '/')
+                .replaceAll(";[^/]*", "")
+                .replaceAll("/+", "/");
+        if (path.length() > 1 && path.endsWith("/")) {
+            path = path.substring(0, path.length() - 1);
+        }
+        return path;
+    }
+
     private BucketGroup resolveGroup(String uri) {
         if ("/api/admin/auth/verify".equals(uri)) return BucketGroup.ADMIN_AUTH;
-        if (uri.startsWith("/api/admin/")) return BucketGroup.ADMIN_API;
+        if (uri.startsWith("/api/admin/") || "/api/admin".equals(uri)) return BucketGroup.ADMIN_API;
         if ("/api/careers/apply".equals(uri)) return BucketGroup.CAREERS;
         if (uri.startsWith("/api/subscriptions")) return BucketGroup.SUBSCRIPTIONS;
         return BucketGroup.CONTACT;
@@ -104,7 +130,10 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        String uri = request.getRequestURI();
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+            return true;
+        }
+        String uri = normalizePath(request.getRequestURI());
         boolean isPublicSubmission = "POST".equalsIgnoreCase(request.getMethod())
                 && ("/api/contact".equals(uri)
                 || "/api/careers/apply".equals(uri)
@@ -113,7 +142,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
                 && uri.startsWith("/api/subscriptions/");
         boolean isAdminVerification = "POST".equalsIgnoreCase(request.getMethod())
                 && "/api/admin/auth/verify".equals(uri);
-        boolean isAdminEndpoint = uri.startsWith("/api/admin/");
+        boolean isAdminEndpoint = uri.startsWith("/api/admin/") || "/api/admin".equals(uri);
         return !isPublicSubmission && !isUnsubscribeAttempt && !isAdminVerification && !isAdminEndpoint;
     }
 

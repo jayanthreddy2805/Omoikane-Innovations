@@ -71,10 +71,14 @@ class PostgresReadinessIT {
 
     @Test void migrationsUpgradeV3WithoutLosingExistingData() {
         flyway.validate();
-        assertEquals("6",flyway.info().current().getVersion().toString());
+        assertEquals("7",flyway.info().current().getVersion().toString());
         assertEquals(1,jdbc.queryForObject("select count(*) from contact_submissions where email='migration@example.com'",Integer.class));
         assertEquals(1,jdbc.queryForObject("select count(*) from pg_indexes where indexname='uq_contact_submissions_contact_details'",Integer.class));
         assertEquals(1,jdbc.queryForObject("select count(*) from pg_indexes where indexname='idx_email_delivery_due'",Integer.class));
+        assertEquals(4,jdbc.queryForObject(
+                "select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace " +
+                "where n.nspname = 'public' and c.relname in ('contact_submissions','career_applications','email_subscribers','email_delivery_jobs') and c.relrowsecurity = true",
+                Integer.class));
     }
     @Test void bothSubmissionTypesRollbackWithTheirOutboxJobs() {
         long before=jobs.count();

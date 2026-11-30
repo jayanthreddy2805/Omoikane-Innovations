@@ -3,6 +3,8 @@ import { ragRetriever } from '@/services/ragRetriever';
 import { omiAssistantService } from '@/services/omiAssistantService';
 import { queryAnalyticsService } from '@/services/queryAnalyticsService';
 import { OFFICIAL_KNOWLEDGE_BASE } from '@/data/omoikaneKnowledge';
+import { sanitizeSafeHref } from '@/lib/safeUrl';
+import { consumeRateLimit, resolveClientIp } from '@/lib/rateLimitMemory';
 
 /**
  * ============================================================================
@@ -19,6 +21,34 @@ import { OFFICIAL_KNOWLEDGE_BASE } from '@/data/omoikaneKnowledge';
 const OLLAMA_BASE_URL = process.env.OLLAMA_BASE_URL || 'http://127.0.0.1:11434';
 const OLLAMA_MODEL = process.env.OLLAMA_MODEL || 'phi3:mini';
 const OLLAMA_TIMEOUT_MS = parseInt(process.env.OLLAMA_TIMEOUT_MS || '7000', 10);
+
+const CHAT_RATE_LIMIT_MAX = 20;
+const MAX_CHAT_BODY_BYTES = 7_500_000;
+const MAX_RESUME_BYTES = 5 * 1024 * 1024;
+const ALLOWED_CHAT_RESUME_EXTS = new Set(['.pdf', '.docx', '.doc', '.txt']);
+
+function validateResumeMagicBytes(ext, buffer) {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 1) return false;
+  if (ext === '.pdf') {
+    return buffer.length >= 4 && buffer[0] === 0x25 && buffer[1] === 0x50 && buffer[2] === 0x44 && buffer[3] === 0x46;
+  }
+  if (ext === '.docx') {
+    return buffer.length >= 4 && buffer[0] === 0x50 && buffer[1] === 0x4B && buffer[2] === 0x03 && buffer[3] === 0x04;
+  }
+  if (ext === '.doc') {
+    return buffer.length >= 4 && buffer[0] === 0xD0 && buffer[1] === 0xCF && buffer[2] === 0x11 && buffer[3] === 0xE0;
+  }
+  if (ext === '.txt') {
+    return !buffer.includes(0x00);
+  }
+  return false;
+}
+
+function sanitizeResumeFileName(rawName) {
+  if (typeof rawName !== 'string' || rawName.includes('\0')) return '';
+  const base = rawName.replace(/\\/g, '/').split('/').pop() || '';
+  return base.replace(/[\u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g, '').trim().slice(0, 200);
+}
 
 const SYSTEM_INSTRUCTIONS = `You are the information assistant for Omoikane Innovations Pvt. Ltd.
 
@@ -55,10 +85,18 @@ function parseModelOutput(rawText, defaultSource = null) {
       }
       const meta = JSON.parse(jsonStr);
       if (Array.isArray(meta.suggestions) && meta.suggestions.length > 0) {
-        suggestions = meta.suggestions.slice(0, 3);
+        suggestions = meta.suggestions
+          .filter((s) => typeof s === 'string' && s.trim())
+          .slice(0, 3)
+          .map((s) => s.trim().slice(0, 120));
       }
-      if (meta.source_label) sourceLabel = meta.source_label;
-      if (meta.source_url) sourceUrl = meta.source_url;
+      if (typeof meta.source_label === 'string' && meta.source_label.trim()) {
+        sourceLabel = meta.source_label.trim().slice(0, 80);
+      }
+      const safeMetaUrl = sanitizeSafeHref(meta.source_url);
+      if (safeMetaUrl) {
+        sourceUrl = safeMetaUrl;
+      }
       text = text.replace(jsonMatch[0], '').trim();
     } catch {
       text = text.replace(jsonMatch[0], '').trim();
@@ -115,37 +153,107 @@ async function callOllamaChat(messages, timeoutMs = OLLAMA_TIMEOUT_MS) {
 }
 
 export async function POST(request) {
+  const clientIp = resolveClientIp(request);
+  if (!consumeRateLimit('chat', clientIp, CHAT_RATE_LIMIT_MAX)) {
+    return NextResponse.json(
+      {
+        success: false,
+        text: "Too many messages sent in a short window. Please wait a minute and try again.",
+        suggestions: ["About Omoikane", "Our Products", "Contact Us"],
+        source: null,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      },
+      { status: 429, headers: { 'Retry-After': '60' } }
+    );
+  }
+
   try {
-    const body = await request.json();
+    const contentLengthHeader = Number(request.headers.get('content-length') || '0');
+    if (Number.isFinite(contentLengthHeader) && contentLengthHeader > MAX_CHAT_BODY_BYTES) {
+      return NextResponse.json({ success: false, message: "Request payload exceeds maximum limit." }, { status: 413 });
+    }
+
+    const rawBody = await request.text();
+    if (Buffer.byteLength(rawBody, 'utf8') > MAX_CHAT_BODY_BYTES) {
+      return NextResponse.json({ success: false, message: "Request payload exceeds maximum limit." }, { status: 413 });
+    }
+
+    let body;
+    try {
+      body = JSON.parse(rawBody);
+    } catch {
+      return NextResponse.json({ success: false, message: "Invalid JSON request body." }, { status: 400 });
+    }
+
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json({ success: false, message: "Invalid request payload." }, { status: 400 });
+    }
+
     const { message, conversationHistory = [], resume } = body;
+    const safeHistory = Array.isArray(conversationHistory)
+      ? conversationHistory
+          .slice(-4)
+          .filter((t) => t && (t.role === 'user' || t.role === 'bot') && typeof t.text === 'string' && t.text.trim())
+          .map((t) => ({ role: t.role, text: t.text.trim().slice(0, 1500) }))
+      : [];
 
     // ────────────────────────────────────────────────────────────────────────
-    // 1. RESUME ATTACHMENT PROCESSING (PDF / DOCX / TXT)
+    // 1. RESUME ATTACHMENT PROCESSING (PDF / DOCX / DOC / TXT)
     // ────────────────────────────────────────────────────────────────────────
-    if (resume && resume.fileName) {
-      let extractedText = resume.fileText || "";
+    if (resume !== undefined && resume !== null) {
+      if (typeof resume !== 'object' || Array.isArray(resume)) {
+        return NextResponse.json({ success: false, message: "Invalid resume payload." }, { status: 400 });
+      }
+      const safeFileName = sanitizeResumeFileName(resume.fileName);
+      const dotIdx = safeFileName.lastIndexOf('.');
+      const ext = dotIdx > 0 ? safeFileName.substring(dotIdx).toLowerCase() : '';
+      if (!safeFileName || !ALLOWED_CHAT_RESUME_EXTS.has(ext)) {
+        return NextResponse.json(
+          { success: false, message: "Unsupported resume file format. Allowed: .pdf, .doc, .docx, .txt" },
+          { status: 400 }
+        );
+      }
 
-      if (resume.fileBase64 && (!extractedText || extractedText.length < 50)) {
-        const ext = resume.fileName.substring(resume.fileName.lastIndexOf('.')).toLowerCase();
-        try {
-          const buffer = Buffer.from(resume.fileBase64, 'base64');
-          if (ext === '.pdf') {
-            const pdfParse = require('pdf-parse');
-            const parsed = await pdfParse(buffer);
-            if (parsed && parsed.text) {
-              extractedText = parsed.text.trim();
+      let extractedText = typeof resume.fileText === 'string'
+        ? resume.fileText.replace(/\u0000/g, '').trim().slice(0, 10000)
+        : "";
+
+      if (resume.fileBase64 !== undefined && resume.fileBase64 !== '') {
+        if (typeof resume.fileBase64 !== 'string') {
+          return NextResponse.json({ success: false, message: "Invalid resume attachment encoding." }, { status: 400 });
+        }
+        const cleanedBase64 = resume.fileBase64.replace(/\s+/g, '');
+        if (!/^[A-Za-z0-9+/=]+$/.test(cleanedBase64) || cleanedBase64.length > Math.ceil((MAX_RESUME_BYTES * 4) / 3) + 4) {
+          return NextResponse.json({ success: false, message: "Invalid or oversized resume attachment (max 5 MB)." }, { status: 400 });
+        }
+        const buffer = Buffer.from(cleanedBase64, 'base64');
+        if (buffer.length === 0 || buffer.length > MAX_RESUME_BYTES) {
+          return NextResponse.json({ success: false, message: "Resume file exceeds maximum size of 5 MB." }, { status: 400 });
+        }
+        if (!validateResumeMagicBytes(ext, buffer)) {
+          return NextResponse.json({ success: false, message: "Uploaded file content does not match its extension." }, { status: 400 });
+        }
+
+        if (!extractedText || extractedText.length < 50) {
+          try {
+            if (ext === '.pdf') {
+              const pdfParse = require('pdf-parse');
+              const parsed = await pdfParse(buffer);
+              if (parsed && parsed.text) {
+                extractedText = parsed.text.replace(/\u0000/g, '').trim().slice(0, 10000);
+              }
+            } else if (ext === '.docx' || ext === '.doc') {
+              const mammoth = require('mammoth');
+              const result = await mammoth.extractRawText({ buffer });
+              if (result && result.value) {
+                extractedText = result.value.replace(/\u0000/g, '').trim().slice(0, 10000);
+              }
+            } else if (ext === '.txt') {
+              extractedText = buffer.toString('utf-8').replace(/\u0000/g, '').trim().slice(0, 10000);
             }
-          } else if (ext === '.docx' || ext === '.doc') {
-            const mammoth = require('mammoth');
-            const result = await mammoth.extractRawText({ buffer });
-            if (result && result.value) {
-              extractedText = result.value.trim();
-            }
-          } else if (ext === '.txt') {
-            extractedText = buffer.toString('utf-8');
+          } catch (parseErr) {
+            console.warn('[Resume Parse Warning]:', parseErr?.name || 'ParseError');
           }
-        } catch (parseErr) {
-          console.warn('[Resume Parse Warning]:', parseErr.message);
         }
       }
 
@@ -156,7 +264,7 @@ export async function POST(request) {
       try {
         const resumePrompt = `You are evaluating a candidate's resume for engineering opportunities at Omoikane Innovations.
 
-Candidate Resume Filename: "${resume.fileName}"
+Candidate Resume Filename: "${safeFileName}"
 Candidate Resume Content:
 """
 ${extractedText.slice(0, 5000)}
@@ -188,18 +296,17 @@ End with JSON:
           return NextResponse.json(
             {
               ...parsed,
-              timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-              retrievedDocs: careerRetrieval.chunks.map(c => c.sourceFile)
+              timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
             },
             { status: 200 }
           );
         }
       } catch (ollamaErr) {
-        console.warn('[Ollama Resume Warning]:', ollamaErr.message);
+        console.warn('[Ollama Resume Warning]:', ollamaErr?.name || 'Error');
       }
 
       // Local grounded fallback using verified rules if Ollama is loading
-      const localResumeAnalysis = await omiAssistantService.analyzeResume(resume.fileName, extractedText);
+      const localResumeAnalysis = await omiAssistantService.analyzeResume(safeFileName, extractedText);
       return NextResponse.json(
         {
           ...localResumeAnalysis,
@@ -224,7 +331,7 @@ End with JSON:
       );
     }
 
-    const trimmed = message.trim().slice(0, 1500);
+    const trimmed = message.replace(/\u0000/g, '').trim().slice(0, 1500);
 
     // Step A: Retrieve relevant passages from local RAG vector index
     const retrieval = await ragRetriever.retrieve(trimmed, 3);
@@ -244,8 +351,7 @@ End with JSON:
           text: "I couldn't find verified information about that in the official Omoikane Innovations documentation.\n\nFor official confirmation or specific queries, please reach out directly to the company at **info@omoikaneinnovations.com** or call **+91-8861035848**.",
           suggestions: ["About Omoikane", "Our Products (OFC-X, OESC)", "Contact Us"],
           source: { label: "Contact Us", url: OFFICIAL_KNOWLEDGE_BASE.company.officialUrls.contactUs },
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          retrievedDocs: []
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         },
         { status: 200 }
       );
@@ -271,11 +377,10 @@ Answer the user's question using ONLY the evidence passages above. If the eviden
       { role: 'system', content: SYSTEM_INSTRUCTIONS }
     ];
 
-    // Append last 4 turns of conversation context
-    for (const turn of conversationHistory.slice(-4)) {
-      if (turn.role === 'user' && turn.text) {
+    for (const turn of safeHistory) {
+      if (turn.role === 'user') {
         messages.push({ role: 'user', content: turn.text });
-      } else if (turn.role === 'bot' && turn.text) {
+      } else if (turn.role === 'bot') {
         messages.push({ role: 'assistant', content: turn.text });
       }
     }
@@ -299,14 +404,13 @@ Answer the user's question using ONLY the evidence passages above. If the eviden
         return NextResponse.json(
           {
             ...parsed,
-            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            retrievedDocs: retrievedPassages.map(p => `${p.sourceFile} (${p.section})`)
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
           },
           { status: 200 }
         );
       }
     } catch (ollamaErr) {
-      console.warn('[Ollama Chat Warning]:', ollamaErr.message);
+      console.warn('[Ollama Chat Warning]:', ollamaErr?.name || 'Error');
 
       // Local deterministic fallback (pure in-memory rule engine) if Ollama is temporarily busy
       const fallbackResponse = await omiAssistantService.processMessage(trimmed);
@@ -321,8 +425,7 @@ Answer the user's question using ONLY the evidence passages above. If the eviden
       return NextResponse.json(
         {
           ...fallbackResponse,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          retrievedDocs: retrievedPassages.map(p => p.sourceFile)
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         },
         { status: 200 }
       );
@@ -334,14 +437,13 @@ Answer the user's question using ONLY the evidence passages above. If the eviden
         text: "Omoikane Innovations Pvt. Ltd. is a product-driven technology company based in Bengaluru, India, focused on developing advanced embedded systems, autonomous platforms, and defense-grade solutions across Aerospace, Defense, Automotive, and Railways.\n\nFor inquiries, please reach out to **info@omoikaneinnovations.com** or call **+91-8861035848**.",
         suggestions: ["About Omoikane", "Products & Services", "Contact Us"],
         source: { label: "Contact Us", url: OFFICIAL_KNOWLEDGE_BASE.company.officialUrls.contactUs },
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        retrievedDocs: []
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       },
       { status: 200 }
     );
 
   } catch (err) {
-    console.error('[API /api/chat Error]:', err);
+    console.error('[API /api/chat Error]:', err?.name || 'Error');
     return NextResponse.json(
       {
         text: "I encountered an issue processing your request. Please try again or reach out directly to Omoikane Innovations at **info@omoikaneinnovations.com** or **+91-8861035848**.",

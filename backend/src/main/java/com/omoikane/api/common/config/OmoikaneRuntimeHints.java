@@ -8,6 +8,7 @@ import com.omoikane.api.careers.CareerApplicationSummary;
 import com.omoikane.api.common.dto.ApiResponse;
 import com.omoikane.api.contact.ContactRequest;
 import com.omoikane.api.contact.ContactSubmission;
+import com.omoikane.api.contact.ContactSubmissionSummary;
 import com.omoikane.api.email.EmailDeliveryJob;
 import com.omoikane.api.subscription.EmailSubscriber;
 import com.omoikane.api.subscription.SubscriptionRequest;
@@ -40,6 +41,7 @@ public class OmoikaneRuntimeHints implements RuntimeHintsRegistrar {
                 ApiResponse.class,
                 ContactRequest.class,
                 ContactSubmission.class,
+                ContactSubmissionSummary.class,
                 CareerApplicationRequest.class,
                 CareerApplication.class,
                 CareerApplicationSummary.class,

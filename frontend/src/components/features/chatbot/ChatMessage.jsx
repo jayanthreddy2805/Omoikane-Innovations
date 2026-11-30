@@ -1,6 +1,7 @@
 import React from 'react';
 import Image from 'next/image';
 import { User } from 'lucide-react';
+import { sanitizeSafeHref } from '@/lib/safeUrl';
 import SourceLink from './SourceLink';
 import ProductCard, { detectProductInText } from './ProductCard';
 import styles from './ChatbotWidget.module.css';
@@ -58,12 +59,17 @@ function renderFormattedContent(text) {
               </span>
             );
           } else if (part.type === 'link') {
+            const safeUrl = sanitizeSafeHref(part.url);
+            if (!safeUrl) {
+              return <span key={pIdx}>{part.label}</span>;
+            }
+            const isExternal = /^https?:\/\//i.test(safeUrl);
             return (
               <a
                 key={pIdx}
-                href={part.url}
-                target={part.url.startsWith('http') ? '_blank' : undefined}
-                rel={part.url.startsWith('http') ? 'noopener noreferrer' : undefined}
+                href={safeUrl}
+                target={isExternal ? '_blank' : undefined}
+                rel={isExternal ? 'noopener noreferrer' : undefined}
                 className={styles.inlineLink}
               >
                 {part.label}
