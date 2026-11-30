@@ -14,9 +14,9 @@ const SEARCH_INDEX = [
   { title: "About Us", desc: "Learn about Omoikane Innovations, our mission and history", href: "/about" },
   { title: "Leadership", desc: "Leadership philosophy, engineering teams, and operational approach", href: "/leadership" },
   { title: "Contact", desc: "Get in touch with the Omoikane team", href: "/contact" },
-  { title: "Software Development", desc: "Full-stack web, distributed systems, AI & cloud platforms", href: "/services/software" },
-  { title: "Electrical Engineering", desc: "Hardware, PCB design, RF & embedded systems", href: "/services/electrical" },
-  { title: "Mechanical Engineering", desc: "CAD design, structural analysis, simulation & thermal engineering", href: "/services/mechanical" },
+  { title: "Software Development", desc: "Full-stack web, distributed systems, AI & cloud platforms", href: "/careers/software" },
+  { title: "Electrical Engineering", desc: "Hardware, PCB design, RF & embedded systems", href: "/careers/electrical" },
+  { title: "Mechanical Engineering", desc: "CAD design, structural analysis, simulation & thermal engineering", href: "/careers/mechanical" },
   { title: "OFC-X Flight Controller", desc: "STM32 / AT32 MCU flight control platform for autonomous UAVs", href: "/work#ofc-x" },
   { title: "OESC-60 / OESC-100 Motor Controller", desc: "60A / 100A 4-in-1 electronic speed controller platform for multirotor propulsion", href: "/work#oesc" },
   { title: "OGN-X GNSS / GPS Module", desc: "Multi-constellation GNSS / GPS navigation module with RTK-ready architecture", href: "/work#ogn-x" },
@@ -78,6 +78,8 @@ export default function Header() {
   const searchOpenerRef = React.useRef(null);
   const searchDialogRef = React.useRef(null);
   const mobileButtonRef = React.useRef(null);
+  const mobileCloseButtonRef = React.useRef(null);
+  const mobileDrawerRef = React.useRef(null);
   const careersRef = React.useRef(null);
   const closeTimer = React.useRef(null);
   const reducedMotion = useReducedMotionPreference();
@@ -121,6 +123,42 @@ export default function Header() {
   const containSearchFocus = (event) => {
     if (event.key !== "Tab" || !searchDialogRef.current) return;
     const controls = Array.from(searchDialogRef.current.querySelectorAll('a[href], button:not([disabled]), input:not([disabled])'))
+      .filter(element => element.getClientRects().length > 0);
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last?.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first?.focus();
+    }
+  };
+
+  // Lock body scroll and manage drawer focus while sideways menu is open.
+  React.useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const frame = requestAnimationFrame(() => mobileCloseButtonRef.current?.focus());
+    const media = window.matchMedia("(min-width: 1200px)");
+    const handleDesktopBreakpoint = (e) => {
+      if (e.matches) {
+        setMobileOpen(false);
+        setMobileCareersOpen(false);
+      }
+    };
+    media.addEventListener("change", handleDesktopBreakpoint);
+    return () => {
+      cancelAnimationFrame(frame);
+      media.removeEventListener("change", handleDesktopBreakpoint);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileOpen]);
+
+  const containDrawerFocus = (event) => {
+    if (event.key !== "Tab" || !mobileDrawerRef.current) return;
+    const controls = Array.from(mobileDrawerRef.current.querySelectorAll('a[href], button:not([disabled])'))
       .filter(element => element.getClientRects().length > 0);
     const first = controls[0];
     const last = controls[controls.length - 1];
@@ -335,74 +373,163 @@ export default function Header() {
           onClick={() => setMobileOpen((v) => !v)}
           aria-label="Menu"
           aria-expanded={mobileOpen}
-          aria-controls={mobileOpen ? "mobile-navigation" : undefined}
+          aria-controls="mobile-navigation"
         >
           <span className={`${styles.bar} ${mobileOpen ? styles.barTop : ""}`} />
           <span className={`${styles.bar} ${mobileOpen ? styles.barMid : ""}`} />
           <span className={`${styles.bar} ${mobileOpen ? styles.barBot : ""}`} />
         </button>
-        {/* ── MOBILE MENU ── */}
-        {mobileOpen && (
-          <nav
-            id="mobile-navigation"
-            aria-label="Mobile navigation"
-            className={styles.mobileMenu}
+      </header>
+
+      {/* ── SIDEWAYS MOBILE NAVIGATION DRAWER ── */}
+      <div
+        className={`${styles.mobileBackdrop} ${mobileOpen ? styles.mobileBackdropOpen : ""}`}
+        aria-hidden="true"
+        onClick={() => {
+          setMobileOpen(false);
+          mobileButtonRef.current?.focus();
+        }}
+      />
+      <aside
+        id="mobile-navigation"
+        ref={mobileDrawerRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Mobile navigation"
+        aria-hidden={!mobileOpen}
+        inert={!mobileOpen}
+        onKeyDown={containDrawerFocus}
+        className={`${styles.mobileDrawer} ${mobileOpen ? styles.mobileDrawerOpen : ""}`}
+      >
+        <div className={styles.drawerTopBar}>
+          <Link href="/" scroll={true} className={styles.drawerBrand} onClick={handleLogoClick} aria-label="Omoikane Innovations">
+            <Image
+              src="/images/shared/omoikane-logo.png"
+              alt=""
+              width={40}
+              height={40}
+              className={styles.drawerLogoImg}
+            />
+            <div className={styles.drawerBrandText}>
+              <span className={styles.drawerBrandName}>OMOIKANE</span>
+              <span className={styles.drawerBrandSub}>INNOVATIONS</span>
+            </div>
+          </Link>
+
+          <button
+            ref={mobileCloseButtonRef}
+            type="button"
+            className={styles.drawerCloseBtn}
+            aria-label="Close navigation menu"
+            onClick={() => {
+              setMobileOpen(false);
+              mobileButtonRef.current?.focus();
+            }}
           >
-              {NAV_LINKS.map((item) => (
-                <React.Fragment key={item.label}>
-                  {item.dropdown ? (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M6 6L18 18M6 18L18 6" />
+            </svg>
+          </button>
+        </div>
+
+        <nav className={styles.drawerNav} aria-label="Primary mobile navigation">
+          {NAV_LINKS.map((item) => {
+            const isItemActive = item.href === "/"
+              ? pathname === "/"
+              : pathname?.startsWith(item.activePath || item.href);
+
+            return (
+              <React.Fragment key={item.label}>
+                {item.dropdown ? (
+                  <>
                     <button
                       type="button"
-                      className={styles.mobileLinkRow}
+                      className={`${styles.drawerRow} ${isItemActive ? styles.drawerRowActive : ""}`}
                       onClick={() => setMobileCareersOpen((open) => !open)}
                       aria-expanded={mobileCareersOpen}
                       aria-controls="mobile-career-categories"
                     >
-                      <span className={`${styles.mobileLink} ${pathname?.startsWith(item.activePath || item.href) ? styles.mobileLinkActive : ""}`}>
-                        {item.label}
-                      </span>
-                      <span
-                        className={styles.mobileDisclosure}
+                      <span className={styles.drawerRowLabel}>{item.label}</span>
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className={`${styles.drawerChevron} ${mobileCareersOpen ? styles.drawerChevronOpen : ""}`}
                         aria-hidden="true"
                       >
-                        {mobileCareersOpen ? "−" : "+"}
-                      </span>
+                        <polyline points="6 9 12 15 18 9" />
+                      </svg>
                     </button>
-                  ) : (
-                    <div className={styles.mobileLinkRow}>
-                      <Link href={item.href} onClick={() => setMobileOpen(false)} className={`${styles.mobileLink} ${pathname?.startsWith(item.activePath || item.href) && item.href !== "/" ? styles.mobileLinkActive : pathname === "/" && item.href === "/" ? styles.mobileLinkActive : ""}`}>
-                        {item.label}
-                      </Link>
-                    </div>
-                  )}
-                  {item.dropdown && mobileCareersOpen && (
-                    <div id="mobile-career-categories" className={styles.mobileSubMenu}>
-                      {item.dropdown.map((opt) => (
-                        <Link key={opt.href} href={opt.href} onClick={() => setMobileOpen(false)} className={`${styles.mobileSubLink} ${pathname === opt.href ? styles.mobileLinkActive : ""}`}>
-                          {opt.title}
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </React.Fragment>
-              ))}
-              <button
-                type="button"
-                className={styles.mobileSearchButton}
-                onClick={() => {
-                  searchOpenerRef.current = mobileButtonRef.current;
-                  setMobileOpen(false);
-                  setSearchOpen(true);
-                }}
-              >
-                Search this website
-              </button>
-              <Link href="/contact" className={styles.mobileContactLink} onClick={() => setMobileOpen(false)}>
-                Contact us
-              </Link>
-            </nav>
-        )}
-      </header>
+                    {mobileCareersOpen && (
+                      <div id="mobile-career-categories" className={styles.drawerSubMenu}>
+                        {item.dropdown.map((opt) => (
+                          <Link
+                            key={opt.href}
+                            href={opt.href}
+                            onClick={() => setMobileOpen(false)}
+                            className={`${styles.drawerSubLink} ${pathname === opt.href ? styles.drawerSubLinkActive : ""}`}
+                          >
+                            <span>{opt.title}</span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <path d="M7 17L17 7M17 7H8M17 7V16" />
+                            </svg>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <Link
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={`${styles.drawerRow} ${isItemActive ? styles.drawerRowActive : ""}`}
+                  >
+                    <span className={styles.drawerRowLabel}>{item.label}</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={styles.drawerRowArrow} aria-hidden="true">
+                      <path d="M7 17L17 7M17 7H8M17 7V16" />
+                    </svg>
+                  </Link>
+                )}
+              </React.Fragment>
+            );
+          })}
+
+          <button
+            type="button"
+            className={styles.drawerSearchRow}
+            onClick={() => {
+              searchOpenerRef.current = mobileButtonRef.current;
+              setMobileOpen(false);
+              setSearchOpen(true);
+            }}
+          >
+            <span className={styles.drawerSearchInner}>
+              <svg width="17" height="17" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <circle cx="7.5" cy="7.5" r="5.5" stroke="currentColor" strokeWidth="1.75" />
+                <path d="M13 13L16 16" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+              </svg>
+              <span>Search</span>
+            </span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={styles.drawerRowArrow} aria-hidden="true">
+              <path d="M7 17L17 7M17 7H8M17 7V16" />
+            </svg>
+          </button>
+        </nav>
+
+        <div className={styles.drawerFooter}>
+          <Link href="/contact" className={styles.drawerCtaBtn} onClick={() => setMobileOpen(false)}>
+            <span>Contact Us</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M7 17L17 7M17 7H8M17 7V16" />
+            </svg>
+          </Link>
+        </div>
+      </aside>
 
       {/* ── SEARCH OVERLAY ── */}
       {searchOpen && (

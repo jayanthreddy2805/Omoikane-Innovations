@@ -26,9 +26,9 @@ export default function FooterContent() {
         <div className={styles.col}>
           <h3 className={styles.colHeader}>QUICK LINKS</h3>
           <ul className={styles.linkList}>
-            <li><Link href="/services/software">Software Development</Link></li>
-            <li><Link href="/services/electrical">Electrical Engineering</Link></li>
-            <li><Link href="/services/mechanical">Mechanical Engineering</Link></li>
+            <li><Link href="/careers/software">Software Development</Link></li>
+            <li><Link href="/careers/electrical">Electrical Engineering</Link></li>
+            <li><Link href="/careers/mechanical">Mechanical Engineering</Link></li>
             <li><Link href="/about#faq">FAQ</Link></li>
           </ul>
         </div>

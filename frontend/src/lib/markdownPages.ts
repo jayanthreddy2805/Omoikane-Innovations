@@ -1,5 +1,4 @@
 import { products } from "@/data/products";
-import { SERVICES } from "@/data/services";
 import { CAREER_DEPARTMENTS } from "@/data/careers";
 import { expertise } from "@/components/features/expertise/expertiseData";
 import { SITE_URL } from "./siteMetadata";
@@ -41,10 +40,9 @@ ${productLinks}
 - [Technology & Capabilities](${SITE_URL}/expertise)
 - [Products & Systems](${SITE_URL}/work)
 - [About Omoikane Innovations](${SITE_URL}/about)
-- [Software Engineering Services](${SITE_URL}/services/software)
-- [Electrical Engineering Services](${SITE_URL}/services/electrical)
-- [Mechanical Engineering Services](${SITE_URL}/services/mechanical)
-- [Careers](${SITE_URL}/careers/software)
+- [Software Development](${SITE_URL}/careers/software)
+- [Electrical Engineering](${SITE_URL}/careers/electrical)
+- [Mechanical Engineering](${SITE_URL}/careers/mechanical)
 - [Contact](${SITE_URL}/contact)
 - [Machine-Readable Site Index (/llms.txt)](${SITE_URL}/llms.txt)
 `;
@@ -84,11 +82,11 @@ ${item.systems.map((sys) => `- ${sys}`).join("\n")}
 `,
   )
   .join("\n")}
-## Engineering Services
+## Engineering Disciplines
 
-${(Object.entries(SERVICES) as Array<[string, (typeof SERVICES)["software"]]>)
-  .map(([slug, svc]) => `- [${svc.title}](${SITE_URL}/services/${slug}): ${svc.summary}`)
-  .join("\n")}
+- [Software Development](${SITE_URL}/careers/software): ${stripHtmlBreaks(CAREER_DEPARTMENTS.software.heroSub)}
+- [Electrical Engineering](${SITE_URL}/careers/electrical): ${stripHtmlBreaks(CAREER_DEPARTMENTS.electrical.heroSub)}
+- [Mechanical Engineering](${SITE_URL}/careers/mechanical): ${stripHtmlBreaks(CAREER_DEPARTMENTS.mechanical.heroSub)}
 `;
 
   const aboutBody = `# About Omoikane Innovations
@@ -157,25 +155,6 @@ Contact: info@omoikaneinnovations.com | ${SITE_URL}/privacy
     "/privacy": { title: "Privacy Notice | Omoikane Innovations", path: "/privacy", body: privacyBody },
     "/terms": { title: "Website Terms | Omoikane Innovations", path: "/terms", body: termsBody },
   };
-
-  (Object.entries(SERVICES) as Array<[keyof typeof SERVICES, (typeof SERVICES)["software"]]>).forEach(
-    ([slug, svc]) => {
-      map[`/services/${slug}`] = {
-        title: `${svc.title} Services | Omoikane Innovations`,
-        path: `/services/${slug}`,
-        body: `# ${svc.title} Services — Omoikane Innovations
-
-${svc.summary}
-
-## Core Capabilities
-
-${svc.capabilities.map((cap) => `- ${cap}`).join("\n")}
-
-[Contact the ${svc.title} team](${SITE_URL}/contact?subject=${encodeURIComponent(`${svc.title} services`)}#contact-form)
-`,
-      };
-    },
-  );
 
   (Object.entries(CAREER_DEPARTMENTS) as Array<[keyof typeof CAREER_DEPARTMENTS, (typeof CAREER_DEPARTMENTS)["software"]]>).forEach(
     ([dept, data]) => {

@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 const origin = process.env.SMOKE_ORIGIN || 'http://localhost:3000';
-const paths = ['/', '/work', '/about', '/contact', '/apply', '/expertise', '/privacy', '/terms', '/leadership', '/careers/software', '/careers/mechanical', '/careers/electrical', '/services/software', '/services/electrical', '/services/mechanical'];
+const paths = ['/', '/work', '/about', '/contact', '/apply', '/expertise', '/privacy', '/terms', '/leadership', '/careers/software', '/careers/mechanical', '/careers/electrical'];
+// /services/* now 308-redirect to /careers/* — verify the redirects rather than following them
+for (const svcPath of ['/services/software', '/services/electrical', '/services/mechanical']) {
+  const dept = svcPath.split('/')[2];
+  const res = await fetch(`${origin}${svcPath}`, { redirect: 'manual' });
+  assert.equal(res.status, 308, `${svcPath}: redirect status`);
+  assert.equal(res.headers.get('location'), `/careers/${dept}`, `${svcPath}: redirect target`);
+  console.log(`PASS ${svcPath}`);
+}
 const titles = new Set();
 for (const path of paths) {
   const response = await fetch(`${origin}${path}`);

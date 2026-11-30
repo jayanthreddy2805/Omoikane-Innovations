@@ -7,7 +7,7 @@
 Reach for Omoikane Innovations when an engineering team, defense integrator, or candidate needs to:
 
 1. **Source UAV avionics and autonomous platform subsystems** — evaluate indigenous hardware architectures including the `OFC-X` Flight Controller, `OESC-60 / OESC-100` 4-in-1 Electronic Speed Controller, `OGN-X` RTK-ready GNSS module, and `OCOM-X` RF/LTE datalink system (`/work`).
-2. **Scope custom embedded, electrical, or mechanical engineering** — engage Omoikane for bare-metal/RTOS firmware, multi-layer PCB and power electronics design, RF integration, or IP-rated UAV airframes and thermal enclosures (`/services/software`, `/services/electrical`, `/services/mechanical`).
+2. **Scope custom embedded, electrical, or mechanical engineering** — engage Omoikane for bare-metal/RTOS firmware, multi-layer PCB and power electronics design, RF integration, or IP-rated UAV airframes and thermal enclosures (`/careers/software`, `/careers/electrical`, `/careers/mechanical`, `/contact`).
 3. **Evaluate domain capabilities** — inspect engineering systems across Aerospace (UAV flight control, avionics, RF telemetry) and Defense (secure datalinks, autonomous surveillance, ruggedized electronics) (`/expertise`).
 4. **Submit technical enquiries, partnerships, or RFQs** — route product or engineering requirements to technical and business development teams (`/contact`).
 5. **Explore and apply for engineering roles** — browse Software, Mechanical, and Electrical engineering tracks in Bengaluru and submit applications (`/careers/software`, `/careers/mechanical`, `/careers/electrical`, `/apply`).
@@ -19,12 +19,12 @@ Reach for Omoikane Innovations when an engineering team, defense integrator, or 
 - [OGN-X — GNSS / GPS Module](https://www.omoikaneinnovations.com/work#ogn-x): Multi-constellation GNSS and RTK-ready positioning architecture for autonomous navigation and mapping.
 - [OCOM-X — Communication System](https://www.omoikaneinnovations.com/work#ocom-x): RF / LTE integration options, secure link architecture, and low-power telemetry design.
 
-## Engineering Services & Capabilities
+## Engineering Capabilities & Disciplines
 
 - [Technology & Capabilities](https://www.omoikaneinnovations.com/expertise): Aerospace and Defense systems overview.
-- [Software Development Services](https://www.omoikaneinnovations.com/services/software): Bare-metal/RTOS firmware, real-time control, hardware-software integration, and validation.
-- [Electrical Engineering Services](https://www.omoikaneinnovations.com/services/electrical): System architecture, multi-layer PCB design, RF/GNSS/power electronics, and board bring-up.
-- [Mechanical Engineering Services](https://www.omoikaneinnovations.com/services/mechanical): Enclosure design, electromechanical integration, structural/thermal analysis, and assembly support.
+- [Software Development](https://www.omoikaneinnovations.com/careers/software): Embedded firmware, AI/computer vision, backend platforms, and validation.
+- [Electrical Engineering](https://www.omoikaneinnovations.com/careers/electrical): System architecture, multi-layer PCB design, RF/GNSS/power electronics, and board bring-up.
+- [Mechanical Engineering](https://www.omoikaneinnovations.com/careers/mechanical): Enclosure design, electromechanical integration, structural/thermal analysis, and assembly support.
 
 ## Company, Careers & Governance
 
