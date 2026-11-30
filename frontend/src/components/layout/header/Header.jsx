@@ -3,7 +3,6 @@ import * as React from "react";
 import Link from "@/components/shared/IntentLink";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { m as motion, AnimatePresence } from "framer-motion";
 import useReducedMotionPreference from "@/hooks/useReducedMotionPreference";
 import styles from "./Header.module.css";
 
@@ -181,13 +180,17 @@ export default function Header() {
 
   const isDarkHero = pathname === "/";
   const isWhiteNav = pathname === "/expertise";
+  const hideHeader = !mobileOpen && !searchOpen && isHidden && isScrolled;
 
   return (
     <>
-      <motion.header
+      <header
         className={`${styles.header} ${isScrolled ? styles.headerScrolled : (isDarkHero ? styles.headerOnDark : (isWhiteNav ? styles.headerWhite : ""))} ${mobileOpen ? styles.headerMobileOpen : ""}`}
-        animate={{ y: !mobileOpen && !searchOpen && isHidden && isScrolled ? "-100%" : (isScrolled ? 16 : 0), opacity: !mobileOpen && !searchOpen && isHidden && isScrolled ? 0 : 1 }}
-        transition={{ duration: 0.3, ease: "easeInOut" }}
+        style={{
+          transform: hideHeader ? "translateY(-100%)" : `translateY(${isScrolled ? 16 : 0}px)`,
+          opacity: hideHeader ? 0 : 1,
+          transition: reducedMotion ? "none" : "transform 0.3s ease-in-out, opacity 0.3s ease-in-out",
+        }}
       >
         {/* ── LOGO ── */}
         <Link href="/" scroll={true} className={styles.logoLink} onClick={handleLogoClick} aria-label="Omoikane Innovations">
@@ -236,48 +239,45 @@ export default function Header() {
                       aria-controls={careersOpen ? "careers-dropdown" : undefined}
                     >
                       {item.label}
-                      <motion.svg
-                        animate={{ rotate: careersOpen ? 180 : 0 }}
-                        transition={{ duration: 0.2 }}
+                      <svg
+                        style={{
+                          transform: careersOpen ? "rotate(180deg)" : "rotate(0deg)",
+                          transition: reducedMotion ? "none" : "transform 0.2s",
+                        }}
                         width="10" height="6" viewBox="0 0 10 6" fill="none"
                         xmlns="http://www.w3.org/2000/svg"
                       >
                         <path d="M1 1L5 5L9 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                      </motion.svg>
+                      </svg>
                     </button>
 
-                    <AnimatePresence>
-                      {careersOpen && (
-                        <motion.div
-                          id="careers-dropdown"
-                          className={styles.dropdown}
-                          initial={{ opacity: 0, x: "-50%", y: 8, scale: 0.97 }}
-                          animate={{ opacity: 1, x: "-50%", y: 0, scale: 1 }}
-                          exit={{ opacity: 0, x: "-50%", y: 8, scale: 0.97 }}
-                          transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                          onMouseEnter={() => {
-                            if (closeTimer.current) clearTimeout(closeTimer.current);
-                            setCareersOpen(true);
-                          }}
-                          onMouseLeave={() => {
-                            closeTimer.current = setTimeout(() => setCareersOpen(false), 120);
-                          }}
-                        >
-                          <div className={styles.dropdownLabel}>Open Roles</div>
-                          {item.dropdown.map((opt) => (
-                            <Link key={opt.href} href={opt.href} className={`${styles.dropdownItem} ${pathname === opt.href ? styles.dropdownItemActive : ""}`}>
-                              <div className={styles.dropdownItemContent}>
-                                <span className={styles.dropdownItemTitle}>{opt.title}</span>
-                                <span className={styles.dropdownItemDesc}>{opt.desc}</span>
-                              </div>
-                              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" className={styles.dropdownArrow}>
-                                <path d="M4.5 2.5L8 6L4.5 9.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                              </svg>
-                            </Link>
-                          ))}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                    {careersOpen && (
+                      <div
+                        id="careers-dropdown"
+                        className={styles.dropdown}
+                        style={{ transform: "translateX(-50%)" }}
+                        onMouseEnter={() => {
+                          if (closeTimer.current) clearTimeout(closeTimer.current);
+                          setCareersOpen(true);
+                        }}
+                        onMouseLeave={() => {
+                          closeTimer.current = setTimeout(() => setCareersOpen(false), 120);
+                        }}
+                      >
+                        <div className={styles.dropdownLabel}>Open Roles</div>
+                        {item.dropdown.map((opt) => (
+                          <Link key={opt.href} href={opt.href} className={`${styles.dropdownItem} ${pathname === opt.href ? styles.dropdownItemActive : ""}`}>
+                            <div className={styles.dropdownItemContent}>
+                              <span className={styles.dropdownItemTitle}>{opt.title}</span>
+                              <span className={styles.dropdownItemDesc}>{opt.desc}</span>
+                            </div>
+                            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" className={styles.dropdownArrow}>
+                              <path d="M4.5 2.5L8 6L4.5 9.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
                   </li>
                 );
               }
@@ -338,17 +338,12 @@ export default function Header() {
           <span className={`${styles.bar} ${mobileOpen ? styles.barBot : ""}`} />
         </button>
         {/* ── MOBILE MENU ── */}
-        <AnimatePresence>
-          {mobileOpen && (
-            <motion.nav
-              id="mobile-navigation"
-              aria-label="Mobile navigation"
-              className={styles.mobileMenu}
-              initial={{ opacity: 0, y: -12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            >
+        {mobileOpen && (
+          <nav
+            id="mobile-navigation"
+            aria-label="Mobile navigation"
+            className={styles.mobileMenu}
+          >
               {NAV_LINKS.map((item) => (
                 <React.Fragment key={item.label}>
                   {item.dropdown ? (
@@ -401,36 +396,26 @@ export default function Header() {
               <Link href="/contact" className={styles.mobileContactLink} onClick={() => setMobileOpen(false)}>
                 Contact us
               </Link>
-            </motion.nav>
-          )}
-        </AnimatePresence>
-      </motion.header>
+            </nav>
+        )}
+      </header>
 
       {/* ── SEARCH OVERLAY ── */}
-      <AnimatePresence>
-        {searchOpen && (
-          <>
-            <motion.div
-              className={styles.searchBackdrop}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setSearchOpen(false)}
-            />
-            <motion.div
-              className={styles.searchModal}
-              style={{ x: "-50%" }}
-              id="site-search-dialog"
-              ref={searchDialogRef}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="site-search-label"
-              onKeyDown={containSearchFocus}
-              initial={{ opacity: 0, y: -20, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -20, scale: 0.97 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            >
+      {searchOpen && (
+        <>
+          <div
+            className={styles.searchBackdrop}
+            onClick={() => setSearchOpen(false)}
+          />
+          <div
+            className={styles.searchModal}
+            id="site-search-dialog"
+            ref={searchDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="site-search-label"
+            onKeyDown={containSearchFocus}
+          >
               <label id="site-search-label" htmlFor="site-search" className={styles.searchLabel}>Search this website</label>
               <div className={styles.searchInputRow}>
                 <svg width="20" height="20" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" className={styles.searchIcon}>
@@ -489,10 +474,9 @@ export default function Header() {
                   </Link>
                 ))}
               </div>
-            </motion.div>
+            </div>
           </>
         )}
-      </AnimatePresence>
     </>
   );
 }

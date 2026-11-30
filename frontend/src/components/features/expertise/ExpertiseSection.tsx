@@ -1,14 +1,27 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type gsapType from "gsap";
 import useReducedMotionPreference from "@/hooks/useReducedMotionPreference";
 import { expertise } from "./expertiseData";
 import AerospaceVideoSequence from "./AerospaceVideoSequence";
 import styles from "./ExpertiseSection.module.css";
 
-gsap.registerPlugin(ScrollTrigger);
+type GsapInstance = typeof gsapType;
+let gsapBundlePromise: Promise<GsapInstance> | null = null;
+function loadGsap(): Promise<GsapInstance> {
+  if (!gsapBundlePromise) {
+    gsapBundlePromise = Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(
+      ([gsapMod, scrollTriggerMod]) => {
+        const g = gsapMod.default;
+        const ST = scrollTriggerMod.ScrollTrigger ?? scrollTriggerMod.default;
+        if (ST) g.registerPlugin(ST);
+        return g;
+      },
+    );
+  }
+  return gsapBundlePromise;
+}
 
 const SCROLL_SETTLE_DELAY = 45;
 
@@ -24,6 +37,8 @@ export function ExpertiseSection() {
   const reducedMotion = useReducedMotionPreference();
   const mobile = useSyncExternalStore(subscribeViewport, mobileSnapshot, serverSnapshot);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [nearViewport, setNearViewport] = useState(false);
+  const [gsapReady, setGsapReady] = useState(false);
 
   const sectionRef = useRef<HTMLElement | null>(null);
   const sceneRefs = useRef<Array<HTMLElement | null>>([]);
@@ -31,7 +46,24 @@ export function ExpertiseSection() {
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const descriptionRef = useRef<HTMLParagraphElement | null>(null);
   const activeIndexRef = useRef(0);
-  const copyTimeline = useRef<gsap.core.Timeline | null>(null);
+  const copyTimeline = useRef<ReturnType<GsapInstance["timeline"]> | null>(null);
+  const gsapRef = useRef<GsapInstance | null>(null);
+
+  useEffect(() => {
+    const target = sceneRefs.current[0] || sectionRef.current;
+    if (!target || reducedMotion || mobile) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setNearViewport(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "0px", threshold: 0 },
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [reducedMotion, mobile]);
 
   const setSceneRef = useCallback((node: HTMLElement | null, index: number) => {
     sceneRefs.current[index] = node;
@@ -55,6 +87,15 @@ export function ExpertiseSection() {
       const description = descriptionRef.current;
       if (!heading || !description) return;
 
+      const gsap = gsapRef.current;
+      if (!gsap) {
+        void loadGsap().then((instance) => {
+          gsapRef.current = instance;
+          setGsapReady(true);
+        });
+        return;
+      }
+
       const direction = nextIndex > previous ? 1 : -1;
       copyTimeline.current?.kill();
 
@@ -72,7 +113,7 @@ export function ExpertiseSection() {
           {
             y: 0,
             autoAlpha: 1,
-              duration: 0.68,
+            duration: 0.68,
             ease: "expo.out",
           },
           "-=0.47",
@@ -133,82 +174,108 @@ export function ExpertiseSection() {
     };
   }, [changeActive, mobile]);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const root = sectionRef.current;
     if (!root) return;
 
-    const ctx = gsap.context(() => {
-      if (reducedMotion) {
-        gsap.set([headingRef.current, descriptionRef.current], { clearProps: "all" });
-        return;
-      }
+    if (reducedMotion) {
+      [headingRef.current, descriptionRef.current].forEach((el) => {
+        if (!el) return;
+        el.style.transform = "";
+        el.style.opacity = "";
+        el.style.visibility = "";
+      });
+      return;
+    }
 
-      // Premium scene depth: very subtle, never changes the reference composition.
-      sceneRefs.current.forEach((scene) => {
-        if (!scene) return;
-        const canvas = scene.querySelector<HTMLElement>(`.${styles.sceneCanvas}`);
-        const grid = scene.querySelector<HTMLElement>(`.${styles.sceneGrid}`);
-        const object = scene.querySelector<HTMLElement>(`.${styles.sceneObject}`);
-        if (!canvas || !grid || !object) return;
+    if (!nearViewport || mobile) return;
 
-        gsap.fromTo(
-          canvas,
-          { scale: 0.965, y: 22, autoAlpha: 0.76 },
-          {
-            scale: 1,
-            y: 0,
-            autoAlpha: 1,
+    let cancelled = false;
+    let revertContext: (() => void) | undefined;
+
+    void loadGsap().then((gsap) => {
+      if (cancelled) return;
+      gsapRef.current = gsap;
+      setGsapReady(true);
+
+      const ctx = gsap.context(() => {
+        // Premium scene depth: very subtle, never changes the reference composition.
+        sceneRefs.current.forEach((scene) => {
+          if (!scene) return;
+          const canvas = scene.querySelector<HTMLElement>(`.${styles.sceneCanvas}`);
+          const grid = scene.querySelector<HTMLElement>(`.${styles.sceneGrid}`);
+          const object = scene.querySelector<HTMLElement>(`.${styles.sceneObject}`);
+          if (!canvas || !grid || !object) return;
+
+          gsap.fromTo(
+            canvas,
+            { scale: 0.965, y: 22, autoAlpha: 0.76 },
+            {
+              scale: 1,
+              y: 0,
+              autoAlpha: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: scene,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 1.1,
+              },
+            },
+          );
+
+          gsap.to(grid, {
+            yPercent: -5,
             ease: "none",
             scrollTrigger: {
               trigger: scene,
               start: "top bottom",
               end: "bottom top",
-              scrub: 1.1,
+              scrub: 1.4,
             },
-          },
-        );
+          });
 
-        gsap.to(grid, {
-          yPercent: -5,
-          ease: "none",
-          scrollTrigger: {
-            trigger: scene,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 1.4,
-          },
+          gsap.to(object, {
+            yPercent: 5,
+            ease: "none",
+            scrollTrigger: {
+              trigger: scene,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 1.6,
+            },
+          });
         });
+      }, root);
 
-        gsap.to(object, {
-          yPercent: 5,
-          ease: "none",
-          scrollTrigger: {
-            trigger: scene,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 1.6,
-          },
-        });
-      });
-    }, root);
+      revertContext = () => ctx.revert();
+    });
 
     return () => {
+      cancelled = true;
       copyTimeline.current?.kill();
-      ctx.revert();
+      revertContext?.();
     };
-  }, [reducedMotion, mobile]);
+  }, [reducedMotion, mobile, nearViewport]);
 
   useEffect(() => {
     if (reducedMotion || mobile) {
+      const gsap = gsapRef.current;
       navRefs.current.forEach((button) => {
         if (!button) return;
         const arrow = button.querySelector<HTMLElement>(`.${styles.navArrow}`);
         const text = button.querySelector<HTMLElement>(`.${styles.navText}`);
-        gsap.killTweensOf([button, arrow, text].filter(Boolean));
-        gsap.set([button, arrow, text].filter(Boolean), { clearProps: "x" });
+        const els = [button, arrow, text].filter(Boolean) as HTMLElement[];
+        if (gsap) gsap.killTweensOf(els);
+        els.forEach((el) => {
+          el.style.transform = "";
+        });
       });
       return;
     }
+
+    const gsap = gsapRef.current;
+    if (!gsapReady || !gsap) return;
 
     const cleanups: Array<() => void> = [];
 
@@ -252,10 +319,11 @@ export function ExpertiseSection() {
     });
 
     return () => cleanups.forEach((cleanup) => cleanup());
-  }, [reducedMotion, mobile]);
+  }, [reducedMotion, mobile, gsapReady]);
 
-  useLayoutEffect(() => {
-    if (reducedMotion) return;
+  useEffect(() => {
+    const gsap = gsapRef.current;
+    if (reducedMotion || !gsapReady || !gsap) return;
 
     const activeButton = navRefs.current[activeIndex];
     if (!activeButton) return;
@@ -268,7 +336,7 @@ export function ExpertiseSection() {
       { x: -8, autoAlpha: 0.35 },
       { x: 0, autoAlpha: 1, duration: 0.7, ease: "expo.out", overwrite: true },
     );
-  }, [activeIndex, reducedMotion]);
+  }, [activeIndex, reducedMotion, gsapReady]);
 
   const jumpTo = (index: number) => {
     changeActive(index);

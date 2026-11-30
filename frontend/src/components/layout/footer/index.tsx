@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import FooterHero from "./FooterHero/FooterHero";
 import FooterContent from "./FooterContent";

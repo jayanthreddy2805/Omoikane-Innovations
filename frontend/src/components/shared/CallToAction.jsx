@@ -2,7 +2,6 @@
 
 import React from "react";
 import Link from "./IntentLink";
-import { m as motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
 import DeferredCTAEffects from "./DeferredCTAEffects";
 import styles from "./CallToAction.module.css";
@@ -65,28 +64,6 @@ const PARTNERS = [
 ];
 
 export default function CallToAction() {
-  const containerVariants = {
-    hidden: {},
-    visible: {
-      transition: {
-        staggerChildren: 0.2,
-        delayChildren: 0.1,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { y: 20 },
-    visible: {
-      y: 0,
-      transition: {
-        type: "spring",
-        stiffness: 100,
-        damping: 12,
-      },
-    },
-  };
-
   return (
     <section className={styles.ctaSection} id="contact" aria-label="From Sky to Soil, We Power Possibilities">
       <div className={styles.ctaCard}>
@@ -95,25 +72,19 @@ export default function CallToAction() {
 
         <DeferredCTAEffects />
 
-        <motion.div
-          className={styles.ctaContentCentered}
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
-        >
-          <motion.h2 className={styles.ctaTitleCentered} data-type-role="ctaTitle" variants={itemVariants}>
+        <div className={styles.ctaContentCentered}>
+          <h2 className={styles.ctaTitleCentered} data-type-role="ctaTitle">
             From Sky to Soil, We Power Possibilities
-          </motion.h2>
+          </h2>
 
-          <motion.div variants={itemVariants} style={{ marginTop: "1.5rem" }}>
+          <div style={{ marginTop: "1.5rem" }}>
             <Link href="/contact" className={styles.ctaButtonPill} data-type-role="ctaButton">
               <Sparkles size={16} strokeWidth={2.5} />
               Contact OMOIKANE
             </Link>
-          </motion.div>
+          </div>
 
-          <motion.div variants={itemVariants} className={styles.ctaBottomSection}>
+          <div className={styles.ctaBottomSection}>
             <div className={styles.ctaPartnersStrip}>
               <div className={styles.ctaPartnersList}>
                 {PARTNERS.map((partner) => (
@@ -126,8 +97,8 @@ export default function CallToAction() {
                 ))}
               </div>
             </div>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       </div>
     </section>
   );

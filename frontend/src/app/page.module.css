@@ -359,6 +359,12 @@
     transition: transform 0.15s ease, background 0.15s ease;
   }
 
+  .carouselArrowBtn::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+
   .carouselArrowBtn:active {
     transform: translateY(-50%) scale(0.95);
   }
@@ -388,6 +394,10 @@
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
+    min-height: 44px;
+    padding-block: 9px;
+    margin-block: -9px;
+    box-sizing: border-box;
   }
 
   .carouselCounter {
@@ -592,4 +602,14 @@
 
 @media (min-width: 601px) and (max-width: 768px) {
   .expertiseCarousel { max-width: 480px; margin-inline: auto; }
+  .expertiseViewportSlot { min-height: 542px; }
+}
+
+@media (max-width: 768px) {
+  .expertiseViewportSlot { min-height: 435px; }
+  .expertiseViewportSlot > .bentoGrid { display: none; }
+}
+
+@media (min-width: 400px) and (max-width: 600px) {
+  .expertiseViewportSlot { min-height: 461px; }
 }

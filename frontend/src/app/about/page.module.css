@@ -731,6 +731,10 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  min-height: 44px;
+  padding-block: 11px;
+  margin-block: -11px;
+  box-sizing: border-box;
   transition: opacity 0.2s ease;
 }
 
@@ -1572,7 +1576,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
-  padding: 0;
+  padding: 11px 0;
+  margin: -11px 0;
+  min-height: 44px;
+  box-sizing: border-box;
   border: none;
   background: transparent;
   color: inherit;

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import usePageVisible from "@/hooks/usePageVisible";
-import { gsap } from "gsap";
+import type gsap from "gsap";
 import styles from "./AerospaceVideoSequence.module.css";
 
 type Clip = {
@@ -77,6 +77,7 @@ export default function AerospaceVideoSequence({
   const pausedTimeRef = useRef(0);
   const [inView, setInView] = useState(false);
   const [postersReady, setPostersReady] = useState(false);
+  const [timelineReady, setTimelineReady] = useState(0);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -86,7 +87,7 @@ export default function AerospaceVideoSequence({
       // Video posters load despite preload="none"; request them near the sequence.
       if (entry.isIntersecting) setPostersReady(true);
     }, {
-      rootMargin: "250px 0px", threshold: 0,
+      rootMargin: "0px 0px", threshold: 0,
     });
     observer.observe(stage);
     return () => observer.disconnect();
@@ -109,21 +110,7 @@ export default function AerospaceVideoSequence({
     if (restart) safePlay(video); else video.play().catch(() => {});
   }, []);
 
-  const setFinalComposition = useCallback(() => {
-    tileRefs.current.forEach((tile, index) => {
-      if (!tile) return;
-      gsap.set(tile, {
-        autoAlpha: index === 4 ? 1 : 0, // only the last one is visible
-        xPercent: -50,
-        yPercent: -50,
-      });
-    });
-    if (stageRef.current) {
-      gsap.set(stageRef.current, { backgroundColor: CLIPS[4].bgColor });
-    }
-  }, []);
-
-  // 1. Setup the timeline once (or when reducedMotion changes)
+  // 1. Setup the timeline once near the viewport (or apply static reducedMotion state without loading GSAP)
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
@@ -131,69 +118,88 @@ export default function AerospaceVideoSequence({
     const tiles = tileRefs.current;
     const videos = videoRefs.current;
 
-    const context = gsap.context(() => {
-      if (reducedMotion) {
-        setFinalComposition();
-        return;
-      }
-
-      // Base state: center is xPercent: -50, yPercent: -50
-      // Initial off-stage positions relative to the center:
-      gsap.set(tiles[0], { xPercent: -50, yPercent: 200, autoAlpha: 1 }); // bottom
-      gsap.set(tiles[1], { xPercent: -50, yPercent: 200, autoAlpha: 1 }); // bottom
-      gsap.set(tiles[2], { xPercent: -300, yPercent: -50, autoAlpha: 1 }); // left
-      gsap.set(tiles[3], { xPercent: 200, yPercent: -50, autoAlpha: 1 }); // right
-      gsap.set(tiles[4], { xPercent: -50, yPercent: -300, autoAlpha: 1 }); // top
-      
-      // Removed background color setter
-
-      const tl = gsap.timeline({
-        paused: true,
-        repeat: -1,
+    if (reducedMotion) {
+      tiles.forEach((tile, index) => {
+        if (!tile) return;
+        tile.style.opacity = index === 4 ? "1" : "0";
+        tile.style.visibility = index === 4 ? "visible" : "hidden";
+        tile.style.transform = "translate(-50%, -50%)";
       });
+      stage.style.backgroundColor = CLIPS[4].bgColor;
+      return () => {
+        videos.forEach((video) => video?.pause());
+        playedRef.current = false;
+      };
+    }
 
-      // 0s — Video 01 enters from bottom
-      tl.call(() => activateClip(0), [], 0);
-      tl.to(tiles[0], { yPercent: -50, duration: 1, ease: "power3.out" }, 0);
+    if (!postersReady) return;
 
-      // 4.7s — Video 01 moves upward out.
-      tl.to(tiles[0], { yPercent: -300, duration: 0.8, ease: "power2.in" }, 4.7);
-      // THEN Video 02 enters from bottom.
-      tl.call(() => activateClip(1), [], 5.5);
-      tl.to(tiles[1], { yPercent: -50, duration: 1, ease: "power3.out" }, 5.5);
+    let cancelled = false;
+    let revertContext: (() => void) | undefined;
 
-      // 10.2s — Video 02 moves left out.
-      tl.to(tiles[1], { xPercent: -300, duration: 0.8, ease: "power2.in" }, 10.2);
-      // THEN Video 03 enters from left.
-      tl.call(() => activateClip(2), [], 11.0);
-      tl.to(tiles[2], { xPercent: -50, duration: 1, ease: "power3.out" }, 11.0);
+    import("gsap").then(({ gsap }) => {
+      if (cancelled) return;
+      const context = gsap.context(() => {
+        // Base state: center is xPercent: -50, yPercent: -50
+        // Initial off-stage positions relative to the center:
+        gsap.set(tiles[0], { xPercent: -50, yPercent: 200, autoAlpha: 1 }); // bottom
+        gsap.set(tiles[1], { xPercent: -50, yPercent: 200, autoAlpha: 1 }); // bottom
+        gsap.set(tiles[2], { xPercent: -300, yPercent: -50, autoAlpha: 1 }); // left
+        gsap.set(tiles[3], { xPercent: 200, yPercent: -50, autoAlpha: 1 }); // right
+        gsap.set(tiles[4], { xPercent: -50, yPercent: -300, autoAlpha: 1 }); // top
 
-      // 15.7s — Video 03 moves right out.
-      tl.to(tiles[2], { xPercent: 200, duration: 0.8, ease: "power2.in" }, 15.7);
-      // THEN Video 04 enters from right.
-      tl.call(() => activateClip(3), [], 16.5);
-      tl.to(tiles[3], { xPercent: -50, duration: 1, ease: "power3.out" }, 16.5);
+        const tl = gsap.timeline({
+          paused: true,
+          repeat: -1,
+        });
 
-      // 21.2s — Video 04 moves downward out.
-      tl.to(tiles[3], { yPercent: 200, duration: 0.8, ease: "power2.in" }, 21.2);
-      // THEN Video 05 enters from top.
-      tl.call(() => activateClip(4), [], 22.0);
-      tl.to(tiles[4], { yPercent: -50, duration: 1, ease: "power3.out" }, 22.0);
+        // 0s — Video 01 enters from bottom
+        tl.call(() => activateClip(0), [], 0);
+        tl.to(tiles[0], { yPercent: -50, duration: 1, ease: "power3.out" }, 0);
 
-      // 26.7s — Video 05 moves upward out, making way for Video 01 to loop from bottom
-      tl.to(tiles[4], { yPercent: -300, duration: 0.8, ease: "power2.in" }, 26.7);
+        // 4.7s — Video 01 moves upward out.
+        tl.to(tiles[0], { yPercent: -300, duration: 0.8, ease: "power2.in" }, 4.7);
+        // THEN Video 02 enters from bottom.
+        tl.call(() => activateClip(1), [], 5.5);
+        tl.to(tiles[1], { yPercent: -50, duration: 1, ease: "power3.out" }, 5.5);
 
-      timelineRef.current = tl;
-    }, stage);
+        // 10.2s — Video 02 moves left out.
+        tl.to(tiles[1], { xPercent: -300, duration: 0.8, ease: "power2.in" }, 10.2);
+        // THEN Video 03 enters from left.
+        tl.call(() => activateClip(2), [], 11.0);
+        tl.to(tiles[2], { xPercent: -50, duration: 1, ease: "power3.out" }, 11.0);
+
+        // 15.7s — Video 03 moves right out.
+        tl.to(tiles[2], { xPercent: 200, duration: 0.8, ease: "power2.in" }, 15.7);
+        // THEN Video 04 enters from right.
+        tl.call(() => activateClip(3), [], 16.5);
+        tl.to(tiles[3], { xPercent: -50, duration: 1, ease: "power3.out" }, 16.5);
+
+        // 21.2s — Video 04 moves downward out.
+        tl.to(tiles[3], { yPercent: 200, duration: 0.8, ease: "power2.in" }, 21.2);
+        // THEN Video 05 enters from top.
+        tl.call(() => activateClip(4), [], 22.0);
+        tl.to(tiles[4], { yPercent: -50, duration: 1, ease: "power3.out" }, 22.0);
+
+        // 26.7s — Video 05 moves upward out, making way for Video 01 to loop from bottom
+        tl.to(tiles[4], { yPercent: -300, duration: 0.8, ease: "power2.in" }, 26.7);
+
+        timelineRef.current = tl;
+      }, stage);
+
+      revertContext = () => context.revert();
+      setTimelineReady((version) => version + 1);
+    });
 
     return () => {
+      cancelled = true;
       timelineRef.current?.kill();
       timelineRef.current = null;
-      context.revert();
+      revertContext?.();
       videos.forEach((video) => video?.pause());
       playedRef.current = false; // Reset for StrictMode
     };
-  }, [reducedMotion, setFinalComposition, activateClip]);
+  }, [reducedMotion, postersReady, activateClip]);
 
   // 2. Trigger playback when active becomes true
   useEffect(() => {
@@ -210,14 +216,15 @@ export default function AerospaceVideoSequence({
       return;
     }
     if (active && !playedRef.current) {
-      playedRef.current = true;
       if (reducedMotion) {
+        playedRef.current = true;
         safePlay(videoRefs.current[4]);
       } else if (timelineRef.current) {
+        playedRef.current = true;
         timelineRef.current.play(0);
       }
     }
-  }, [active, reducedMotion, inView, activateClip, pageVisible]);
+  }, [active, reducedMotion, inView, activateClip, pageVisible, timelineReady]);
 
   return (
     <div className={styles.frame}>

@@ -1,25 +1,19 @@
-"use client";
-
 import Image, { getImageProps } from "next/image";
 import styles from "./ExpertiseHero.module.css";
-import { m as motion } from "framer-motion";
 
 export function ExpertiseHero() {
   const mobile = getImageProps({ src: '/images/expertise/herom.png', alt: '', fill: true, sizes: '100vw' }).props;
+  const desktop = getImageProps({ src: '/images/expertise/hero.png', alt: '', fill: true, sizes: '100vw' }).props;
   return (
     <section className={styles.hero} aria-labelledby="omk-hero-title">
-      <motion.div
-        className={styles.imageLayer}
-        aria-hidden="true"
-        initial={{ scale: 1.05 }}
-        animate={{ scale: 1 }}
-        transition={{ duration: 1.2, ease: "easeOut" }}
-      >
+      <link rel="preload" as="image" imageSrcSet={mobile.srcSet} imageSizes="100vw" media="(max-width: 600px)" fetchPriority="high" />
+      <link rel="preload" as="image" imageSrcSet={desktop.srcSet} imageSizes="100vw" media="(min-width: 601px)" fetchPriority="high" />
+      <div className={styles.imageLayer} aria-hidden="true">
         <picture>
           <source media="(max-width: 600px)" srcSet={mobile.srcSet} sizes="100vw" />
           <Image src="/images/expertise/hero.png" alt="" fill sizes="100vw" loading="eager" fetchPriority="high" className={styles.heroImage} />
         </picture>
-      </motion.div>
+      </div>
 
       <div className={styles.content}>
         <h1

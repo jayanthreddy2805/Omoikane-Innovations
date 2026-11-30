@@ -2,7 +2,6 @@
 
 import { useState, useRef } from "react";
 import { Upload, Check, X, AlertCircle, Plus } from "lucide-react";
-import { m as motion, AnimatePresence } from "framer-motion";
 import { Field, FieldLabel } from "@/components/shared/ui/form-field/field";
 import styles from "./FileUpload.module.css";
 
@@ -143,72 +142,52 @@ export default function FileUpload({ id = "cv", required = false, onChange, file
           }
         }}
       >
-        <AnimatePresence mode="wait">
-          {!file ? (
-            <motion.div
-              key="empty"
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.2 }}
-              className={styles.emptyState}
-            >
-              <div className={styles.emptyContent}>
-                <span className={styles.chooseAction}>
-                  <Plus size={16} strokeWidth={2} className={styles.plusIcon} />
-                  Choose file
-                </span>
-                <span className={styles.emptyText}>PDF or Word document &middot; Max 5 MB</span>
-              </div>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="selected"
-              initial={{ opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.2 }}
-              className={styles.selectedState}
-            >
-              <div className={styles.fileInfo}>
-                <Check size={16} strokeWidth={2.5} className={styles.checkIcon} />
-                <span className={styles.fileName} title={file.name}>
-                  {file.name}
-                </span>
-              </div>
-              <div className={styles.fileMeta}>
-                <span className={styles.fileSize}>{formatFileSize(file.size)}</span>
-                <button
-                  type="button"
-                  className={styles.removeBtn}
-                  onClick={handleClear}
-                  aria-label="Remove file"
-                  title="Remove file"
-                >
-                  <X size={14} strokeWidth={2.5} />
-                </button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {!file ? (
+          <div className={styles.emptyState}>
+            <div className={styles.emptyContent}>
+              <span className={styles.chooseAction}>
+                <Plus size={16} strokeWidth={2} className={styles.plusIcon} />
+                Choose file
+              </span>
+              <span className={styles.emptyText}>PDF or Word document &middot; Max 5 MB</span>
+            </div>
+          </div>
+        ) : (
+          <div className={styles.selectedState}>
+            <div className={styles.fileInfo}>
+              <Check size={16} strokeWidth={2.5} className={styles.checkIcon} />
+              <span className={styles.fileName} title={file.name}>
+                {file.name}
+              </span>
+            </div>
+            <div className={styles.fileMeta}>
+              <span className={styles.fileSize}>{formatFileSize(file.size)}</span>
+              <button
+                type="button"
+                className={styles.removeBtn}
+                onClick={handleClear}
+                aria-label="Remove file"
+                title="Remove file"
+              >
+                <X size={14} strokeWidth={2.5} />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       <div className={styles.bottomArea}>
-        <AnimatePresence>
-          {error && (
-            <motion.div
-              initial={{ opacity: 0, height: 0, marginTop: 0 }}
-              animate={{ opacity: 1, height: "auto", marginTop: 4 }}
-              exit={{ opacity: 0, height: 0, marginTop: 0 }}
-              id={`${id}-error`}
-              role="alert"
-              className={styles.errorText}
-            >
-              <AlertCircle size={14} strokeWidth={2.5} />
-              <span>{error}</span>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {error && (
+          <div
+            id={`${id}-error`}
+            role="alert"
+            className={styles.errorText}
+            style={{ marginTop: 4 }}
+          >
+            <AlertCircle size={14} strokeWidth={2.5} />
+            <span>{error}</span>
+          </div>
+        )}
       </div>
     </Field>
   );

@@ -1,31 +1,15 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import {
-  m as motion,
-  useInView,
-  AnimatePresence,
-} from 'framer-motion';
 import Image from '@/components/shared/LoadAwareImage';
 import Link from '@/components/shared/IntentLink';
 import styles from './page.module.css';
 import AboutHero from '@/components/features/about/AboutHero';
 import AboutMetrics from '@/components/features/about/AboutMetrics';
 import CallToAction from '@/components/shared/CallToAction';
-function FadeUp({ children, className = '', delay = 0 }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: '-40px' });
-  return (
-    <motion.div
-      ref={ref}
-      className={className}
-      initial={{ opacity: 0, y: 28 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1], delay }}
-    >
-      {children}
-    </motion.div>
-  );
+
+function FadeUp({ children, className = '' }) {
+  return <div className={className}>{children}</div>;
 }
 
 
@@ -43,11 +27,8 @@ function FadeUp({ children, className = '', delay = 0 }) {
    SECTION 01.5 — VISION
 ───────────────────────────────────────────────────────── */
 function AboutVision() {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: '-100px' });
-
   return (
-    <section className={styles.vision} ref={ref}>
+    <section className={styles.vision}>
       <div className={styles.visionNoise}></div>
       <div className={styles.visionInner}>
         <FadeUp delay={0.1}>
@@ -92,11 +73,8 @@ const SYSTEM_NODES = [
 ];
 
 function OmoikaneSystemArchitecture() {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: '-100px' });
-
   return (
-    <section className={styles.system} ref={ref}>
+    <section className={styles.system}>
       <div className={styles.systemInner}>
 
 
@@ -117,13 +95,10 @@ function OmoikaneSystemArchitecture() {
 
         {/* 3-Node Editorial Grid */}
         <div className={styles.editorialGrid} role="region" aria-label="Engineering approach" tabIndex={0}>
-          {SYSTEM_NODES.map((node, i) => (
-            <motion.div
+          {SYSTEM_NODES.map((node) => (
+            <div
               key={node.id}
               className={styles.editorialCard}
-              initial={{ opacity: 0, y: 20 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: 0.3 + (i * 0.1), duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
             >
               <h3 aria-label={node.title} className={styles.editorialCardTitle}>
                 <span aria-hidden="true" className={styles.titleDesktop}>{node.label.replace('\n', ' ')}</span>
@@ -131,7 +106,7 @@ function OmoikaneSystemArchitecture() {
               </h3>
               <div className={styles.editorialCardDivider} />
               <p className={styles.editorialCardDesc}>{node.desc}</p>
-            </motion.div>
+            </div>
           ))}
         </div>
 
@@ -349,30 +324,21 @@ function MissionDomainExplorer() {
             </div>
 
             {/* Text panel — position depends on domain align */}
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={active}
-                className={styles.domainPanel}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.5, ease: "easeOut" }}
-              >
+            <div key={active} className={styles.domainPanel}>
 
-                <h3 className={styles.domainPanelLabel}>{activeDomain.label}</h3>
-                <p className={styles.domainPanelFocus}>{activeDomain.focus}</p>
-                <div className={styles.domainPanelDivider} />
-                <p className={styles.domainPanelDetail}>{activeDomain.detail}</p>
-                {activeDomain.tags && activeDomain.tags.length > 0 && (
-                  <div className={styles.domainPanelTags}>
-                    {activeDomain.tags.map((t) => (
-                      <span key={t} className={styles.domainPanelTag}>{t}</span>
-                    ))}
-                  </div>
-                )}
+              <h3 className={styles.domainPanelLabel}>{activeDomain.label}</h3>
+              <p className={styles.domainPanelFocus}>{activeDomain.focus}</p>
+              <div className={styles.domainPanelDivider} />
+              <p className={styles.domainPanelDetail}>{activeDomain.detail}</p>
+              {activeDomain.tags && activeDomain.tags.length > 0 && (
+                <div className={styles.domainPanelTags}>
+                  {activeDomain.tags.map((t) => (
+                    <span key={t} className={styles.domainPanelTag}>{t}</span>
+                  ))}
+                </div>
+              )}
 
-              </motion.div>
-            </AnimatePresence>
+            </div>
           </div>
         </FadeUp>
       </div>
@@ -413,7 +379,28 @@ function FaqSection() {
 
   return (
     <section className={styles.faqSection} id="faq">
-      <script type="application/ld+json">{JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQS.map(faq => ({ "@type": "Question", name: faq.q, acceptedAnswer: { "@type": "Answer", text: faq.a } })) })}</script>
+      <script type="application/ld+json">{JSON.stringify([
+        {
+          "@context": "https://schema.org",
+          "@type": "AboutPage",
+          url: "https://www.omoikaneinnovations.com/about",
+          name: "About Omoikane Innovations",
+          description: "Mission, systems focus, ISO 9001:2015 / MSME / Startup India / Startup Karnataka credentials, and technical FAQs.",
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: FAQS.map(faq => ({ "@type": "Question", name: faq.q, acceptedAnswer: { "@type": "Answer", text: faq.a } })),
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: "https://www.omoikaneinnovations.com/" },
+            { "@type": "ListItem", position: 2, name: "About", item: "https://www.omoikaneinnovations.com/about" },
+          ],
+        },
+      ])}</script>
       <div className={styles.faqContainer}>
         <div className={styles.faqHeader}>
           <FadeUp>
@@ -438,14 +425,16 @@ function FaqSection() {
                         <span className={styles.faqText}>{faq.q}</span>
                       </div>
                       <span className={styles.faqIcon} aria-hidden="true">
-                        <motion.div
-                          animate={{ rotate: isActive ? 45 : 0 }}
-                          transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                        <div
+                          style={{
+                            transform: isActive ? "rotate(45deg)" : "rotate(0deg)",
+                            transition: "transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
+                          }}
                         >
                           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                             <path d="M12 5v14M5 12h14" />
                           </svg>
-                        </motion.div>
+                        </div>
                       </span>
                     </button>
                   </h3>
@@ -493,36 +482,25 @@ function CredentialsArchive() {
     <section className={styles.credSection}>
       <div className={styles.credContainer}>
         {/* Section Header */}
-        <motion.div
-          className={styles.credHeader}
-          initial={{ opacity: 0, y: 15 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.6 }}
-        >
+        <div className={styles.credHeader}>
           <h2 className={styles.credHeading}>
             CERTIFICATIONS
           </h2>
           <p className={styles.credSubtext}>
             Standards and registrations supporting our engineering and operational practices.
           </p>
-        </motion.div>
+        </div>
 
         <div className={styles.credGrid}>
           {/* Card 01 - ISO 9001:2015 */}
-          <motion.div
-            className={styles.credCard}
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.5 }}
-          >
+          <div className={styles.credCard}>
             <div className={styles.credCardLogo}>
               <Image
                 src="/images/certifications/iso-9001.png"
                 alt="ISO 9001:2015 Quality Management System mark"
                 width={240}
                 height={240}
+                sizes="135px"
                 className={styles.credImageIso}
               />
             </div>
@@ -532,22 +510,17 @@ function CredentialsArchive() {
                 Quality management system standards and process discipline.
               </p>
             </div>
-          </motion.div>
+          </div>
 
           {/* Card 02 - MSME */}
-          <motion.div
-            className={styles.credCard}
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-          >
+          <div className={styles.credCard}>
             <div className={styles.credCardLogo}>
               <Image
                 src="/images/certifications/msme.png"
                 alt="MSME Micro, Small & Medium Enterprise mark"
                 width={340}
                 height={140}
+                sizes="230px"
                 className={styles.credImageMsme}
               />
             </div>
@@ -557,27 +530,23 @@ function CredentialsArchive() {
                 Registration within the Micro, Small &amp; Medium Enterprises sector.
               </p>
             </div>
-          </motion.div>
+          </div>
           {[
             { name: "Startup India", src: "/images/certifications/startup-india.png", width: 300, height: 82, description: "Government of India initiative supporting the startup ecosystem." },
             { name: "Startup Karnataka", src: "/images/certifications/startup-karnataka.svg", width: 343, height: 149, description: "Government of Karnataka initiative supporting innovation and startups." },
           ].map((program) => (
-            <motion.div
+            <div
               key={program.name}
               className={styles.credCard}
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.5 }}
             >
               <div className={styles.credCardLogo}>
-                <Image src={program.src} alt={`${program.name} logo mark`} width={program.width} height={program.height} className={styles.credImageStartup} />
+                <Image src={program.src} alt={`${program.name} logo mark`} width={program.width} height={program.height} sizes="170px" className={styles.credImageStartup} />
               </div>
               <div className={styles.credCardContent}>
                 <h3 className={styles.credTitle}>{program.name}</h3>
                 <p className={styles.credDesc}>{program.description}</p>
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

@@ -1,9 +1,7 @@
-"use client";
-
 import { socialLinks } from "@/lib/socialLinks";
 import React from "react";
 import Link from "@/components/shared/IntentLink";
-import { OPEN_COOKIE_PREFERENCES_EVENT } from "@/lib/cookieConsent";
+import CookieSettingsButton from "../CookieSettingsButton";
 import NewsletterSubscriptionForm from "../NewsletterSubscription/NewsletterSubscriptionForm";
 import styles from "../Footer.module.css";
 
@@ -87,13 +85,7 @@ export default function FooterContent() {
         <div className={styles.legalLinks}>
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>
-          <button
-            className={styles.legalButton}
-            type="button"
-            onClick={() => window.dispatchEvent(new Event(OPEN_COOKIE_PREFERENCES_EVENT))}
-          >
-            Cookie settings
-          </button>
+          <CookieSettingsButton className={styles.legalButton} />
         </div>
       </div>
     </>

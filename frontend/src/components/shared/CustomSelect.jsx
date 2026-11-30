@@ -1,7 +1,6 @@
 "use client";
 
 import { useId, useState, useRef, useEffect } from 'react';
-import { m as motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, Check } from 'lucide-react';
 import styles from './CustomSelect.module.css';
 
@@ -96,51 +95,47 @@ export default function CustomSelect({ options, value, onChange, placeholder = "
           {selectedOption ? selectedOption.label : placeholder}
         </span>
         <div className={styles.chevron}>
-          <motion.div
-            animate={{ rotate: isOpen ? 180 : 0 }}
-            transition={{ duration: 0.2 }}
+          <div
+            style={{
+              transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+              transition: 'transform 0.2s',
+            }}
           >
             <ChevronDown size={16} strokeWidth={2} />
-          </motion.div>
+          </div>
         </div>
       </div>
 
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div 
-            className={styles.optionsDropdown}
-            initial={{ opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.2 }}
-            role="listbox"
-            id={listboxId}
-          >
-            <div className={styles.optionsScroll} role="presentation">
-              {options.map((option, index) => (
-                <div
-                  key={option.id}
-                  ref={(node) => { optionRefs.current[index] = node; }}
-                  id={`${listboxId}-option-${index}`}
-                  role="option"
-                  aria-selected={value === option.id}
-                  className={`${styles.optionItem} ${value === option.id ? styles.selected : ''} ${focusedIndex === index ? styles.focused : ''}`}
-                  onClick={() => {
-                    onChange(option.id);
-                    setIsOpen(false);
-                  }}
-                  onMouseEnter={() => setFocusedIndex(index)}
-                >
-                  <span className={styles.optionLabel}>{option.label}</span>
-                  {value === option.id && (
-                    <Check size={14} strokeWidth={2.5} className={styles.checkIcon} />
-                  )}
-                </div>
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {isOpen && (
+        <div
+          className={styles.optionsDropdown}
+          role="listbox"
+          id={listboxId}
+        >
+          <div className={styles.optionsScroll} role="presentation">
+            {options.map((option, index) => (
+              <div
+                key={option.id}
+                ref={(node) => { optionRefs.current[index] = node; }}
+                id={`${listboxId}-option-${index}`}
+                role="option"
+                aria-selected={value === option.id}
+                className={`${styles.optionItem} ${value === option.id ? styles.selected : ''} ${focusedIndex === index ? styles.focused : ''}`}
+                onClick={() => {
+                  onChange(option.id);
+                  setIsOpen(false);
+                }}
+                onMouseEnter={() => setFocusedIndex(index)}
+              >
+                <span className={styles.optionLabel}>{option.label}</span>
+                {value === option.id && (
+                  <Check size={14} strokeWidth={2.5} className={styles.checkIcon} />
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

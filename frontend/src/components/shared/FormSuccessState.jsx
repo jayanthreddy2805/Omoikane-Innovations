@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useReducedMotion } from "framer-motion";
+import useReducedMotionPreference from "@/hooks/useReducedMotionPreference";
 import styles from "./FormSuccessState.module.css";
 
 export default function FormSuccessState({ variant = "contact" }) {
   const containerRef = useRef(null);
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useReducedMotionPreference();
 
   useEffect(() => {
     // Replacing a long form must not leave the confirmation behind the header.

@@ -29,7 +29,7 @@ const nextConfig = {
     deviceSizes: [375, 640, 750, 828, 1080, 1200, 1600, 1920],
     formats: ["image/avif", "image/webp"],
     imageSizes: [32, 48, 64, 96, 128, 192, 256, 384, 512],
-    minimumCacheTTL: 86400,
+    minimumCacheTTL: 31536000,
   },
   async redirects() {
     return [
@@ -51,7 +51,7 @@ const nextConfig = {
   },
   async headers() {
     const privateNoStore = "private, no-store, max-age=0, must-revalidate";
-    const publicMediaCache = "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400";
+    const publicMediaCache = "public, max-age=2592000, s-maxage=31536000, stale-while-revalidate=86400";
 
     return [
       {
@@ -64,6 +64,15 @@ const nextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
+      {
+        source: "/((?!_next/|_vercel/|images/|videos/|flags/|robots\\.txt|sitemap\\.xml|llms\\.txt).*)",
+        headers: [
+          {
+            key: "Vary",
+            value: "Accept, rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+          },
         ],
       },
       {

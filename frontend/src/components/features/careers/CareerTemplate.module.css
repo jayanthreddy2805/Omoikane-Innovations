@@ -108,6 +108,7 @@
 }
 
 .primaryCta {
+  position: relative;
   background: transparent;
   color: var(--text-primary);
   border: none;
@@ -116,10 +117,21 @@
   font-size: 0.95rem;
   letter-spacing: 1px;
   cursor: pointer;
-  padding: 0;
-  border-bottom: 1px solid var(--theme-accent);
-  padding-bottom: 0.25rem;
+  padding: 11px 0;
+  margin: -11px 0;
+  min-height: 44px;
+  box-sizing: border-box;
   transition: opacity 0.2s ease;
+}
+
+.primaryCta::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 7px;
+  height: 1px;
+  background-color: var(--theme-accent);
 }
 
 .primaryCta:hover {
@@ -133,6 +145,10 @@
   font-family: var(--font-inter);
   font-weight: 500;
   font-size: 0.95rem;
+  padding: 11px 0;
+  margin: -11px 0;
+  min-height: 44px;
+  box-sizing: border-box;
   cursor: pointer;
   transition: color 0.2s ease;
 }
@@ -274,7 +290,10 @@
   gap: 1.5rem;
   cursor: pointer;
   width: 100%;
-  padding: 0;
+  padding: 12px 0;
+  margin: -12px 0;
+  min-height: 44px;
+  box-sizing: border-box;
   color: var(--text-muted);
   transition: all 0.3s ease;
   position: relative;
@@ -309,7 +328,7 @@
   content: '';
   position: absolute;
   left: -20px;
-  top: 10px;
+  top: 22px;
   height: 20px;
   width: 1px;
   background-color: var(--theme-accent);
@@ -1061,6 +1080,8 @@
     align-items: center !important;
     gap: 0.5rem !important;
     padding: 0.6rem 1.15rem !important;
+    margin: 0 !important;
+    min-height: 44px !important;
     border-radius: 9999px !important;
     background: var(--bg-secondary, #EFF7FF) !important;
     border: 1px solid var(--border-subtle, #DCE7F3) !important;

@@ -1,4 +1,5 @@
-import { pageMetadata, SITE_URL } from "@/lib/siteMetadata";
+import { pageMetadata } from "@/lib/siteMetadata";
+import { serializeJsonLd, websiteJsonLd } from "@/lib/structuredData";
 import HomeClient from "@/components/features/home/HomeClient";
 
 export const metadata = pageMetadata(
@@ -8,7 +9,12 @@ export const metadata = pageMetadata(
 );
 
 export default function Home() {
-  return <HomeClient />;
+  return (
+    <>
+      <script type="application/ld+json">{serializeJsonLd(websiteJsonLd())}</script>
+      <HomeClient />
+    </>
+  );
 }
 
 

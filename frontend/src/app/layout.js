@@ -1,5 +1,5 @@
-import { socialLinks } from "@/lib/socialLinks";
 import { pageMetadata, SITE_URL } from "@/lib/siteMetadata";
+import { organizationJsonLd, serializeJsonLd } from "@/lib/structuredData";
 import { Cormorant_Garamond, Inter, Space_Grotesk } from "next/font/google";
 import Header from "@/components/layout/header/Header";
 import Footer from "@/components/layout/footer";
@@ -62,15 +62,7 @@ export default function RootLayout({ children }) {
           <CookiePreferences />
           <ConsentAwareAnalytics />
         </MotionPreferences>
-        <script type="application/ld+json">{JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "Organization",
-          "@id": "https://www.omoikaneinnovations.com/#organization",
-          name: "Omoikane Innovations",
-          url: "https://www.omoikaneinnovations.com",
-          logo: "https://www.omoikaneinnovations.com/omoikane-logo.png",
-          sameAs: [socialLinks.linkedin],
-        })}</script>
+        <script type="application/ld+json">{serializeJsonLd(organizationJsonLd())}</script>
       </body>
     </html>
   );

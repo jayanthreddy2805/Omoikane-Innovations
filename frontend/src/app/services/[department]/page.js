@@ -1,30 +1,16 @@
 import { pageMetadata } from "@/lib/siteMetadata";
+import { SERVICES } from "@/data/services";
+import { breadcrumbJsonLd, serializeJsonLd, serviceJsonLd } from "@/lib/structuredData";
 import Link from "@/components/shared/IntentLink";
 import { notFound } from "next/navigation";
 import styles from "./page.module.css";
 
-const SERVICES = {
-  software: {
-    title: 'Software Development',
-    summary: 'Embedded software and control logic developed around the timing, interface and operating requirements of the target platform.',
-    capabilities: ['Bare-metal and RTOS firmware', 'Real-time control and sensor processing', 'Hardware and software integration', 'Prototype evaluation and validation planning'],
-  },
-  electrical: {
-    title: 'Electrical Engineering',
-    summary: 'Electrical engineering and hardware development for embedded, autonomous and mission-critical systems, from architecture through board bring-up.',
-    capabilities: ['System architecture and schematic capture', 'Multi-layer PCB design', 'RF, GNSS and power electronics integration', 'Board bring-up and design validation'],
-  },
-  mechanical: {
-    title: 'Mechanical Engineering',
-    summary: 'Mechanical design and integration for electronic products and autonomous platforms, aligned with enclosure, thermal and structural requirements.',
-    capabilities: ['Enclosure and product design', 'Electromechanical integration', 'Structural and thermal analysis', 'Prototype and assembly support'],
-  },
-};
+const SERVICE_DEPARTMENTS = ['software', 'electrical', 'mechanical'];
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return Object.keys(SERVICES).map((department) => ({ department }));
+  return SERVICE_DEPARTMENTS.map((department) => ({ department }));
 }
 
 export async function generateMetadata({ params }) {
@@ -41,6 +27,21 @@ export default async function DepartmentService({ params }) {
 
   return (
     <div className={styles.container}>
+      <script type="application/ld+json">
+        {serializeJsonLd([
+          serviceJsonLd({
+            path: `/services/${department}`,
+            name: `${service.title} Services`,
+            serviceType: service.title,
+            description: service.summary,
+            capabilities: service.capabilities,
+          }),
+          breadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: `${service.title} Services`, path: `/services/${department}` },
+          ]),
+        ])}
+      </script>
       <header className={styles.pageHeader}>
         <p className={styles.eyebrow} data-type-role="eyebrow">CAPABILITY AREA</p>
         <h1 className={styles.title}>{service.title} <span className={styles.accent}>SERVICES</span></h1>

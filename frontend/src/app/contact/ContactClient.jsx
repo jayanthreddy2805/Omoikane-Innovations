@@ -1,34 +1,33 @@
 "use client";
 
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { getImageProps } from 'next/image';
 import Image from '@/components/shared/LoadAwareImage';
-import { m as motion, useInView } from 'framer-motion';
 import ContactForm from '@/components/features/contact/ContactForm';
 import FormSuccessState from '@/components/shared/FormSuccessState';
 import styles from './page.module.css';
 
-/* ── Shared easing ── */
-const EASE = [0.16, 1, 0.3, 1];
+const MOBILE_BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
-/* ── Reusable FadeUp ── */
-function FadeUp({ children, delay = 0, className = '' }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: '-40px' });
-  return (
-    <motion.div
-      ref={ref}
-      className={className}
-      initial={{ opacity: 0, y: 32 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.75, ease: EASE, delay }}
-    >
-      {children}
-    </motion.div>
-  );
+function FadeUp({ children, className = '' }) {
+  return <div className={className}>{children}</div>;
 }
 
-export default function ContactPage({ query }) {
+function ContactFormWithQuery({ onSuccess }) {
+  const searchParams = useSearchParams();
+  const subject = searchParams.get('subject') || '';
+  return <ContactForm query={{ subject }} onSuccess={onSuccess} />;
+}
+
+export default function ContactPage() {
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const desktopVisual = getImageProps({
+    src: '/images/contact/enquiry-visual.png',
+    alt: 'Strategic blueprint',
+    fill: true,
+    sizes: '480px',
+  }).props;
   useEffect(() => {
     if (window.location.hash === '#contact-form') document.getElementById('contact-form')?.scrollIntoView();
   }, []);
@@ -68,20 +67,28 @@ export default function ContactPage({ query }) {
                       Connect with the minds behind Omoikane. Whether it’s a technical deep-dive or a strategic partnership, let’s start the conversation.
                     </p>
                     <div className={styles.enquiryVisualContainer}>
+                      <link rel="preload" as="image" imageSrcSet={desktopVisual.srcSet} imageSizes="480px" media="(min-width: 901px)" fetchPriority="high" />
                       <div className={styles.enquiryVisualWrapper}>
-                        <Image 
-                          src="/images/contact/enquiry-visual.png" 
-                          alt="Strategic blueprint" 
-                          fill 
-                          sizes="(max-width: 1024px) 100vw, 33vw"
-                          className={styles.enquiryImage} 
-                        />
+                        <picture>
+                          <source media="(max-width: 900px)" srcSet={MOBILE_BLANK_PIXEL} />
+                          <Image 
+                            src="/images/contact/enquiry-visual.png" 
+                            alt="Strategic blueprint" 
+                            fill 
+                            loading="eager"
+                            fetchPriority="high"
+                            sizes="480px"
+                            className={styles.enquiryImage} 
+                          />
+                        </picture>
                       </div>
                     </div>
                   </div>
                 </div>
                 <div id="contact-form" style={{scrollMarginTop: 120}} className={styles.formWrapper}>
-                  <ContactForm query={query} onSuccess={() => setIsSubmitted(true)} />
+                  <Suspense fallback={<ContactForm onSuccess={() => setIsSubmitted(true)} />}>
+                    <ContactFormWithQuery onSuccess={() => setIsSubmitted(true)} />
+                  </Suspense>
                 </div>
               </div>
             </>

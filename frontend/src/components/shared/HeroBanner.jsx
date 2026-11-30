@@ -4,8 +4,11 @@ import styles from "./HeroBanner.module.css";
 
 export function HomeHeroBanner() {
   const mobile = getImageProps({ src: '/images/reference/home-drone-mobile.jpg', alt: '', fill: true, sizes: '100vw' }).props;
+  const desktop = getImageProps({ src: '/images/reference/home-drone-desktop.jpg', alt: '', fill: true, sizes: '100vw' }).props;
   return (
     <div className={styles.homeFrame}>
+      <link rel="preload" as="image" imageSrcSet={mobile.srcSet} imageSizes="100vw" media="(max-width: 680px)" fetchPriority="high" />
+      <link rel="preload" as="image" imageSrcSet={desktop.srcSet} imageSizes="100vw" media="(min-width: 681px)" fetchPriority="high" />
       <section className={styles.homeHero} data-type-role="homeHero" id="hero" aria-labelledby="hero-headline" data-client-home-hero>
         <picture className={styles.homeBackdrop}>
           <source media="(max-width: 680px)" srcSet={mobile.srcSet} sizes="100vw" />

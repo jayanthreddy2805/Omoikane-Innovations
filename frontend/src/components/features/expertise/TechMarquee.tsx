@@ -9,7 +9,7 @@ export function TechMarquee() {
           <div className={styles.marqueeGroup} key={group}>
             {[0, 1, 2].map(item => (
               <div className={styles.brandUnit} key={item}>
-                <Image src="/images/shared/omoikane-logo.png" alt="" width={44} height={44} />
+                <Image src="/images/shared/omoikane-logo.png" alt="" width={44} height={44} loading="eager" sizes="44px" />
                 <span className={styles.companyName}>Omoikane Innovations</span>
                 <span className={styles.quote}>Innovation is not our goal; it’s our standard.</span>
               </div>

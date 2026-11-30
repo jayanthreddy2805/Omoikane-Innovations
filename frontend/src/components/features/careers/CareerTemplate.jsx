@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef } from 'react';
-import { m as motion, AnimatePresence } from 'framer-motion';
 import Image from '@/components/shared/LoadAwareImage';
 import Link from '@/components/shared/IntentLink';
 import useReducedMotionPreference from '@/hooks/useReducedMotionPreference';
@@ -109,14 +108,7 @@ export default function CareerTemplate({ data }) {
           {/* Right Content */}
           <div className={styles.roleContentPane}>
             {activeRole && (
-              <AnimatePresence initial={false}>
-                <motion.div
-                  key={activeRole.id}
-                  initial={reducedMotion ? false : { opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: reducedMotion ? 0 : 0.14, ease: [0.25, 1, 0.5, 1] }}
-                  className={styles.roleDetails}
-                >
+              <div key={activeRole.id} className={styles.roleDetails}>
                   <div className={styles.roleHeader}>
                     <h2>{activeRole.title}</h2>
                     <span className={styles.roleSubtitle}>{activeRole.subtitle}</span>
@@ -183,8 +175,7 @@ export default function CareerTemplate({ data }) {
                       </Link>
                     </div>
                   </div>
-                </motion.div>
-              </AnimatePresence>
+                </div>
             )}
           </div>
         </div>

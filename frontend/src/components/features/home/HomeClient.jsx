@@ -5,7 +5,6 @@ import useMediaQuery from "@/hooks/useMediaQuery";
 import { useState } from "react";
 import Link from "@/components/shared/IntentLink";
 import Image from "@/components/shared/LoadAwareImage";
-import { m as motion } from "framer-motion";
 import {
   Navigation,
   Cpu,
@@ -75,41 +74,18 @@ const WHY_US_PILLARS = [
   },
 ];
 
-// ─── Subtle Animation Variants ────────────────────────────────────
-const headerVariants = {
-  hidden: { opacity: 1, y: 12 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.35, ease: [0.16, 1, 0.3, 1] },
-  },
-};
-
-const cardVariants = {
-  hidden: { opacity: 1, y: 16 },
-  visible: (i = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.35,
-      delay: i * 0.06,
-      ease: [0.16, 1, 0.3, 1],
-    },
-  }),
-};
-
-function expertiseCard(id, variant, index) {
+function expertiseCard(id, variant) {
   const item = EXPERTISE_SLIDES.find(slide => slide.id === id);
   if (!item) return null;
-  return (<motion.div key={item.href} variants={cardVariants} custom={index} initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-40px' }} className={variant === 'wide' ? styles.bentoCardWideWrap : undefined} style={variant === 'horizontal' ? { flex: 1 } : undefined}>
+  return (<div key={item.href} className={variant === 'wide' ? styles.bentoCardWideWrap : undefined} style={variant === 'horizontal' ? { flex: 1 } : undefined}>
     <Link href={item.href} className={`${styles.bentoCard} ${variant === 'wide' ? styles.bentoCardWide : variant === 'horizontal' ? styles.bentoCardHorizontal : styles.bentoCardTall}`}>
       <div className={styles.bentoTextCol}>
         <h3 className={styles.bentoTitle} data-type-role="bentoTitle">{item.title}</h3>
         <div className={styles.bentoMetaList}>{item.items.map(system => <div key={system.label} className={styles.bentoMetaItem}><span className={styles.bentoMetaIcon}>{system.icon}</span><span>{system.label}</span></div>)}</div>
       </div>
-      <div className={styles.bentoImgWrapper}><Image src={item.image} alt={item.alt} fill className={styles.bentoCardImg} sizes={variant === 'horizontal' ? '(max-width: 680px) calc(100vw - 124px), 190px' : '(max-width: 959px) calc(100vw - 124px), 45vw'} /></div>
+      <div className={styles.bentoImgWrapper}><Image src={item.image} alt={item.alt} fill className={styles.bentoCardImg} sizes={variant === 'horizontal' ? '(max-width: 680px) calc(100vw - 124px), 190px' : variant === 'wide' ? '(max-width: 680px) calc(100vw - 124px), (max-width: 959px) 240px, 320px' : '(max-width: 680px) calc(100vw - 124px), (max-width: 959px) 240px, 42vw'} /></div>
     </Link>
-  </motion.div>);
+  </div>);
 }
 
 export default function HomeClient() {
@@ -142,74 +118,70 @@ export default function HomeClient() {
       ───────────────────────────────────────────────────────── */}
       <section className={styles.expertiseSection} id="projects" aria-label="Focused Production Areas and Products">
         <div className={styles.sectionInner}>
-          <motion.header
-            className={styles.sectionHeader}
-            variants={headerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-60px" }}
-          >
+          <header className={styles.sectionHeader}>
             <h2 className={styles.sectionTitle} data-type-role="sectionTitle">CORE EXPERTISE</h2>
             <p className={styles.sectionSubtitle} data-type-role="sectionSubtitle">
               We build advanced products for mission-critical Aerospace and Defense systems, extending to selected industrial domains.
             </p>
-          </motion.header>
+          </header>
 
-          {!mobile && <div className={styles.bentoGrid}>
-            {expertiseCard('aerospace', 'tall', 0)}
-            <div className={styles.bentoRightStack}>{expertiseCard('defense', 'horizontal', 1)}{expertiseCard('automotive', 'horizontal', 2)}</div>
-            {expertiseCard('railways', 'wide', 3)}
-          </div>}
+          <div className={styles.expertiseViewportSlot}>
+            {!mobile && <div className={styles.bentoGrid}>
+              {expertiseCard('aerospace', 'tall', 0)}
+              <div className={styles.bentoRightStack}>{expertiseCard('defense', 'horizontal', 1)}{expertiseCard('automotive', 'horizontal', 2)}</div>
+              {expertiseCard('railways', 'wide', 3)}
+            </div>}
 
-          {/* ── Mobile Expertise Carousel (<= 768px) ── */}
-          {mobile && <div className={styles.expertiseCarousel}>
-            <div className={styles.carouselHeader}>
-              <h3 className={styles.carouselTitle}>{activeExpertise.title}</h3>
-              <div className={styles.bentoMetaList}>
-                {activeExpertise.items.map((item) => (
-                  <div key={item.label} className={styles.bentoMetaItem}>
-                    <span className={styles.bentoMetaIcon}>{item.icon}</span>
-                    <span>{item.label}</span>
-                  </div>
-                ))}
+            {/* ── Mobile Expertise Carousel (<= 768px) ── */}
+            {mobile && <div className={styles.expertiseCarousel}>
+              <div className={styles.carouselHeader}>
+                <h3 className={styles.carouselTitle}>{activeExpertise.title}</h3>
+                <div className={styles.bentoMetaList}>
+                  {activeExpertise.items.map((item) => (
+                    <div key={item.label} className={styles.bentoMetaItem}>
+                      <span className={styles.bentoMetaIcon}>{item.icon}</span>
+                      <span>{item.label}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
 
-            <div className={styles.carouselVisualWrapper}>
-              <Image
-                src={activeExpertise.image}
-                alt={activeExpertise.alt}
-                fill
-                className={styles.bentoCardImg}
-                sizes="(min-width: 601px) 480px, calc(100vw - 3rem)"
-              />
-              <button
-                type="button"
-                className={`${styles.carouselArrowBtn} ${styles.carouselArrowLeft}`}
-                onClick={prevSlide}
-                aria-label="Previous slide"
-              >
-                <ChevronLeft size={16} />
-              </button>
-              <button
-                type="button"
-                className={`${styles.carouselArrowBtn} ${styles.carouselArrowRight}`}
-                onClick={nextSlide}
-                aria-label="Next slide"
-              >
-                <ChevronRight size={16} />
-              </button>
-            </div>
-
-            <div className={styles.carouselFooter}>
-              <Link href={activeExpertise.href} className={styles.carouselExploreLink}>
-                Explore possibilities &rarr;
-              </Link>
-              <div className={styles.carouselCounter}>
-                <strong>{currentSlide + 1}</strong> / {EXPERTISE_SLIDES.length}
+              <div className={styles.carouselVisualWrapper}>
+                <Image
+                  src={activeExpertise.image}
+                  alt={activeExpertise.alt}
+                  fill
+                  className={styles.bentoCardImg}
+                  sizes="(min-width: 601px) 480px, calc(100vw - 3rem)"
+                />
+                <button
+                  type="button"
+                  className={`${styles.carouselArrowBtn} ${styles.carouselArrowLeft}`}
+                  onClick={prevSlide}
+                  aria-label="Previous slide"
+                >
+                  <ChevronLeft size={16} />
+                </button>
+                <button
+                  type="button"
+                  className={`${styles.carouselArrowBtn} ${styles.carouselArrowRight}`}
+                  onClick={nextSlide}
+                  aria-label="Next slide"
+                >
+                  <ChevronRight size={16} />
+                </button>
               </div>
-            </div>
-          </div>}
+
+              <div className={styles.carouselFooter}>
+                <Link href={activeExpertise.href} className={styles.carouselExploreLink}>
+                  Explore possibilities &rarr;
+                </Link>
+                <div className={styles.carouselCounter}>
+                  <strong>{currentSlide + 1}</strong> / {EXPERTISE_SLIDES.length}
+                </div>
+              </div>
+            </div>}
+          </div>
 
 
         </div>
@@ -225,29 +197,18 @@ export default function HomeClient() {
       ───────────────────────────────────────────────────────── */}
       <section className={styles.whySection} id="why-us" aria-label="Why Our Products Stand Out">
         <div className={styles.sectionInner}>
-          <motion.div
-            className={styles.whyHeader}
-            variants={headerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-60px" }}
-          >
+          <div className={styles.whyHeader}>
             <h2 className={styles.whyHeadline} data-type-role="whyHeadline">Why Our Products Stand Out</h2>
             <p className={styles.whySubtitle}>
               Engineered for absolute reliability, indigenous ownership, and high performance across Aerospace, Defense, and Industrial applications.
             </p>
-          </motion.div>
+          </div>
 
           <div className={styles.whyGrid}>
-            {WHY_US_PILLARS.map((pillar, i) => (
-              <motion.div
+            {WHY_US_PILLARS.map((pillar) => (
+              <div
                 key={pillar.title}
                 className={styles.whyCard}
-                variants={cardVariants}
-                custom={i}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, margin: "-40px" }}
               >
                 <div className={styles.whyCardVisual}>
                   <Image
@@ -263,7 +224,7 @@ export default function HomeClient() {
                   {pillar.title}
                 </h3>
                 <p className={styles.whyCardDesc}>{pillar.description}</p>
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>

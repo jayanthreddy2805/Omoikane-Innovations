@@ -1,13 +1,23 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { getCountries, getCountryCallingCode, AsYouType, parsePhoneNumberFromString } from 'libphonenumber-js/min';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import Image from 'next/image';
 import { ChevronDown, Search } from 'lucide-react';
-import { m as motion, AnimatePresence } from 'framer-motion';
 import styles from './InternationalPhoneInput.module.css';
 
 const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
+let phoneLibCache = null;
+let phoneLibPromise = null;
+function loadPhoneLib() {
+  if (phoneLibCache) return Promise.resolve(phoneLibCache);
+  if (!phoneLibPromise) {
+    phoneLibPromise = import('libphonenumber-js/min').then((mod) => {
+      phoneLibCache = mod;
+      return mod;
+    });
+  }
+  return phoneLibPromise;
+}
 
 function FlagIcon({ code, visible }) {
   if (!visible) {
@@ -28,13 +38,14 @@ export default function InternationalPhoneInput({
   variant = 'default', // 'default' | 'career'
   className = ''
 }) {
+  const [phoneLib, setPhoneLib] = useState(() => phoneLibCache);
   const [country, setCountry] = useState(() => {
-    const parsed = typeof value === 'string' ? parsePhoneNumberFromString(value) : null;
+    const parsed = phoneLibCache && typeof value === 'string' ? phoneLibCache.parsePhoneNumberFromString(value) : null;
     return parsed?.country || 'IN';
   });
   const [localValue, setLocalValue] = useState(() => {
-    const parsed = typeof value === 'string' ? parsePhoneNumberFromString(value) : null;
-    return parsed ? parsed.formatNational() : '';
+    const parsed = phoneLibCache && typeof value === 'string' ? phoneLibCache.parsePhoneNumberFromString(value) : null;
+    return parsed ? parsed.formatNational() : (typeof value === 'string' ? value : '');
   });
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -48,15 +59,33 @@ export default function InternationalPhoneInput({
   const listRef = useRef(null);
   const inputRef = useRef(null);
 
+  const ensurePhoneLib = useCallback(() => {
+    if (phoneLib) return Promise.resolve(phoneLib);
+    return loadPhoneLib().then((mod) => {
+      setPhoneLib(mod);
+      return mod;
+    });
+  }, [phoneLib]);
+
+  useEffect(() => {
+    if (value) void ensurePhoneLib();
+  }, [value, ensurePhoneLib]);
+
   // Native form validity must agree with the number shown in this control.
   useEffect(() => {
-    const parsed = localValue ? parsePhoneNumberFromString(localValue, country) : null;
-    inputRef.current?.setCustomValidity(!localValue || parsed?.isValid() ? '' : 'Enter a valid phone number.');
-  }, [localValue, country]);
+    if (!localValue) {
+      inputRef.current?.setCustomValidity('');
+      return;
+    }
+    if (!phoneLib) return;
+    const parsed = phoneLib.parsePhoneNumberFromString(localValue, country);
+    inputRef.current?.setCustomValidity(parsed?.isValid() ? '' : 'Enter a valid phone number.');
+  }, [localValue, country, phoneLib]);
 
-  // Initialize all countries on mount
+  // Initialize all countries only once phoneLib is loaded
   const allCountries = useMemo(() => {
-    return getCountries().map(code => {
+    if (!phoneLib) return [];
+    return phoneLib.getCountries().map(code => {
       let name = code;
       try {
         name = regionNames.of(code);
@@ -66,10 +95,12 @@ export default function InternationalPhoneInput({
       return {
         code,
         name,
-        dialCode: `+${getCountryCallingCode(code)}`
+        dialCode: `+${phoneLib.getCountryCallingCode(code)}`
       };
     }).sort((a, b) => a.name.localeCompare(b.name));
-  }, []);
+  }, [phoneLib]);
+
+  const dialCode = phoneLib ? phoneLib.getCountryCallingCode(country) : (country === 'IN' ? '91' : '');
 
   // Filter countries based on search
   const filteredCountries = useMemo(() => {
@@ -175,8 +206,8 @@ export default function InternationalPhoneInput({
     setSearchQuery('');
 
     // Re-format existing local value for the new country
-    if (localValue) {
-      const formatter = new AsYouType(c.code);
+    if (localValue && phoneLib) {
+      const formatter = new phoneLib.AsYouType(c.code);
       const stripped = localValue.replace(/\D/g, '');
       if (!stripped) {
         setLocalValue('');
@@ -185,7 +216,7 @@ export default function InternationalPhoneInput({
       } else {
         const formatted = formatter.input(stripped);
         setLocalValue(formatted);
-        const parsed = parsePhoneNumberFromString(stripped, c.code);
+        const parsed = phoneLib.parsePhoneNumberFromString(stripped, c.code);
         const valid = Boolean(parsed?.isValid());
         setIsValid(valid);
         onChange?.(valid ? parsed.format('E.164') : formatted);
@@ -197,26 +228,24 @@ export default function InternationalPhoneInput({
     }
   };
 
-  const handleInputChange = (e) => {
-    let input = e.target.value;
-    let activeCountry = country;
+  const formatAndEmit = useCallback((rawInput, activeCountry, mod) => {
+    let text = rawInput;
+    let targetCountry = activeCountry;
 
-    // If the user pastes a full international number (e.g. +1 415...)
-    if (input.startsWith('+')) {
-      const parsed = parsePhoneNumberFromString(input);
+    if (text.startsWith('+')) {
+      const parsed = mod.parsePhoneNumberFromString(text);
       if (parsed && parsed.country) {
-        activeCountry = parsed.country;
+        targetCountry = parsed.country;
         setCountry(parsed.country);
-        input = parsed.formatNational();
+        text = parsed.formatNational();
       }
     }
 
-    const formatter = new AsYouType(activeCountry);
-    const formatted = formatter.input(input);
+    const formatter = new mod.AsYouType(targetCountry);
+    const formatted = formatter.input(text);
     setLocalValue(formatted);
 
-    // Provide E.164 string to parent
-    const parsed = parsePhoneNumberFromString(formatted, activeCountry);
+    const parsed = mod.parsePhoneNumberFromString(formatted, targetCountry);
     if (!formatted.trim()) {
       setIsValid(true);
       onChange?.('');
@@ -224,14 +253,32 @@ export default function InternationalPhoneInput({
       onChange?.(parsed.format('E.164'));
       setIsValid(true);
     } else {
-      onChange?.(formatted); // emit the unvalidated/incomplete string
+      onChange?.(formatted);
     }
+  }, [onChange]);
+
+  const handleInputChange = (e) => {
+    const input = e.target.value;
+    if (!phoneLib) {
+      setLocalValue(input);
+      onChange?.(input.trim() ? input : '');
+      void ensurePhoneLib().then((mod) => formatAndEmit(input, country, mod));
+      return;
+    }
+    formatAndEmit(input, country, phoneLib);
   };
 
   const handleBlur = (e) => {
     if (localValue) {
-      const parsed = parsePhoneNumberFromString(localValue, country);
-      setIsValid(parsed ? parsed.isValid() : false);
+      if (phoneLib) {
+        const parsed = phoneLib.parsePhoneNumberFromString(localValue, country);
+        setIsValid(parsed ? parsed.isValid() : false);
+      } else {
+        void ensurePhoneLib().then((mod) => {
+          const parsed = mod.parsePhoneNumberFromString(localValue, country);
+          setIsValid(parsed ? parsed.isValid() : false);
+        });
+      }
     } else {
       setIsValid(true); // empty is valid until form submission if not required
     }
@@ -291,15 +338,19 @@ export default function InternationalPhoneInput({
           ref={countryButtonRef}
           type="button"
           className={isCareer ? styles.countrySelectBtnCareer : (variant === 'line' ? styles.countrySelectBtnLine : styles.countrySelectBtn)}
-          onClick={() => !disabled && setIsDropdownOpen(!isDropdownOpen)}
+          onClick={() => {
+            if (disabled) return;
+            void ensurePhoneLib();
+            setIsDropdownOpen(!isDropdownOpen);
+          }}
           aria-expanded={isDropdownOpen}
           aria-haspopup="listbox"
           aria-controls={isDropdownOpen ? `${id}-country-list` : undefined}
-          aria-label={`Select country +${getCountryCallingCode(country)}`}
+          aria-label={`Select country +${dialCode}`}
           disabled={disabled}
         >
           <Image src={`/flags/${country}`} alt="" width={21} height={14} unoptimized className={styles.flagIcon} />
-          <span className={isCareer ? styles.dialCodeCareer : styles.dialCode}>+{getCountryCallingCode(country)}</span>
+          <span className={isCareer ? styles.dialCodeCareer : styles.dialCode}>+{dialCode}</span>
           <ChevronDown size={14} className={isCareer ? styles.chevronCareer : styles.chevron} />
         </button>
 
@@ -310,6 +361,7 @@ export default function InternationalPhoneInput({
           type="tel"
           className={isCareer ? styles.phoneInputCareer : styles.phoneInput}
           value={localValue}
+          onFocus={() => void ensurePhoneLib()}
           onChange={handleInputChange}
           onBlur={handleBlur}
           placeholder={placeholder}
@@ -332,16 +384,11 @@ export default function InternationalPhoneInput({
         }} />
       )}
 
-      <AnimatePresence>
-        {isDropdownOpen && (
-          <motion.div
-            className={isCareer ? styles.dropdownCareer : styles.dropdown}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.16 }}
-            onKeyDown={handleDropdownKeyDown}
-          >
+      {isDropdownOpen && (
+        <div
+          className={isCareer ? styles.dropdownCareer : styles.dropdown}
+          onKeyDown={handleDropdownKeyDown}
+        >
             <div className={isCareer ? styles.searchHeaderCareer : styles.searchHeader}>
               <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
                 <Search size={14} color="#62748A" style={{ position: 'absolute', left: '10px' }} />
@@ -380,9 +427,8 @@ export default function InternationalPhoneInput({
                 <div role="status" className={isCareer ? styles.noResultsCareer : styles.noResults}>No countries found.</div>
               )}
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
     </div>
   );
 }

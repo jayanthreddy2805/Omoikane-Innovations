@@ -94,17 +94,17 @@ export default function SelectedWork() {
                 className={`${styles.detailsWrapper} ${isActive ? styles.detailsWrapperOpen : ""}`}
               >
                 <div className={styles.detailsInner}>
-                  {loadedIndices.includes(index) && <div className={`${styles.detailsContent} ${isActive ? styles.detailsContentOpen : ""}`}>
+                  <div className={`${styles.detailsContent} ${isActive ? styles.detailsContentOpen : ""}`}>
                     {/* Large project image on the left */}
                     <div className={styles.imageCol}>
                       <div className={styles.imageWrapper}>
-                        <Image
+                        {loadedIndices.includes(index) && <Image
                           src={project.image}
                           alt={project.alt}
                           fill
                           className={`${styles.projectImage} ${isActive ? styles.projectImageActive : ""}`}
                           sizes="(max-width: 860px) calc(100vw - 40px), (max-width: 1280px) 45vw, 560px"
-                        />
+                        />}
                       </div>
                     </div>
 
@@ -127,7 +127,7 @@ export default function SelectedWork() {
                         </Link>
                       </div>
                     </div>
-                  </div>}
+                  </div>
                 </div>
               </div>
             </div>
