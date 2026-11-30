@@ -262,7 +262,7 @@
 
 @media (min-width: 1101px) and (max-width: 1366px) {
   .heading {
-    margin-top: 56px;
+    margin-top: 71px;
     font-size: calc(clamp(44px, 5.5vw, 74px) - 10px);
   }
 }
