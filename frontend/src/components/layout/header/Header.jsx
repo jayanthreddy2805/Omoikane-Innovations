@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import Link from "@/components/shared/IntentLink";
+import Link, { handleSamePageScroll } from "@/components/shared/IntentLink";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import useReducedMotionPreference from "@/hooks/useReducedMotionPreference";
@@ -308,7 +308,12 @@ export default function Header() {
                       >
                         <div className={styles.dropdownLabel}>Open Roles</div>
                         {item.dropdown.map((opt) => (
-                          <Link key={opt.href} href={opt.href} className={`${styles.dropdownItem} ${pathname === opt.href ? styles.dropdownItemActive : ""}`}>
+                          <Link
+                            key={opt.href}
+                            href={opt.href}
+                            onClick={() => setCareersOpen(false)}
+                            className={`${styles.dropdownItem} ${pathname === opt.href ? styles.dropdownItemActive : ""}`}
+                          >
                             <div className={styles.dropdownItemContent}>
                               <span className={styles.dropdownItemTitle}>{opt.title}</span>
                               <span className={styles.dropdownItemDesc}>{opt.desc}</span>
@@ -369,6 +374,7 @@ export default function Header() {
         {/* ── MOBILE HAMBURGER ── */}
         <button
           ref={mobileButtonRef}
+          type="button"
           className={styles.hamburger}
           onClick={() => setMobileOpen((v) => !v)}
           aria-label="Menu"
@@ -406,8 +412,8 @@ export default function Header() {
             <Image
               src="/images/shared/omoikane-logo.png"
               alt=""
-              width={40}
-              height={40}
+              width={44}
+              height={44}
               className={styles.drawerLogoImg}
             />
             <div className={styles.drawerBrandText}>
@@ -426,7 +432,7 @@ export default function Header() {
               mobileButtonRef.current?.focus();
             }}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
               <path d="M6 6L18 18M6 18L18 6" />
             </svg>
           </button>
@@ -441,7 +447,7 @@ export default function Header() {
             return (
               <React.Fragment key={item.label}>
                 {item.dropdown ? (
-                  <>
+                  <div className={styles.drawerGroup}>
                     <button
                       type="button"
                       className={`${styles.drawerRow} ${isItemActive ? styles.drawerRowActive : ""}`}
@@ -451,8 +457,8 @@ export default function Header() {
                     >
                       <span className={styles.drawerRowLabel}>{item.label}</span>
                       <svg
-                        width="18"
-                        height="18"
+                        width="22"
+                        height="22"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
@@ -475,14 +481,11 @@ export default function Header() {
                             className={`${styles.drawerSubLink} ${pathname === opt.href ? styles.drawerSubLinkActive : ""}`}
                           >
                             <span>{opt.title}</span>
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                              <path d="M7 17L17 7M17 7H8M17 7V16" />
-                            </svg>
                           </Link>
                         ))}
                       </div>
                     )}
-                  </>
+                  </div>
                 ) : (
                   <Link
                     href={item.href}
@@ -490,15 +493,14 @@ export default function Header() {
                     className={`${styles.drawerRow} ${isItemActive ? styles.drawerRowActive : ""}`}
                   >
                     <span className={styles.drawerRowLabel}>{item.label}</span>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={styles.drawerRowArrow} aria-hidden="true">
-                      <path d="M7 17L17 7M17 7H8M17 7V16" />
-                    </svg>
                   </Link>
                 )}
               </React.Fragment>
             );
           })}
+        </nav>
 
+        <div className={styles.drawerFooter}>
           <button
             type="button"
             className={styles.drawerSearchRow}
@@ -508,24 +510,17 @@ export default function Header() {
               setSearchOpen(true);
             }}
           >
-            <span className={styles.drawerSearchInner}>
-              <svg width="17" height="17" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                <circle cx="7.5" cy="7.5" r="5.5" stroke="currentColor" strokeWidth="1.75" />
-                <path d="M13 13L16 16" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
-              </svg>
-              <span>Search</span>
-            </span>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={styles.drawerRowArrow} aria-hidden="true">
-              <path d="M7 17L17 7M17 7H8M17 7V16" />
+            <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <circle cx="7.5" cy="7.5" r="5.5" stroke="currentColor" strokeWidth="1.75" />
+              <path d="M13 13L16 16" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
             </svg>
+            <span>Search pages &amp; roles…</span>
           </button>
-        </nav>
 
-        <div className={styles.drawerFooter}>
           <Link href="/contact" className={styles.drawerCtaBtn} onClick={() => setMobileOpen(false)}>
-            <span>Contact Us</span>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M7 17L17 7M17 7H8M17 7V16" />
+            <span>Get in touch</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
             </svg>
           </Link>
         </div>
@@ -563,8 +558,9 @@ export default function Header() {
                   className={styles.searchInput}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && searchResults.length > 0) {
-                      if (typeof window !== "undefined") {
-                        router.push(searchResults[0].href);
+                      const dest = searchResults[0].href;
+                      if (!handleSamePageScroll(dest) && typeof window !== "undefined") {
+                        router.push(dest);
                       }
                       setSearchOpen(false);
                     }
