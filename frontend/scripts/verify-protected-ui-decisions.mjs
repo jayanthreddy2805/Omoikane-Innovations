@@ -17,17 +17,16 @@ const [home, technology, technologyCss, header, careers, leadership, leadershipM
 
 for (const sector of ["aerospace", "defense"]) {
   assert.match(technology, new RegExp(`id:\\s*["']${sector}["']`), `Technology retains ${sector}`);
+  assert.match(home, /href:\s*`\/expertise#\$\{item\.id\}`/, "Home Technology cards link to Technology category anchors");
 }
 for (const removed of ["automotive", "railways"]) {
   assert.doesNotMatch(technology, new RegExp(`id:\\s*["']${removed}["']`),
     `${removed} must remain off Technology`);
-  assert.match(home, new RegExp(`id:\\s*["']${removed}["']`),
-    `${removed} must remain visible on Home`);
+  assert.match(home, new RegExp(`id:\\s*['"]${removed}['"][^\\n]*hidden:\\s*true`),
+    `${removed} must remain hidden on Home`);
   assert.doesNotMatch(header, new RegExp(`/expertise#${removed}`),
     `${removed} must not link to a removed Technology anchor`);
 }
-assert.match(home, /href:\s*item\.id\s*===\s*['"]automotive['"]\s*\|\|\s*item\.id\s*===\s*['"]railways['"]\s*\?\s*['"]\/contact['"]/,
-  "Home's additional sectors must link to Contact, not deleted anchors");
 
 assert.match(header, /label:\s*["']Careers["'][\s\S]*?dropdown:\s*\[/,
   "Careers desktop/mobile department dropdown remains enabled");

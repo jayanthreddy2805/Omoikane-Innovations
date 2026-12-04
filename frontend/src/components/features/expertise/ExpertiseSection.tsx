@@ -123,14 +123,17 @@ export function ExpertiseSection() {
   );
 
   useEffect(() => {
-    if (!mobile) return;
     let frame: number | undefined;
     const followCategoryLink = () => {
       const index = expertise.findIndex(item => `#${item.id}` === window.location.hash);
       if (index < 0) return;
       changeActive(index);
       frame = window.requestAnimationFrame(() => {
-        sectionRef.current?.scrollIntoView({ behavior: 'instant', block: 'start' });
+        if (mobile) {
+          sectionRef.current?.scrollIntoView({ behavior: 'instant', block: 'start' });
+        } else {
+          sceneRefs.current[index]?.scrollIntoView({ behavior: 'instant', block: 'center' });
+        }
       });
     };
     followCategoryLink();

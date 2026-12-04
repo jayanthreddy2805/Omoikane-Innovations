@@ -30,21 +30,24 @@ const EXPERTISE_VISUALS = {
   automotive: { image: '/images/careers/electronics/embedded-pcb.jpg', alt: 'Automotive electronics illustration', icons: [Cpu, Zap, Layers] },
   railways: { image: '/images/about/domain-industrial.jpg', alt: 'Industrial engineering illustration', icons: [Activity, Layers, Shield] },
 };
-// The home overview includes industrial sectors that do not have Technology detail sections.
-const HOME_EXPERTISE = [
-  ...expertise,
+// Automotive and Railways are hidden on Home for now while Technology covers Aerospace and Defense.
+const INDUSTRIAL_SECTORS = [
   {
-    id: 'automotive', title: 'Automotive',
+    id: 'automotive', title: 'Automotive', hidden: true,
     systems: ['Automotive ECU solutions', 'Real-time embedded systems', 'Vehicle automation'],
   },
   {
-    id: 'railways', title: 'Railways',
+    id: 'railways', title: 'Railways', hidden: true,
     systems: ['Predictive maintenance', 'Industrial automation', 'Intelligent control systems'],
   },
 ];
+const HOME_EXPERTISE = [
+  ...expertise,
+  ...INDUSTRIAL_SECTORS.filter(item => !item.hidden),
+];
 const EXPERTISE_SLIDES = HOME_EXPERTISE.map(item => ({
   id: item.id, title: item.title,
-  href: item.id === 'automotive' || item.id === 'railways' ? '/contact' : `/expertise#${item.id}`,
+  href: `/expertise#${item.id}`,
   ...EXPERTISE_VISUALS[item.id],
   items: item.systems.map((label, index) => { const Icon = EXPERTISE_VISUALS[item.id].icons[index]; return { icon: <Icon size={16} />, label }; }),
 }));
@@ -77,7 +80,7 @@ const WHY_US_PILLARS = [
 function expertiseCard(id, variant) {
   const item = EXPERTISE_SLIDES.find(slide => slide.id === id);
   if (!item) return null;
-  return (<div key={item.href} className={variant === 'wide' ? styles.bentoCardWideWrap : undefined} style={variant === 'horizontal' ? { flex: 1 } : undefined}>
+  return (<div key={item.href} className={variant === 'wide' ? styles.bentoCardWideWrap : undefined} style={variant === 'horizontal' ? { flex: 1 } : variant === 'tall' ? { height: '100%' } : undefined}>
     <Link href={item.href} className={`${styles.bentoCard} ${variant === 'wide' ? styles.bentoCardWide : variant === 'horizontal' ? styles.bentoCardHorizontal : styles.bentoCardTall}`}>
       <div className={styles.bentoTextCol}>
         <h3 className={styles.bentoTitle} data-type-role="bentoTitle">{item.title}</h3>
@@ -121,15 +124,14 @@ export default function HomeClient() {
           <header className={styles.sectionHeader}>
             <h2 className={styles.sectionTitle} data-type-role="sectionTitle">CORE EXPERTISE</h2>
             <p className={styles.sectionSubtitle} data-type-role="sectionSubtitle">
-              We build advanced products for mission-critical Aerospace and Defense systems, extending to selected industrial domains.
+              We build advanced products for mission-critical Aerospace and Defense systems.
             </p>
           </header>
 
           <div className={styles.expertiseViewportSlot}>
             {!mobile && <div className={styles.bentoGrid}>
-              {expertiseCard('aerospace', 'tall', 0)}
-              <div className={styles.bentoRightStack}>{expertiseCard('defense', 'horizontal', 1)}{expertiseCard('automotive', 'horizontal', 2)}</div>
-              {expertiseCard('railways', 'wide', 3)}
+              {expertiseCard('aerospace', 'tall')}
+              {expertiseCard('defense', 'tall')}
             </div>}
 
             {/* ── Mobile Expertise Carousel (<= 768px) ── */}

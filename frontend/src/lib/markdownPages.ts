@@ -28,8 +28,6 @@ Omoikane Innovations designs and builds precision autonomous platforms, avionics
 
 - **Aerospace**: Flight controllers, propulsion electronics, GNSS navigation, and UAV systems.
 - **Defense**: Secure datalinks, ruggedized embedded electronics, and autonomous surveillance platforms.
-- **Automotive**: Precision control electronics and vehicle systems integration.
-- **Railways**: Industrial-grade embedded hardware and reliable positioning architectures.
 
 ## Products & Systems
 

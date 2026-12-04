@@ -26,16 +26,19 @@ try {
     if (width === 375) {
       const title = page.locator('[class*="carouselTitle"]');
       const seen = [];
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < 2; i++) {
         seen.push((await title.innerText()).toLowerCase());
         const href = await page.getByRole('link', { name: /Explore possibilities/ }).getAttribute('href');
-        assert.ok(href === '/contact' || href.startsWith('/expertise#'), href);
+        assert.ok(href.startsWith('/expertise#'), href);
         await page.getByRole('button', { name: 'Next slide' }).click();
       }
-      assert.deepEqual(seen, ['aerospace', 'defense', 'automotive', 'railways']);
+      assert.deepEqual(seen, ['aerospace', 'defense']);
     } else {
-      for (const name of ['Aerospace', 'Defense', 'Automotive', 'Railways']) {
+      for (const name of ['Aerospace', 'Defense']) {
         assert.ok(await page.getByRole('link', { name: new RegExp(name, 'i') }).count() > 0, `${name} card`);
+      }
+      for (const hiddenName of ['Automotive', 'Railways']) {
+        assert.equal(await page.getByRole('link', { name: new RegExp(hiddenName, 'i') }).count(), 0, `${hiddenName} hidden on Home`);
       }
     }
     await page.goto(origin + '/expertise');
