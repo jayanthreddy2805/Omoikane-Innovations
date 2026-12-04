@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import styles from "@/app/page.module.css";
 import CallToAction from "@/components/shared/CallToAction";
-import SelectedWork from "@/components/features/home/SelectedWork";
+import SelectedWork from "@/components/features/home/Selut not recieved anyectedWork";
 import HomeCareers from "@/components/features/home/HomeCareers";
 import { HomeHeroBanner } from "@/components/shared/HeroBanner";
 
@@ -30,24 +30,21 @@ const EXPERTISE_VISUALS = {
   automotive: { image: '/images/careers/electronics/embedded-pcb.jpg', alt: 'Automotive electronics illustration', icons: [Cpu, Zap, Layers] },
   railways: { image: '/images/about/domain-industrial.jpg', alt: 'Industrial engineering illustration', icons: [Activity, Layers, Shield] },
 };
-// Automotive and Railways are hidden on Home for now while Technology covers Aerospace and Defense.
-const INDUSTRIAL_SECTORS = [
+// The home overview includes industrial sectors that do not have Technology detail sections.
+const HOME_EXPERTISE = [
+  ...expertise,
   {
-    id: 'automotive', title: 'Automotive', hidden: true,
+    id: 'automotive', title: 'Automotive',
     systems: ['Automotive ECU solutions', 'Real-time embedded systems', 'Vehicle automation'],
   },
   {
-    id: 'railways', title: 'Railways', hidden: true,
+    id: 'railways', title: 'Railways',
     systems: ['Predictive maintenance', 'Industrial automation', 'Intelligent control systems'],
   },
 ];
-const HOME_EXPERTISE = [
-  ...expertise,
-  ...INDUSTRIAL_SECTORS.filter(item => !item.hidden),
-];
 const EXPERTISE_SLIDES = HOME_EXPERTISE.map(item => ({
   id: item.id, title: item.title,
-  href: `/expertise#${item.id}`,
+  href: item.id === 'automotive' || item.id === 'railways' ? '/contact' : `/expertise#${item.id}`,
   ...EXPERTISE_VISUALS[item.id],
   items: item.systems.map((label, index) => { const Icon = EXPERTISE_VISUALS[item.id].icons[index]; return { icon: <Icon size={16} />, label }; }),
 }));
@@ -80,7 +77,7 @@ const WHY_US_PILLARS = [
 function expertiseCard(id, variant) {
   const item = EXPERTISE_SLIDES.find(slide => slide.id === id);
   if (!item) return null;
-  return (<div key={item.href} className={variant === 'wide' ? styles.bentoCardWideWrap : undefined} style={variant === 'horizontal' ? { flex: 1 } : variant === 'tall' ? { height: '100%' } : undefined}>
+  return (<div key={item.href} className={variant === 'wide' ? styles.bentoCardWideWrap : undefined} style={variant === 'horizontal' ? { flex: 1 } : undefined}>
     <Link href={item.href} className={`${styles.bentoCard} ${variant === 'wide' ? styles.bentoCardWide : variant === 'horizontal' ? styles.bentoCardHorizontal : styles.bentoCardTall}`}>
       <div className={styles.bentoTextCol}>
         <h3 className={styles.bentoTitle} data-type-role="bentoTitle">{item.title}</h3>
@@ -124,14 +121,15 @@ export default function HomeClient() {
           <header className={styles.sectionHeader}>
             <h2 className={styles.sectionTitle} data-type-role="sectionTitle">CORE EXPERTISE</h2>
             <p className={styles.sectionSubtitle} data-type-role="sectionSubtitle">
-              We build advanced products for mission-critical Aerospace and Defense systems.
+              We build advanced products for mission-critical Aerospace and Defense systems, extending to selected industrial domains.
             </p>
           </header>
 
           <div className={styles.expertiseViewportSlot}>
             {!mobile && <div className={styles.bentoGrid}>
-              {expertiseCard('aerospace', 'tall')}
-              {expertiseCard('defense', 'tall')}
+              {expertiseCard('aerospace', 'tall', 0)}
+              <div className={styles.bentoRightStack}>{expertiseCard('defense', 'horizontal', 1)}{expertiseCard('automotive', 'horizontal', 2)}</div>
+              {expertiseCard('railways', 'wide', 3)}
             </div>}
 
             {/* ── Mobile Expertise Carousel (<= 768px) ── */}
