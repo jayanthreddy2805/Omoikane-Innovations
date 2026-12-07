@@ -7,102 +7,131 @@ import styles from "./LeadershipGallery.module.css";
 const PROFILES = [
   {
     id: "shakuntala-madli",
+    eyebrow: "01 — BOARD OF DIRECTORS",
+    portraitTag: "BOARD OF DIRECTORS",
     name: "Shakuntala Mahadevappa Madli",
     designation: "Director",
     roleTitle: "Director | Board of Directors",
-    focus: "Corporate Governance | Strategic Oversight | Institutional Development",
     image: "/images/leadership/shakuntala-madli.svg",
+    lead: "Provides strategic oversight and contributes to corporate governance, organizational development and long-term business direction. Supports the company's institutional objectives, leadership framework and sustainable growth strategy.",
+    bio: "Shakuntala Mahadevappa Madli serves as a Director of Omoikane Innovations Private Limited, contributing to the company's corporate leadership and strategic development. Her role supports the organization's commitment to building a strong foundation for indigenous innovation, technological advancement and sustainable business growth across the aerospace, defence and advanced engineering sectors.",
+    specs: [
+      { label: "BOARD", value: "Board of Directors" },
+      { label: "DESIGNATION", value: "Director" },
+    ],
+    areasHeading: "Focus Areas",
+    areas: [
+      "Corporate Governance",
+      "Strategic Oversight",
+      "Institutional Development",
+    ],
+    responsibilitiesHeading: "Role & Responsibilities",
     responsibilities:
       "Provides strategic oversight and contributes to corporate governance, organizational development and long-term business direction. Supports the company's institutional objectives, leadership framework and sustainable growth strategy.",
-    profile:
-      "Shakuntala Mahadevappa Madli serves as a Director of Omoikane Innovations Private Limited, contributing to the company's corporate leadership and strategic development. Her role supports the organization's commitment to building a strong foundation for indigenous innovation, technological advancement and sustainable business growth across the aerospace, defence and advanced engineering sectors.",
   },
   {
     id: "anjali-chikkamanoor",
+    eyebrow: "02 — BOARD OF DIRECTORS",
+    portraitTag: "BOARD OF DIRECTORS",
     name: "Anjali Chikkamanoor",
     designation: "Director",
     roleTitle: "Director | Board of Directors",
-    focus: "Corporate Governance | Strategic Planning | Organizational Development",
     image: "/images/leadership/anjali-chikkamanoor.svg",
+    lead: "Contributes to board-level decision-making, corporate governance, organizational strategy and business development oversight. Supports the company's long-term vision, institutional growth and strategic objectives.",
+    bio: "Anjali Chikkamanoor serves as a Director of Omoikane Innovations Private Limited, contributing to the company's corporate leadership and organizational development. She supports the company's vision of strengthening India's indigenous technology ecosystem through innovation-led development in unmanned systems, aerospace, defence electronics and advanced engineering solutions.",
+    specs: [
+      { label: "BOARD", value: "Board of Directors" },
+      { label: "DESIGNATION", value: "Director" },
+    ],
+    areasHeading: "Focus Areas",
+    areas: [
+      "Corporate Governance",
+      "Strategic Planning",
+      "Organizational Development",
+    ],
+    responsibilitiesHeading: "Role & Responsibilities",
     responsibilities:
       "Contributes to board-level decision-making, corporate governance, organizational strategy and business development oversight. Supports the company's long-term vision, institutional growth and strategic objectives.",
-    profile:
-      "Anjali Chikkamanoor serves as a Director of Omoikane Innovations Private Limited, contributing to the company's corporate leadership and organizational development. She supports the company's vision of strengthening India's indigenous technology ecosystem through innovation-led development in unmanned systems, aerospace, defence electronics and advanced engineering solutions.",
   },
   {
     id: "shanbholing-madli",
+    eyebrow: "03 — EXECUTIVE LEADERSHIP",
+    portraitTag: "EXECUTIVE LEADERSHIP",
     name: "Shanbholing M",
     designation: "Chief Executive Officer (CEO)",
     roleTitle: "Chief Executive Officer (CEO)",
-    focus: "7 Years of Professional Experience | Aerospace | Defence | Naval | Automotive | Embedded Hardware Design | Advanced PCB Engineering",
     image: "/images/leadership/shanbholing-madli.svg",
-    responsibilitiesList: [
-      "Corporate Strategy",
-      "Business Development",
-      "Executive Leadership",
-      "Technology Roadmap",
-      "Product Development",
-      "Engineering Team Leadership",
-      "Strategic Partnerships",
-      "Business Growth",
-      "Product Commercialization",
-      "Organizational Development",
+    lead: "Shanbholing M brings 7 years of professional experience across the aerospace, defence, naval and automotive sectors, with expertise in embedded hardware design and advanced PCB engineering.",
+    bio: "As Chief Executive Officer, he leads the organisation's corporate strategy, business development and overall executive direction. His responsibilities include defining technology roadmaps, guiding product development initiatives and providing strategic direction to engineering teams. He also drives strategic partnerships, product commercialisation, business growth and organisational development.",
+    specs: [
+      { label: "EXPERIENCE", value: "7 Years" },
+      { label: "EMAIL", value: "info@omoikaneinnovations.com", href: "mailto:info@omoikaneinnovations.com" },
+      { label: "PHONE", value: "+91 88610 35848", href: "tel:+918861035848" },
     ],
-    email: "info@omoikaneinnovations.com",
-    phone: "+91 88610 35848",
-    phoneHref: "+918861035848",
+    areasHeading: "Areas of Experience",
+    areas: [
+      "Aerospace",
+      "Defence",
+      "Naval",
+      "Automotive",
+      "Embedded Hardware Design",
+      "Advanced PCB Engineering",
+    ],
+    responsibilitiesHeading: "Key Responsibilities",
+    responsibilities:
+      "Provides executive leadership and strategic direction for the organisation, guiding corporate strategy and business development initiatives. Oversees technology roadmap planning and product development while providing direction to engineering teams. Drives strategic partnerships, product commercialisation and business growth, while supporting organisational development and long-term business objectives.",
   },
   {
     id: "padmanabha-chikkamanoor",
+    eyebrow: "04 — EXECUTIVE LEADERSHIP",
+    portraitTag: "EXECUTIVE LEADERSHIP",
     name: "Padmanabha C",
     designation: "Chief Business Development Officer (CBDO)",
     roleTitle: "Chief Business Development Officer (CBDO)",
-    focus: "2 Years of Professional Experience | Software Development | Business Development | Strategic Partnerships | Client Relationship Management",
     image: "/images/leadership/padmanabha-chikkamanoor.svg",
-    responsibilitiesList: [
-      "Business Development Strategy",
-      "Revenue Generation & Growth",
-      "New Business Opportunities",
-      "Client Acquisition & Retention",
-      "Strategic Partnerships & Alliances",
-      "Market Research & Competitive Analysis",
-      "Lead Generation & Conversion",
-      "Corporate Client Relations",
-      "Business Negotiations & Proposals",
-      "Market Expansion",
-      "Sales Strategy & Execution",
-      "Customer Engagement",
-      "Cross-Functional Coordination",
-      "Business Growth Planning",
+    lead: "Padmanabha C brings 2 years of professional experience in software development and business development, with a focus on strategic partnerships and client relationship management.",
+    bio: "As Chief Business Development Officer, he focuses on expanding business opportunities, strengthening client relationships and developing strategic partnerships. His responsibilities encompass business development strategy, revenue generation, client acquisition and retention, market research and competitive analysis. He also drives sales initiatives, manages business negotiations and proposals, and supports market expansion and sustainable business growth.",
+    specs: [
+      { label: "EXPERIENCE", value: "2 Years" },
+      { label: "EMAIL", value: "bd@omoikaneinnovations.com", href: "mailto:bd@omoikaneinnovations.com" },
+      { label: "PHONE", value: "+91 93536 27825", href: "tel:+919353627825" },
     ],
-    email: "bd@omoikaneinnovations.com",
-    phone: "+91 93536 27825",
-    phoneHref: "+919353627825",
+    areasHeading: "Areas of Experience",
+    areas: [
+      "Software Development",
+      "Business Development",
+      "Strategic Partnerships",
+      "Client Relationship Management",
+    ],
+    responsibilitiesHeading: "Key Responsibilities",
+    responsibilities:
+      "Leads business development initiatives focused on revenue generation, market expansion and identifying new business opportunities. Drives client acquisition, retention and relationship management while developing strategic partnerships and corporate alliances. Oversees market research, competitive analysis, lead generation and conversion, and business negotiations and proposals. Guides sales strategy and execution, supports customer engagement and facilitates cross-functional coordination to advance business growth objectives.",
   },
   {
     id: "vishnu-vardhan",
+    eyebrow: "05 — EXECUTIVE LEADERSHIP",
+    portraitTag: "EXECUTIVE LEADERSHIP",
     name: "Vishnu Vardhan",
     designation: "Chief Technology Officer (CTO)",
     roleTitle: "Chief Technology Officer (CTO)",
-    focus: "4 Years of Professional Experience | Mechanical Design | UAV & UGV Engineering | Aerospace Systems | Product Development",
     image: "/images/leadership/vishnu-vardhan.svg",
-    responsibilitiesList: [
-      "Overall Technology Strategy",
-      "Technical Vision & Roadmap",
-      "Research & Development Leadership",
-      "Engineering Architecture",
-      "Technology Innovation",
-      "Product Design & Development Oversight",
-      "System Integration",
-      "Technical Decision-Making",
-      "Engineering Team Leadership",
-      "Product Quality & Performance",
-      "Technology Risk Management",
-      "Technical Project Execution",
+    lead: "Vishnu Vardhan brings 4 years of professional experience in mechanical design, UAV and UGV engineering, aerospace systems and product development.",
+    bio: "As Chief Technology Officer, he leads the organisation's technology strategy, technical vision and roadmap development. His responsibilities include guiding research and development initiatives, overseeing engineering architecture and driving technology innovation. He also provides technical direction for product design and development, system integration and engineering decisions, while focusing on product quality, performance, technology risk management and technical project execution.",
+    specs: [
+      { label: "EXPERIENCE", value: "4 Years" },
+      { label: "EMAIL", value: "vishnuvardhan.a@omoikaneinnovations.com", href: "mailto:vishnuvardhan.a@omoikaneinnovations.com" },
+      { label: "PHONE", value: "+91 77801 90510", href: "tel:+917780190510" },
     ],
-    email: "vishnuvardhan.a@omoikaneinnovations.com",
-    phone: "+91 77801 90510",
-    phoneHref: "+917780190510",
+    areasHeading: "Areas of Experience",
+    areas: [
+      "Mechanical Design",
+      "UAV & UGV Engineering",
+      "Aerospace Systems",
+      "Product Development",
+    ],
+    responsibilitiesHeading: "Key Responsibilities",
+    responsibilities:
+      "Defines and drives the organisation's technology strategy, technical vision and roadmap. Leads research and development initiatives while overseeing engineering architecture and technology innovation. Provides technical direction for product design, development and system integration, guiding key engineering decisions and team activities. Oversees product quality, performance and technology risk management, while ensuring effective technical project execution in alignment with organisational technology objectives.",
   },
 ];
 
@@ -262,7 +291,6 @@ export default function LeadershipGallery() {
             <div className={styles.cardMeta}>
               <h3 className={styles.cardName}>{profile.name}</h3>
               <span className={styles.cardDesignation}>{profile.designation}</span>
-              {profile.focus && <span className={styles.cardFocus}>{profile.focus}</span>}
             </div>
           </button>
         ))}
@@ -278,20 +306,9 @@ export default function LeadershipGallery() {
           aria-labelledby={`leadership-profile-${activeProfile.id}`}
         >
           <div className={styles.profileInner}>
-            <div className={styles.profileNavRow}>
-              <button
-                ref={closeButtonRef}
-                type="button"
-                className={styles.backButton}
-                onClick={closeProfile}
-                aria-label={`Close profile for ${activeProfile.name}`}
-              >
-                <span aria-hidden="true">←</span> Back to Leadership
-              </button>
-            </div>
-
             <div className={styles.profileGrid}>
-              <div className={styles.profileMediaCol}>
+              {/* ── LEFT COLUMN: Portrait + Metadata Spec Table ── */}
+              <aside className={styles.profileLeftCol}>
                 <div className={styles.profileMediaFrame}>
                   <LoadAwarePhoto
                     src={activeProfile.image}
@@ -300,83 +317,88 @@ export default function LeadershipGallery() {
                     alt={`${activeProfile.name}, ${activeProfile.roleTitle}`}
                     className={styles.profileImage}
                   />
+                  <span className={`${styles.cornerBracket} ${styles.cornerTL}`} aria-hidden="true" />
+                  <span className={`${styles.cornerBracket} ${styles.cornerTR}`} aria-hidden="true" />
+                  <span className={`${styles.cornerBracket} ${styles.cornerBL}`} aria-hidden="true" />
+                  <span className={`${styles.cornerBracket} ${styles.cornerBR}`} aria-hidden="true" />
+                  <span className={styles.portraitCaption}>{activeProfile.portraitTag}</span>
                 </div>
-              </div>
 
-              <div className={styles.profileContentCol}>
-                <p className={styles.profileRole}>{activeProfile.roleTitle}</p>
+                <dl className={styles.specList}>
+                  {activeProfile.specs.map((spec) => (
+                    <div key={spec.label} className={styles.specRow}>
+                      <dt className={styles.specLabel}>{spec.label}</dt>
+                      <dd className={styles.specValue}>
+                        {spec.href ? (
+                          <a href={spec.href} className={styles.specLink}>
+                            {spec.value}
+                          </a>
+                        ) : (
+                          spec.value
+                        )}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </aside>
+
+              {/* ── RIGHT COLUMN: Eyebrow, Name, Quote Callout, Bio, Columns, Pager ── */}
+              <div className={styles.profileRightCol}>
+                <div className={styles.profileEyebrowRow}>
+                  <span className={styles.profileEyebrow}>{activeProfile.eyebrow}</span>
+                  <button
+                    ref={closeButtonRef}
+                    type="button"
+                    className={styles.backButton}
+                    onClick={closeProfile}
+                    aria-label={`Close profile for ${activeProfile.name}`}
+                  >
+                    <span aria-hidden="true">←</span> All Leadership
+                  </button>
+                </div>
+
                 <h2 id={`leadership-profile-${activeProfile.id}`} className={styles.profileName}>
                   {activeProfile.name}
                 </h2>
-                {activeProfile.focus && (
-                  <p className={styles.profileFocus}>{activeProfile.focus}</p>
-                )}
+                <p className={styles.profileRole}>{activeProfile.roleTitle}</p>
 
-                <div className={styles.profileRule} />
+                <p className={styles.profileLead}>{activeProfile.lead}</p>
 
-                <div className={styles.profileSection}>
-                  <h3 className={styles.profileSectionTitle}>
-                    {activeProfile.responsibilitiesList ? "Responsibilities" : "Role & Responsibilities"}
-                  </h3>
-                  {activeProfile.responsibilities && (
-                    <p className={styles.profileSectionText}>{activeProfile.responsibilities}</p>
-                  )}
-                  {activeProfile.responsibilitiesList && (
-                    <ul className={styles.responsibilitiesGrid}>
-                      {activeProfile.responsibilitiesList.map((item) => (
-                        <li key={item} className={styles.responsibilitiesItem}>
-                          {item}
-                        </li>
+                <p className={styles.profileBio}>{activeProfile.bio}</p>
+
+                <div className={styles.pillarsGrid}>
+                  <div className={styles.pillarCol}>
+                    <span className={styles.pillarIndex}>01</span>
+                    <h3 className={styles.pillarTitle}>{activeProfile.areasHeading}</h3>
+                    <ul className={styles.pillarList}>
+                      {activeProfile.areas.map((item) => (
+                        <li key={item} className={styles.pillarListItem}>{item}</li>
                       ))}
                     </ul>
-                  )}
+                  </div>
+
+                  <div className={styles.pillarCol}>
+                    <span className={styles.pillarIndex}>02</span>
+                    <h3 className={styles.pillarTitle}>{activeProfile.responsibilitiesHeading}</h3>
+                    <p className={styles.pillarText}>{activeProfile.responsibilities}</p>
+                  </div>
                 </div>
-
-                {activeProfile.profile && (
-                  <div className={styles.profileSection}>
-                    <h3 className={styles.profileSectionTitle}>Professional Profile</h3>
-                    <p className={styles.profileSectionText}>{activeProfile.profile}</p>
-                  </div>
-                )}
-
-                {(activeProfile.email || activeProfile.phone) && (
-                  <div className={styles.profileContactRow}>
-                    {activeProfile.email && (
-                      <div className={styles.profileContactItem}>
-                        <span className={styles.profileContactLabel}>Email</span>
-                        <a href={`mailto:${activeProfile.email}`} className={styles.profileContactLink}>
-                          {activeProfile.email}
-                        </a>
-                      </div>
-                    )}
-                    {activeProfile.phone && (
-                      <div className={styles.profileContactItem}>
-                        <span className={styles.profileContactLabel}>Phone</span>
-                        <a href={`tel:${activeProfile.phoneHref || activeProfile.phone}`} className={styles.profileContactLink}>
-                          {activeProfile.phone}
-                        </a>
-                      </div>
-                    )}
-                  </div>
-                )}
 
                 <nav className={styles.profilePager} aria-label="Other leadership profiles">
                   <button
                     type="button"
-                    className={styles.pagerLink}
+                    className={styles.pagerButton}
                     onClick={() => setOpenIndex(prevIndex)}
                   >
-                    <span className={styles.pagerHint}>Previous</span>
-                    <span className={styles.pagerName}>← {PROFILES[prevIndex].name}</span>
+                    <span aria-hidden="true">←</span> Previous: <strong>{PROFILES[prevIndex].name}</strong>
                   </button>
 
                   <button
                     type="button"
-                    className={`${styles.pagerLink} ${styles.pagerLinkNext}`}
+                    className={`${styles.pagerButton} ${styles.pagerButtonNext}`}
                     onClick={() => setOpenIndex(nextIndex)}
                   >
-                    <span className={styles.pagerHint}>Next</span>
-                    <span className={styles.pagerName}>{PROFILES[nextIndex].name} →</span>
+                    Next: <strong>{PROFILES[nextIndex].name}</strong> <span aria-hidden="true">→</span>
                   </button>
                 </nav>
               </div>
