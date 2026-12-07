@@ -317,6 +317,76 @@
   margin: 0;
 }
 
+.responsibilitiesGrid {
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem 1.75rem;
+}
+
+.responsibilitiesItem {
+  position: relative;
+  padding-left: 0.95rem;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  color: var(--color-ink, #102746);
+}
+
+.responsibilitiesItem::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.58em;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-blue, #0757C8);
+}
+
+.profileContactRow {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border, #DCE7F3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 2.75rem;
+}
+
+.profileContactItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.profileContactLabel {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--color-muted, #62748A);
+}
+
+.profileContactLink {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--color-navy, #061D40);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.profileContactLink:hover {
+  color: var(--color-blue, #0757C8);
+  text-decoration: underline;
+}
+
+.profileContactLink:focus-visible {
+  outline: 2px solid var(--color-blue, #0757C8);
+  outline-offset: 3px;
+}
+
 .profilePager {
   margin-top: clamp(2rem, 4.5vw, 3.25rem);
   padding-top: 1.5rem;
@@ -404,6 +474,11 @@
 
   .profileMediaFrame {
     max-width: 360px;
+  }
+
+  .responsibilitiesGrid {
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
   }
 }
 

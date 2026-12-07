@@ -31,30 +31,78 @@ const PROFILES = [
   },
   {
     id: "shanbholing-madli",
-    name: "Shanbholing Madli",
-    designation: "CEO",
-    roleTitle: "Chief Executive Officer",
+    name: "Shanbholing M",
+    designation: "Chief Executive Officer (CEO)",
+    roleTitle: "Chief Executive Officer (CEO)",
+    focus: "7 Years of Professional Experience | Aerospace | Defence | Naval | Automotive | Embedded Hardware Design | Advanced PCB Engineering",
     image: "/images/leadership/shanbholing-madli.svg",
-    responsibilities: "Leads Omoikane Innovations' corporate vision, operational execution, and engineering delivery from Bengaluru.",
-    profile: "Directs multi-disciplinary alignment across autonomous UAV systems, embedded avionics, and defense-grade hardware programs so products move cleanly from early architecture to field-ready deployment.",
+    responsibilitiesList: [
+      "Corporate Strategy",
+      "Business Development",
+      "Executive Leadership",
+      "Technology Roadmap",
+      "Product Development",
+      "Engineering Team Leadership",
+      "Strategic Partnerships",
+      "Business Growth",
+      "Product Commercialization",
+      "Organizational Development",
+    ],
+    email: "info@omoikaneinnovations.com",
+    phone: "+91 88610 35848",
+    phoneHref: "+918861035848",
   },
   {
     id: "padmanabha-chikkamanoor",
-    name: "Padmanabha Chikkamanoor",
-    designation: "CBD",
-    roleTitle: "Chief Business Development",
+    name: "Padmanabha C",
+    designation: "Chief Business Development Officer (CBDO)",
+    roleTitle: "Chief Business Development Officer (CBDO)",
+    focus: "2 Years of Professional Experience | Software Development | Business Development | Strategic Partnerships | Client Relationship Management",
     image: "/images/leadership/padmanabha-chikkamanoor.svg",
-    responsibilities: "Directs business development, strategic partnerships, and commercial growth across aerospace, defense, and industrial markets.",
-    profile: "Collaborates with UAV manufacturers, defense contractors, and system integrators to align Omoikane's flight control, propulsion, GNSS, and communication platforms with real-world platform needs.",
+    responsibilitiesList: [
+      "Business Development Strategy",
+      "Revenue Generation & Growth",
+      "New Business Opportunities",
+      "Client Acquisition & Retention",
+      "Strategic Partnerships & Alliances",
+      "Market Research & Competitive Analysis",
+      "Lead Generation & Conversion",
+      "Corporate Client Relations",
+      "Business Negotiations & Proposals",
+      "Market Expansion",
+      "Sales Strategy & Execution",
+      "Customer Engagement",
+      "Cross-Functional Coordination",
+      "Business Growth Planning",
+    ],
+    email: "bd@omoikaneinnovations.com",
+    phone: "+91 93536 27825",
+    phoneHref: "+919353627825",
   },
   {
     id: "vishnu-vardhan",
     name: "Vishnu Vardhan",
-    designation: "CTO",
-    roleTitle: "Chief Technology Officer",
+    designation: "Chief Technology Officer (CTO)",
+    roleTitle: "Chief Technology Officer (CTO)",
+    focus: "4 Years of Professional Experience | Mechanical Design | UAV & UGV Engineering | Aerospace Systems | Product Development",
     image: "/images/leadership/vishnu-vardhan.svg",
-    responsibilities: "Leads technical architecture and R&D across Omoikane Innovations' software, electronics, and mechanical engineering teams.",
-    profile: "Oversees the end-to-end engineering lifecycle — spanning flight controller and motor drive hardware, real-time embedded firmware, multi-constellation GNSS navigation, and resilient RF communications.",
+    responsibilitiesList: [
+      "Overall Technology Strategy",
+      "Technical Vision & Roadmap",
+      "Research & Development Leadership",
+      "Engineering Architecture",
+      "Technology Innovation",
+      "Product Design & Development Oversight",
+      "System Integration",
+      "Technical Decision-Making",
+      "Engineering Team Leadership",
+      "Product Quality & Performance",
+      "Technology Risk Management",
+      "Technical Project Execution",
+    ],
+    email: "vishnuvardhan.a@omoikaneinnovations.com",
+    phone: "+91 77801 90510",
+    phoneHref: "+917780190510",
   },
 ];
 
@@ -267,14 +315,50 @@ export default function LeadershipGallery() {
                 <div className={styles.profileRule} />
 
                 <div className={styles.profileSection}>
-                  <h3 className={styles.profileSectionTitle}>Role &amp; Responsibilities</h3>
-                  <p className={styles.profileSectionText}>{activeProfile.responsibilities}</p>
+                  <h3 className={styles.profileSectionTitle}>
+                    {activeProfile.responsibilitiesList ? "Responsibilities" : "Role & Responsibilities"}
+                  </h3>
+                  {activeProfile.responsibilities && (
+                    <p className={styles.profileSectionText}>{activeProfile.responsibilities}</p>
+                  )}
+                  {activeProfile.responsibilitiesList && (
+                    <ul className={styles.responsibilitiesGrid}>
+                      {activeProfile.responsibilitiesList.map((item) => (
+                        <li key={item} className={styles.responsibilitiesItem}>
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
 
-                <div className={styles.profileSection}>
-                  <h3 className={styles.profileSectionTitle}>Professional Profile</h3>
-                  <p className={styles.profileSectionText}>{activeProfile.profile}</p>
-                </div>
+                {activeProfile.profile && (
+                  <div className={styles.profileSection}>
+                    <h3 className={styles.profileSectionTitle}>Professional Profile</h3>
+                    <p className={styles.profileSectionText}>{activeProfile.profile}</p>
+                  </div>
+                )}
+
+                {(activeProfile.email || activeProfile.phone) && (
+                  <div className={styles.profileContactRow}>
+                    {activeProfile.email && (
+                      <div className={styles.profileContactItem}>
+                        <span className={styles.profileContactLabel}>Email</span>
+                        <a href={`mailto:${activeProfile.email}`} className={styles.profileContactLink}>
+                          {activeProfile.email}
+                        </a>
+                      </div>
+                    )}
+                    {activeProfile.phone && (
+                      <div className={styles.profileContactItem}>
+                        <span className={styles.profileContactLabel}>Phone</span>
+                        <a href={`tel:${activeProfile.phoneHref || activeProfile.phone}`} className={styles.profileContactLink}>
+                          {activeProfile.phone}
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 <nav className={styles.profilePager} aria-label="Other leadership profiles">
                   <button
