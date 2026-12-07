@@ -20,11 +20,14 @@ const PROFILES = [
   {
     id: "anjali-chikkamanoor",
     name: "Anjali Chikkamanoor",
-    designation: "Board of Director",
-    roleTitle: "Board of Director",
+    designation: "Director",
+    roleTitle: "Director | Board of Directors",
+    focus: "Corporate Governance | Strategic Planning | Organizational Development",
     image: "/images/leadership/anjali-chikkamanoor.svg",
-    responsibilities: "Contributes to board governance, strategic planning, and risk oversight across Omoikane Innovations.",
-    profile: "Works alongside fellow directors and company leadership to strengthen operational accountability, compliance standards, and long-horizon decision-making across core engineering initiatives.",
+    responsibilities:
+      "Contributes to board-level decision-making, corporate governance, organizational strategy and business development oversight. Supports the company's long-term vision, institutional growth and strategic objectives.",
+    profile:
+      "Anjali Chikkamanoor serves as a Director of Omoikane Innovations Private Limited, contributing to the company's corporate leadership and organizational development. She supports the company's vision of strengthening India's indigenous technology ecosystem through innovation-led development in unmanned systems, aerospace, defence electronics and advanced engineering solutions.",
   },
   {
     id: "shanbholing-madli",
