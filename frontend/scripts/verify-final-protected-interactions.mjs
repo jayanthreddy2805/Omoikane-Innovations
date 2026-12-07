@@ -46,12 +46,12 @@ try {
     await page.goto(origin + '/leadership');
     await page.getByRole('heading', { name: 'Leadership profiles' }).scrollIntoViewIfNeeded();
     assert.equal(await page.locator('section[aria-labelledby="how-we-work-heading"]').count(), 1);
-    const opener = page.getByRole('button', { name: /Open profile for PROFILE 01/ });
+    const opener = page.getByRole('button', { name: /Open profile for Shakuntala Madli/ });
     await opener.click();
-    const dialog = page.locator('[role="dialog"][aria-labelledby="leadership-profile-alex"]');
+    const dialog = page.locator('[role="dialog"][aria-labelledby="leadership-profile-shakuntala-madli"]');
     await dialog.waitFor();
     assert.equal(await dialog.getAttribute('aria-hidden'), 'false');
-    await page.waitForFunction(() => document.querySelector('[aria-labelledby="leadership-profile-alex"]')?.contains(document.activeElement));
+    await page.waitForFunction(() => document.querySelector('[aria-labelledby="leadership-profile-shakuntala-madli"]')?.contains(document.activeElement));
     await page.keyboard.press('Tab');
     assert.equal(await dialog.evaluate(el => el.contains(document.activeElement)), true);
     await page.keyboard.press('Escape');

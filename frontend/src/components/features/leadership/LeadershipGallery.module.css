@@ -1,452 +1,436 @@
-.galleryImage:nth-child(odd) {
-  transform: translateY(30%);
-}
-
-.galleryImage:nth-child(even) {
-  transform: translateY(-30%);
-}
-
-.paragraph {
+.section {
   width: 100%;
-  display: block;
-  white-space: normal;
-  color: var(--text-secondary);
-}
-
-.textMask {
-  display: block;
-  overflow: hidden;
-  max-width: 100%;
-}
-
-.content:nth-child(even) .contentTitleTop {
-  justify-content: flex-end;
-}
-
-.content:nth-child(even) .contentTitleBottom {
-  justify-content: flex-start;
-}
-
-.content:nth-child(even) .contentTextLeft {
-  justify-content: flex-start;
-}
-
-.content:nth-child(even) .contentTextRight {
-  justify-content: flex-end;
-}
-
-.sectionContent {
-  flex-flow: row;
-  justify-content: center;
-  align-items: center;
-  width: 100vw;
-  height: 100vh;
-  top: 0;
-  left: 0;
-  overflow: hidden;
-  position: fixed;
-  background: var(--gradient-surface);
-  z-index: 100;
-}
-
-.sectionContent.isHidden {
-  z-index: 0;
-}
-
-.isHidden {
-  visibility: hidden;
-}
-
-.contentWrapper {
-  aspect-ratio: 16 / 9;
-  cursor: pointer;
-  width: 50vw;
-  position: relative;
-}
-
-.titleSmall {
-  text-transform: uppercase;
-  font-family: var(--font-inter, sans-serif);
-  font-size: clamp(.9rem, .9vw, 2.5rem);
-  font-weight: 700;
-  line-height: 1.1;
-  overflow: hidden;
-  color: var(--text-primary);
-  letter-spacing: 0.5px;
-}
-
-.content {
-  position: absolute;
-  top: 0;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  height: 100vh;
-  display: flex;
-}
-
-.gallery {
-  grid-column-gap: 7.5vw;
-  grid-row-gap: 7.5vw;
-  flex-flow: row;
-  grid-template-rows: auto auto;
-  grid-template-columns: 1fr 1fr;
-  grid-auto-columns: 1fr;
-  justify-content: center;
-  align-items: center;
-  height: 100%;
-  display: flex;
-}
-
-.galleryImage {
-  aspect-ratio: 1;
-  cursor: pointer;
-  height: 42vh;
-  flex-shrink: 0;
-  position: relative;
-  overflow: visible;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-}
-
-.galleryImage:focus-visible {
-  outline: 4px solid rgba(7, 87, 200, 0.5);
-  outline-offset: 8px;
-}
-
-.closeButton {
-  min-height: 44px;
-  position: absolute;
-  z-index: 10;
-  top: -3.5rem;
-  right: 0;
-  border: 1px solid rgba(7, 87, 200, 0.35);
-  border-radius: 999px;
-  padding: 0.7rem 1rem;
   background: #FFFFFF;
-  color: #061D40;
-  font: 600 0.875rem/1 var(--font-inter, sans-serif);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  cursor: pointer;
+  border-top: 1px solid var(--color-border, #DCE7F3);
+  padding: clamp(4rem, 7vw, 6.5rem) 0;
+  overflow-x: hidden;
 }
 
-.closeButton:focus-visible {
-  outline: 3px solid rgba(7, 87, 200, 0.35);
-  outline-offset: 3px;
-}
-
-.scrollWrapper {
-  position: relative;
-  z-index: 1;
-  width: 100vw;
-  height: 100vh;
-  overflow: hidden;
-  background: #FFFFFF;
-  display: flex;
-  flex-direction: column;
+.headerContainer {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 4vw, 3rem);
 }
 
 .galleryHeader {
-  width: 100%;
-  padding: 4vh 10vw 0 10vw;
-  box-sizing: border-box;
-  flex-shrink: 0;
-  z-index: 10;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: clamp(2rem, 3.5vw, 3rem);
 }
 
 .editorialHeading {
-  font-family: var(--font-inter, sans-serif);
-  font-size: clamp(3rem, 5vw, 6rem);
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: clamp(2rem, 3.8vw, 3.15rem);
   font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -2.5px;
-  color: var(--text-primary);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--color-navy, #061D40);
+  margin: 0 0 0.55rem;
 }
 
-.editorialItalic {
-  font-style: italic;
-  color: var(--text-secondary);
-}
-
-.contentTextRight {
-  grid-column-gap: .5rem;
-  grid-row-gap: .5rem;
-  flex-flow: column;
-  width: 17vw;
-  height: 100%;
-  padding-top: 2.5em;
-  padding-bottom: 2.5em;
-  padding-left: 1em;
-  display: flex;
-  position: absolute;
-  left: 100%;
-}
-
-.contentTextLeft {
-  grid-column-gap: .25rem;
-  grid-row-gap: .25rem;
-  text-align: right;
-  flex-flow: column;
-  justify-content: flex-end;
-  align-items: flex-end;
-  width: 17vw;
-  height: 100%;
-  padding-top: 2.5em;
-  padding-bottom: 2.5em;
-  padding-right: 1em;
-  display: flex;
-  position: absolute;
-  right: 100%;
-}
-
-.contentTitleTop {
-  mix-blend-mode: difference;
-  color: #ffffff;
-  justify-content: flex-start;
-  align-items: center;
-  width: 105%;
-  margin-left: 2em;
-  display: flex;
-  position: absolute;
-  bottom: calc(100% - 1.5vw);
-  z-index: 2;
-}
-
-.contentTitleBottom {
-  mix-blend-mode: difference;
-  color: #ffffff;
-  justify-content: flex-end;
-  align-items: center;
-  width: 105%;
-  margin-left: 2em;
-  display: flex;
-  position: absolute;
-  top: calc(100% - 1.75vw);
-  left: 0%;
-  z-index: 2;
-}
-
-.titleBig {
-  font-family: var(--font-inter, sans-serif);
-  font-size: 6vw;
-  font-weight: 400;
-  line-height: .8em;
-  color: #ffffff;
-  letter-spacing: -1px;
-}
-
-.scrollContent {
-  flex-flow: row;
-  justify-content: flex-start;
-  align-items: center;
-  width: max-content;
-  flex: 1;
-  padding-left: 10vw;
-  padding-right: 10vw;
-  display: flex;
-}
-
-.imageContainer {
-  width: 100%;
-  height: 100%;
-  position: absolute;
-  inset: 0%;
-  overflow: hidden;
-}
-
-.imageContainer img {
-  object-fit: cover;
-  width: 100%;
-  height: 100%;
-}
-
-.cardNameOverlay {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  width: 100%;
-  padding-top: 1rem;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  pointer-events: none;
-}
-
-.cardNameOverlay h3 {
-  font-family: var(--font-inter, sans-serif);
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  letter-spacing: 3px;
+.gallerySubtitle {
+  font-family: var(--font-inter), sans-serif;
+  font-size: clamp(0.95rem, 1.2vw, 1.05rem);
+  line-height: 1.5;
+  color: var(--color-muted, #62748A);
   margin: 0;
-  text-transform: uppercase;
 }
 
-/* Stable surface while gallery photos load or if a request fails. */
-.imageContainer {
-  background: var(--color-footer, #000812);
+.trackControls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
 }
 
-/* Mobile vertical stack (no horizontal scroll for Board of Directors) */
-@media (max-width: 768px) {
-  .scrollWrapper {
-    width: 100%;
-    height: auto;
-    min-height: auto;
-    overflow: visible;
-    padding: 2rem 1.25rem 3.5rem;
-    box-sizing: border-box;
+.trackBtn {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border, #DCE7F3);
+  background: #FFFFFF;
+  color: var(--color-navy, #061D40);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.trackBtn:hover {
+  border-color: var(--color-navy, #061D40);
+  background: var(--color-surface-light, #F7FBFF);
+}
+
+.trackBtn:focus-visible {
+  outline: 2px solid var(--color-blue, #0757C8);
+  outline-offset: 2px;
+}
+
+/* ── Single-Line Horizontal Scroll Gallery ── */
+.track {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: clamp(1.25rem, 2.2vw, 2rem);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-inline: max(clamp(1.25rem, 4vw, 3rem), calc((100vw - 1240px) / 2 + clamp(1.25rem, 4vw, 3rem)));
+  padding-bottom: 0.5rem;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.card {
+  flex: 0 0 clamp(230px, 22vw, 295px);
+  scroll-snap-align: start;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--color-blue, #0757C8);
+  outline-offset: 6px;
+}
+
+.cardMedia {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  background: #061428;
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+
+.cardImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card:hover .cardImage {
+  transform: scale(1.03);
+}
+
+.cardMeta {
+  padding-top: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.cardName {
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--color-navy, #061D40);
+  margin: 0;
+  transition: color 0.2s ease;
+}
+
+.card:hover .cardName {
+  color: var(--color-blue, #0757C8);
+}
+
+.cardDesignation {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-muted, #62748A);
+}
+
+.cardFocus {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--color-muted, #62748A);
+  margin-top: 0.15rem;
+}
+
+/* ── Full-Page Executive Profile View (No Toolbar Clutter) ── */
+.profilePage {
+  position: fixed;
+  inset: 0;
+  z-index: 25000;
+  width: 100vw;
+  height: 100dvh;
+  background: #FFFFFF;
+  overflow-y: auto;
+  animation: pageReveal 0.22s ease-out;
+}
+
+.profileInner {
+  width: 100%;
+  max-width: 1240px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: clamp(1.75rem, 4vw, 3rem) clamp(1.25rem, 4vw, 3rem) clamp(2.5rem, 5vw, 4rem);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.profileNavRow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: clamp(1.75rem, 4vh, 3rem);
+}
+
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-muted, #62748A);
+  font-family: var(--font-inter), sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.backButton:hover {
+  color: var(--color-navy, #061D40);
+}
+
+.backButton:focus-visible {
+  outline: 2px solid var(--color-blue, #0757C8);
+  outline-offset: 4px;
+}
+
+.profileGrid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(280px, 41%) 1fr;
+  align-items: center;
+  gap: clamp(2.5rem, 5.5vw, 5.5rem);
+}
+
+.profileMediaCol {
+  width: 100%;
+}
+
+.profileMediaFrame {
+  width: 100%;
+  max-width: 460px;
+  aspect-ratio: 4 / 5;
+  background: #061428;
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+
+.profileImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.profileContentCol {
+  min-width: 0;
+  max-width: 580px;
+}
+
+.profileRole {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-blue, #0757C8);
+  margin: 0 0 0.6rem;
+}
+
+.profileName {
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: clamp(2rem, 3.6vw, 3.1rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--color-navy, #061D40);
+  margin: 0;
+}
+
+.profileFocus {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--color-muted, #62748A);
+  margin: 0.65rem 0 0;
+}
+
+.profileRule {
+  width: 100%;
+  height: 1px;
+  background: var(--color-border, #DCE7F3);
+  margin: clamp(1.35rem, 2.8vw, 2rem) 0;
+}
+
+.profileSection {
+  margin-bottom: clamp(1.25rem, 2.4vw, 1.75rem);
+}
+
+.profileSection:last-of-type {
+  margin-bottom: 0;
+}
+
+.profileSectionTitle {
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--color-navy, #061D40);
+  margin: 0 0 0.45rem;
+}
+
+.profileSectionText {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 1rem;
+  line-height: 1.72;
+  color: var(--color-ink, #102746);
+  margin: 0;
+}
+
+.profilePager {
+  margin-top: clamp(2rem, 4.5vw, 3.25rem);
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-border, #DCE7F3);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.pagerLink {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pagerLinkNext {
+  text-align: right;
+  margin-left: auto;
+}
+
+.pagerHint {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--color-muted, #62748A);
+}
+
+.pagerName {
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--color-navy, #061D40);
+  transition: color 0.2s ease;
+}
+
+.pagerLink:hover .pagerName {
+  color: var(--color-blue, #0757C8);
+}
+
+.pagerLink:focus-visible {
+  outline: 2px solid var(--color-blue, #0757C8);
+  outline-offset: 4px;
+}
+
+@keyframes pageReveal {
+  from {
+    opacity: 0;
   }
 
-  .galleryHeader {
-    padding: 0 0 1.75rem 0;
+  to {
+    opacity: 1;
   }
+}
 
-  .editorialHeading {
-    letter-spacing: -0.02em;
-    margin: 0;
-  }
-
-  .scrollContent {
-    display: block;
-    width: 100%;
-    padding: 0;
-    flex: none;
-  }
-
-  .gallery {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
+/* ── Tablet (768px – 1023px) ── */
+@media (max-width: 1023px) {
+  .profileGrid {
+    grid-template-columns: minmax(220px, 38%) 1fr;
     gap: 2.25rem;
-    width: 100%;
-    height: auto;
-  }
-
-  .galleryImage,
-  .galleryImage:nth-child(odd),
-  .galleryImage:nth-child(even) {
-    transform: none !important;
-    width: 100%;
-    height: auto;
-    aspect-ratio: auto;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .galleryImage .imageContainer {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    aspect-ratio: 1;
-    border-radius: 10px;
-  }
-
-  .cardNameOverlay {
-    position: static;
-    width: 100%;
-    padding-top: 0.85rem;
-  }
-
-  .cardNameOverlay h3 {
-    letter-spacing: 0.14em;
-  }
-
-  /* Responsive profile modal on mobile */
-  .sectionContent {
-    padding: 1.25rem;
-    box-sizing: border-box;
-    overflow-y: auto;
-  }
-
-  .content {
-    left: 1.25rem;
-    width: calc(100% - 2.5rem);
-    height: auto;
-    min-height: 100%;
-    padding: 3.5rem 0 2rem;
-    box-sizing: border-box;
-  }
-
-  .contentWrapper {
-    width: min(100%, 420px);
-    aspect-ratio: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .contentWrapper .imageContainer {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    aspect-ratio: 1;
-    border-radius: 10px;
-  }
-
-  .closeButton {
-    top: -3rem;
-    right: 0;
-  }
-
-  .contentTitleTop,
-  .contentTitleBottom {
-    position: static;
-    width: 100%;
-    margin-left: 0;
-    justify-content: flex-start;
-    mix-blend-mode: normal;
-    color: var(--text-primary);
-  }
-
-  .titleBig {
-    font-size: clamp(1.5rem, 6vw, 2rem);
-    line-height: 1.1;
-    color: var(--text-primary);
-  }
-
-  .contentTextLeft,
-  .contentTextRight {
-    position: static;
-    width: 100%;
-    height: auto;
-    padding: 0.5rem 0 0;
-    text-align: left;
-    align-items: flex-start;
   }
 }
 
-@media (min-width: 601px) and (max-width: 768px) {
-  .gallery {
-    max-width: 480px;
-    margin-inline: auto;
-    gap: 32px;
+/* ── Mobile (< 768px) ── */
+@media (max-width: 767px) {
+  .card {
+    flex: 0 0 72vw;
+    max-width: 280px;
+  }
+
+  .trackControls {
+    display: none;
+  }
+
+  .profileGrid {
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 1.75rem;
+  }
+
+  .profileMediaFrame {
+    max-width: 360px;
   }
 }
 
-@media (min-width: 769px) and (max-width: 1100px) {
-  .scrollWrapper { width: 100%; height: auto; padding: 48px 32px; box-sizing: border-box; }
-  .galleryHeader { padding: 0 0 32px; }
-  .scrollContent { width: 100%; display: block; padding: 0; }
-  .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; height: auto; }
-  .galleryImage,
-  .galleryImage:nth-child(odd),
-  .galleryImage:nth-child(even) { width: 100%; height: auto; aspect-ratio: auto; transform: none; display: flex; flex-direction: column; }
-  .galleryImage .imageContainer { position: relative; inset: auto; width: 100%; height: auto; aspect-ratio: 1; }
-  .cardNameOverlay { position: static; padding-top: 12px; }
+/* ── Phone Landscape / Short Viewports ── */
+@media (max-height: 540px) and (min-width: 560px) {
+  .profileInner {
+    padding-top: 1.25rem;
+    padding-bottom: 2rem;
+  }
+
+  .profileNavRow {
+    margin-bottom: 1.25rem;
+  }
+
+  .profileGrid {
+    grid-template-columns: 200px 1fr;
+    gap: 2rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* The shared reduced-motion duration otherwise starts inherited visibility
-     transitions on every descendant, leaving the close control unfocusable. */
-  .sectionContent,
-  .sectionContent *,
-  .scrollWrapper,
-  .scrollWrapper * {
-    transition-property: none;
+
+  .cardImage,
+  .cardName,
+  .profilePage,
+  .pagerName {
+    animation: none;
+    transition: none;
   }
 }

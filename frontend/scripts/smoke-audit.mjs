@@ -25,8 +25,9 @@ for (const path of paths) {
   if (path === '/about') assert.match(html, /Integration depends on the host platform/, 'FAQ answer in server HTML');
   if (path === '/contact') assert.match(html, /id="contact-form"/, 'Static contact hash target');
   if (path === '/leadership') {
-    assert.match(html, /Template profiles\. Names, roles and biographies are pending approval\./);
+    assert.match(html, /Board of Directors and executive leadership\./);
     assert.match(html, /name="robots" content="noindex, nofollow"/);
+    assert.ok(html.includes('Shakuntala Mahadevappa Madli') && html.includes('Vishnu Vardhan'));
     assert.ok(!html.includes('ALEX KIM') && !html.includes('Ex-Google PM'));
   }
   console.log(`PASS ${path}`);
