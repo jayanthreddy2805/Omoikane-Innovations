@@ -59,6 +59,7 @@ const PROFILES = [
     paragraphs: [
       "Shanbholing M brings 7 years of professional experience across the aerospace, defence, naval and automotive sectors, with expertise in embedded hardware design and advanced PCB engineering.",
       "As Chief Executive Officer, he leads the organisation's corporate strategy, business development and overall executive direction. His responsibilities include defining technology roadmaps, guiding product development initiatives and providing strategic direction to engineering teams. He also drives strategic partnerships, product commercialisation, business growth and organisational development.",
+      "Provides executive leadership and strategic direction for the organisation, guiding corporate strategy and business development initiatives. Oversees technology roadmap planning and product development while providing direction to engineering teams. Drives strategic partnerships, product commercialisation and business growth, while supporting organisational development and long-term business objectives.",
     ],
     areasOfExperience: [
       "Aerospace",
@@ -85,6 +86,7 @@ const PROFILES = [
     paragraphs: [
       "Padmanabha C brings 2 years of professional experience in software development and business development, with a focus on strategic partnerships and client relationship management.",
       "As Chief Business Development Officer, he focuses on expanding business opportunities, strengthening client relationships and developing strategic partnerships. His responsibilities encompass business development strategy, revenue generation, client acquisition and retention, market research and competitive analysis. He also drives sales initiatives, manages business negotiations and proposals, and supports market expansion and sustainable business growth.",
+      "Leads business development initiatives focused on revenue generation, market expansion and identifying new business opportunities. Drives client acquisition, retention and relationship management while developing strategic partnerships and corporate alliances. Oversees market research, competitive analysis, lead generation and conversion, and business negotiations and proposals. Guides sales strategy and execution, supports customer engagement and facilitates cross-functional coordination to advance business growth objectives.",
     ],
     areasOfExperience: [
       "Software Development",
@@ -109,6 +111,7 @@ const PROFILES = [
     paragraphs: [
       "Vishnu Vardhan brings 4 years of professional experience in mechanical design, UAV and UGV engineering, aerospace systems and product development.",
       "As Chief Technology Officer, he leads the organisation's technology strategy, technical vision and roadmap development. His responsibilities include guiding research and development initiatives, overseeing engineering architecture and driving technology innovation. He also provides technical direction for product design and development, system integration and engineering decisions, while focusing on product quality, performance, technology risk management and technical project execution.",
+      "Defines and drives the organisation's technology strategy, technical vision and roadmap. Leads research and development initiatives while overseeing engineering architecture and technology innovation. Provides technical direction for product design, development and system integration, guiding key engineering decisions and team activities. Oversees product quality, performance and technology risk management, while ensuring effective technical project execution in alignment with organisational technology objectives.",
     ],
     areasOfExperience: [
       "Mechanical Design",
@@ -330,9 +333,6 @@ export default function LeadershipGallery() {
               {/* ── RIGHT COLUMN: Editorial Header, Quote Lead, Bio, Top-Rule Pillars, Pager ── */}
               <div className={styles.profileMain}>
                 <div className={styles.profileEyebrowRow}>
-                  <span className={styles.profileEyebrow}>
-                    {String(openIndex + 1).padStart(2, "0")} — {activeProfile.group}
-                  </span>
                   <button
                     ref={closeButtonRef}
                     type="button"
