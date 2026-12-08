@@ -383,52 +383,31 @@
   margin: 0.4rem 0 0;
 }
 
-.profileQuote {
-  margin: 1.65rem 0 1.4rem;
-  padding: 0.15rem 0 0.15rem 1.35rem;
-  border-left: 2.5px solid var(--color-navy, #061D40);
-  font-family: var(--font-inter), sans-serif;
-  font-size: clamp(1rem, 1.28vw, 1.15rem);
-  font-weight: 400;
-  line-height: 1.6;
-  color: var(--color-navy, #061D40);
+.profileBody {
+  margin-top: 1.5rem;
 }
 
 .profileParagraph {
   font-family: var(--font-inter), sans-serif;
-  font-size: 0.96rem;
+  font-size: 0.98rem;
   line-height: 1.72;
   color: #334155;
   margin: 0 0 1rem;
 }
 
-/* Numbered Horizontal Rule Sections (01, 02) */
-.pillarsGrid {
-  margin-top: clamp(1.75rem, 3.2vw, 2.5rem);
-  display: grid;
-  grid-template-columns: minmax(210px, 0.85fr) minmax(0, 1.15fr);
-  gap: clamp(1.5rem, 3vw, 2.75rem);
+.profileParagraph:last-child {
+  margin-bottom: 0;
 }
 
-.pillarCol {
-  display: flex;
-  flex-direction: column;
+.experienceSection {
+  margin-top: clamp(1.75rem, 3vw, 2.25rem);
 }
 
 .pillarRule {
   width: 100%;
   height: 1px;
   background: var(--color-border, #DCE7F3);
-  margin-bottom: 1rem;
-}
-
-.pillarNumber {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--color-muted, #62748A);
-  margin-bottom: 0.45rem;
+  margin-bottom: 1.15rem;
 }
 
 .pillarTitle {
@@ -438,31 +417,29 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--color-navy, #061D40);
-  margin: 0 0 0.65rem;
+  margin: 0 0 0.85rem;
 }
 
-.pillarList {
+.experienceList {
   margin: 0;
   padding: 0;
   list-style: none;
   display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.65rem;
 }
 
-.pillarListItem {
+.experienceItem {
   font-family: var(--font-inter), sans-serif;
   font-size: 0.875rem;
-  line-height: 1.5;
-  color: var(--color-muted, #62748A);
-}
-
-.pillarText {
-  font-family: var(--font-inter), sans-serif;
-  font-size: 0.875rem;
-  line-height: 1.65;
-  color: var(--color-muted, #62748A);
-  margin: 0;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--color-ink, #102746);
+  background: var(--color-surface-light, #F7FBFF);
+  border: 1px solid var(--color-border, #DCE7F3);
+  border-radius: 4px;
+  padding: 0.42rem 0.85rem;
 }
 
 /* Bottom Named Profile Pager */
@@ -523,11 +500,6 @@
     grid-template-columns: minmax(220px, 260px) 1fr;
     gap: 2.25rem;
   }
-
-  .pillarsGrid {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-  }
 }
 
 /* ── Mobile (< 768px) ── */
@@ -557,11 +529,6 @@
 
   .profileEyebrowRow {
     flex-wrap: wrap;
-  }
-
-  .pillarsGrid {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
   }
 }
 

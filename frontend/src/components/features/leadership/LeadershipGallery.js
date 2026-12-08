@@ -19,22 +19,9 @@ const PROFILES = [
       { label: "DESIGNATION", value: "Director" },
       { label: "FOCUS", value: "Corporate Governance | Strategic Oversight | Institutional Development" },
     ],
-    leadQuote:
+    paragraphs: [
       "Provides strategic oversight and contributes to corporate governance, organizational development and long-term business direction. Supports the company's institutional objectives, leadership framework and sustainable growth strategy.",
-    bodyParagraphs: [
       "Shakuntala Mahadevappa Madli serves as a Director of Omoikane Innovations Private Limited, contributing to the company's corporate leadership and strategic development. Her role supports the organization's commitment to building a strong foundation for indigenous innovation, technological advancement and sustainable business growth across the aerospace, defence and advanced engineering sectors.",
-    ],
-    pillars: [
-      {
-        number: "01",
-        title: "ROLE & RESPONSIBILITIES",
-        text: "Provides strategic oversight and contributes to corporate governance, organizational development and long-term business direction. Supports the company's institutional objectives, leadership framework and sustainable growth strategy.",
-      },
-      {
-        number: "02",
-        title: "PROFESSIONAL PROFILE",
-        text: "Shakuntala Mahadevappa Madli serves as a Director of Omoikane Innovations Private Limited, contributing to the company's corporate leadership and strategic development across the aerospace, defence and advanced engineering sectors.",
-      },
     ],
   },
   {
@@ -51,22 +38,9 @@ const PROFILES = [
       { label: "DESIGNATION", value: "Director" },
       { label: "FOCUS", value: "Corporate Governance | Strategic Planning | Organizational Development" },
     ],
-    leadQuote:
+    paragraphs: [
       "Contributes to board-level decision-making, corporate governance, organizational strategy and business development oversight. Supports the company's long-term vision, institutional growth and strategic objectives.",
-    bodyParagraphs: [
       "Anjali Chikkamanoor serves as a Director of Omoikane Innovations Private Limited, contributing to the company's corporate leadership and organizational development. She supports the company's vision of strengthening India's indigenous technology ecosystem through innovation-led development in unmanned systems, aerospace, defence electronics and advanced engineering solutions.",
-    ],
-    pillars: [
-      {
-        number: "01",
-        title: "ROLE & RESPONSIBILITIES",
-        text: "Contributes to board-level decision-making, corporate governance, organizational strategy and business development oversight. Supports the company's long-term vision, institutional growth and strategic objectives.",
-      },
-      {
-        number: "02",
-        title: "PROFESSIONAL PROFILE",
-        text: "Supports the company's vision of strengthening India's indigenous technology ecosystem through innovation-led development in unmanned systems, aerospace, defence electronics and advanced engineering solutions.",
-      },
     ],
   },
   {
@@ -82,29 +56,17 @@ const PROFILES = [
       { label: "EMAIL", value: "info@omoikaneinnovations.com", href: "mailto:info@omoikaneinnovations.com" },
       { label: "PHONE", value: "+91 88610 35848", href: "tel:+918861035848" },
     ],
-    leadQuote:
+    paragraphs: [
       "Shanbholing M brings 7 years of professional experience across the aerospace, defence, naval and automotive sectors, with expertise in embedded hardware design and advanced PCB engineering.",
-    bodyParagraphs: [
       "As Chief Executive Officer, he leads the organisation's corporate strategy, business development and overall executive direction. His responsibilities include defining technology roadmaps, guiding product development initiatives and providing strategic direction to engineering teams. He also drives strategic partnerships, product commercialisation, business growth and organisational development.",
     ],
-    pillars: [
-      {
-        number: "01",
-        title: "AREAS OF EXPERIENCE",
-        items: [
-          "Aerospace",
-          "Defence",
-          "Naval",
-          "Automotive",
-          "Embedded Hardware Design",
-          "Advanced PCB Engineering",
-        ],
-      },
-      {
-        number: "02",
-        title: "KEY RESPONSIBILITIES",
-        text: "Provides executive leadership and strategic direction for the organisation, guiding corporate strategy and business development initiatives. Oversees technology roadmap planning and product development while providing direction to engineering teams. Drives strategic partnerships, product commercialisation and business growth, while supporting organisational development and long-term business objectives.",
-      },
+    areasOfExperience: [
+      "Aerospace",
+      "Defence",
+      "Naval",
+      "Automotive",
+      "Embedded Hardware Design",
+      "Advanced PCB Engineering",
     ],
   },
   {
@@ -120,27 +82,15 @@ const PROFILES = [
       { label: "EMAIL", value: "bd@omoikaneinnovations.com", href: "mailto:bd@omoikaneinnovations.com" },
       { label: "PHONE", value: "+91 93536 27825", href: "tel:+919353627825" },
     ],
-    leadQuote:
+    paragraphs: [
       "Padmanabha C brings 2 years of professional experience in software development and business development, with a focus on strategic partnerships and client relationship management.",
-    bodyParagraphs: [
       "As Chief Business Development Officer, he focuses on expanding business opportunities, strengthening client relationships and developing strategic partnerships. His responsibilities encompass business development strategy, revenue generation, client acquisition and retention, market research and competitive analysis. He also drives sales initiatives, manages business negotiations and proposals, and supports market expansion and sustainable business growth.",
     ],
-    pillars: [
-      {
-        number: "01",
-        title: "AREAS OF EXPERIENCE",
-        items: [
-          "Software Development",
-          "Business Development",
-          "Strategic Partnerships",
-          "Client Relationship Management",
-        ],
-      },
-      {
-        number: "02",
-        title: "KEY RESPONSIBILITIES",
-        text: "Leads business development initiatives focused on revenue generation, market expansion and identifying new business opportunities. Drives client acquisition, retention and relationship management while developing strategic partnerships and corporate alliances. Oversees market research, competitive analysis, lead generation and conversion, and business negotiations and proposals. Guides sales strategy and execution, supports customer engagement and facilitates cross-functional coordination to advance business growth objectives.",
-      },
+    areasOfExperience: [
+      "Software Development",
+      "Business Development",
+      "Strategic Partnerships",
+      "Client Relationship Management",
     ],
   },
   {
@@ -156,27 +106,15 @@ const PROFILES = [
       { label: "EMAIL", value: "vishnuvardhan.a@omoikaneinnovations.com", href: "mailto:vishnuvardhan.a@omoikaneinnovations.com" },
       { label: "PHONE", value: "+91 77801 90510", href: "tel:+917780190510" },
     ],
-    leadQuote:
+    paragraphs: [
       "Vishnu Vardhan brings 4 years of professional experience in mechanical design, UAV and UGV engineering, aerospace systems and product development.",
-    bodyParagraphs: [
       "As Chief Technology Officer, he leads the organisation's technology strategy, technical vision and roadmap development. His responsibilities include guiding research and development initiatives, overseeing engineering architecture and driving technology innovation. He also provides technical direction for product design and development, system integration and engineering decisions, while focusing on product quality, performance, technology risk management and technical project execution.",
     ],
-    pillars: [
-      {
-        number: "01",
-        title: "AREAS OF EXPERIENCE",
-        items: [
-          "Mechanical Design",
-          "UAV & UGV Engineering",
-          "Aerospace Systems",
-          "Product Development",
-        ],
-      },
-      {
-        number: "02",
-        title: "KEY RESPONSIBILITIES",
-        text: "Defines and drives the organisation's technology strategy, technical vision and roadmap. Leads research and development initiatives while overseeing engineering architecture and technology innovation. Provides technical direction for product design, development and system integration, guiding key engineering decisions and team activities. Oversees product quality, performance and technology risk management, while ensuring effective technical project execution in alignment with organisational technology objectives.",
-      },
+    areasOfExperience: [
+      "Mechanical Design",
+      "UAV & UGV Engineering",
+      "Aerospace Systems",
+      "Product Development",
     ],
   },
 ];
@@ -411,36 +349,27 @@ export default function LeadershipGallery() {
                 </h2>
                 <p className={styles.profileDesignation}>{activeProfile.designation}</p>
 
-                <blockquote className={styles.profileQuote}>
-                  {activeProfile.leadQuote}
-                </blockquote>
-
-                {activeProfile.bodyParagraphs.map((paragraph, idx) => (
-                  <p key={idx} className={styles.profileParagraph}>
-                    {paragraph}
-                  </p>
-                ))}
-
-                <div className={styles.pillarsGrid}>
-                  {activeProfile.pillars.map((pillar) => (
-                    <div key={pillar.number} className={styles.pillarCol}>
-                      <div className={styles.pillarRule} aria-hidden="true" />
-                      <span className={styles.pillarNumber}>{pillar.number}</span>
-                      <h3 className={styles.pillarTitle}>{pillar.title}</h3>
-                      {pillar.items ? (
-                        <ul className={styles.pillarList}>
-                          {pillar.items.map((item) => (
-                            <li key={item} className={styles.pillarListItem}>
-                              {item}
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <p className={styles.pillarText}>{pillar.text}</p>
-                      )}
-                    </div>
+                <div className={styles.profileBody}>
+                  {activeProfile.paragraphs.map((paragraph, idx) => (
+                    <p key={idx} className={styles.profileParagraph}>
+                      {paragraph}
+                    </p>
                   ))}
                 </div>
+
+                {activeProfile.areasOfExperience && (
+                  <div className={styles.experienceSection}>
+                    <div className={styles.pillarRule} aria-hidden="true" />
+                    <h3 className={styles.pillarTitle}>AREAS OF EXPERIENCE</h3>
+                    <ul className={styles.experienceList}>
+                      {activeProfile.areasOfExperience.map((item) => (
+                        <li key={item} className={styles.experienceItem}>
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
 
                 <nav className={styles.profilePager} aria-label="Switch leadership profile">
                   <button
