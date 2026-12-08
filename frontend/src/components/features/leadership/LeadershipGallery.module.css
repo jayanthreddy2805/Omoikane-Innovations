@@ -156,14 +156,6 @@
   color: var(--color-muted, #62748A);
 }
 
-.cardFocus {
-  font-family: var(--font-inter), sans-serif;
-  font-size: 0.8rem;
-  line-height: 1.45;
-  color: var(--color-muted, #62748A);
-  margin-top: 0.15rem;
-}
-
 /* ── Full-Page Executive Profile View (Matches Reference Split Layout) ── */
 .profilePage {
   position: fixed;
