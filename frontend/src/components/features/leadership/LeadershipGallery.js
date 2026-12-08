@@ -17,7 +17,6 @@ const PROFILES = [
     metaRows: [
       { label: "BOARD", value: "Board of Directors" },
       { label: "DESIGNATION", value: "Director" },
-      { label: "FOCUS", value: "Corporate Governance | Strategic Oversight | Institutional Development" },
     ],
     paragraphs: [
       "Provides strategic oversight and contributes to corporate governance, organizational development and long-term business direction. Supports the company's institutional objectives, leadership framework and sustainable growth strategy.",
@@ -36,7 +35,6 @@ const PROFILES = [
     metaRows: [
       { label: "BOARD", value: "Board of Directors" },
       { label: "DESIGNATION", value: "Director" },
-      { label: "FOCUS", value: "Corporate Governance | Strategic Planning | Organizational Development" },
     ],
     paragraphs: [
       "Contributes to board-level decision-making, corporate governance, organizational strategy and business development oversight. Supports the company's long-term vision, institutional growth and strategic objectives.",

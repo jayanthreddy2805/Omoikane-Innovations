@@ -75,9 +75,8 @@
   display: flex;
   flex-direction: row;
   flex-wrap: nowrap;
-  gap: clamp(1.25rem, 2.2vw, 2rem);
+  gap: clamp(2.25rem, 3.6vw, 3.5rem);
   overflow-x: auto;
-  scroll-snap-type: x proximity;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   padding-inline: max(clamp(1.25rem, 4vw, 3rem), calc((100vw - 1240px) / 2 + clamp(1.25rem, 4vw, 3rem)));
@@ -90,7 +89,6 @@
 
 .card {
   flex: 0 0 clamp(230px, 22vw, 295px);
-  scroll-snap-align: start;
   background: transparent;
   border: 0;
   padding: 0;
@@ -326,7 +324,7 @@
 .profileEyebrowRow {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: flex-end;
   gap: 1rem;
   margin-bottom: 0.65rem;
 }
@@ -481,8 +479,13 @@
 }
 
 @keyframes pageReveal {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 /* ── Tablet (768px – 1023px) ── */
@@ -540,6 +543,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .cardImage,
   .cardName,
   .profilePage,
