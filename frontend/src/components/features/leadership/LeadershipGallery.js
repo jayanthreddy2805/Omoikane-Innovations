@@ -13,6 +13,7 @@ const PROFILES = [
     cardDesignation: "Director",
     designation: "Director | Board of Directors",
     image: "/images/leadership/shakuntala-madli.svg",
+    focus: "Corporate Governance | Strategic Oversight | Institutional Development",
     metaRows: [
       { label: "BOARD", value: "Board of Directors" },
       { label: "DESIGNATION", value: "Director" },
@@ -30,6 +31,7 @@ const PROFILES = [
     cardDesignation: "Director",
     designation: "Director | Board of Directors",
     image: "/images/leadership/anjali-chikkamanoor.svg",
+    focus: "Corporate Governance | Strategic Planning | Organizational Development",
     metaRows: [
       { label: "BOARD", value: "Board of Directors" },
       { label: "DESIGNATION", value: "Director" },
@@ -274,6 +276,7 @@ export default function LeadershipGallery() {
             <div className={styles.cardMeta}>
               <h3 className={styles.cardName}>{profile.name}</h3>
               <span className={styles.cardDesignation}>{profile.cardDesignation}</span>
+              {profile.focus && <span className={styles.cardFocus}>{profile.focus}</span>}
             </div>
           </button>
         ))}
