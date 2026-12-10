@@ -259,7 +259,6 @@ export default function LeadershipGallery() {
             className={styles.card}
             onClick={() => openProfile(index)}
             aria-haspopup="dialog"
-            aria-label={`Open profile for ${profile.name}, ${profile.cardDesignation}`}
           >
             <div className={styles.cardMedia}>
               <LoadAwarePhoto
