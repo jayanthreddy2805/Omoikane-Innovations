@@ -158,12 +158,19 @@
 
 /* ── Full-Page Executive Profile View (Matches Reference Split Layout) ── */
 .profilePage {
+  /* Omoikane background palette (scoped strictly to the opened profile view) */
+  --bg-white: var(--color-white, #FFFFFF);
+  --bg-blue: var(--color-surface-light, #F7FBFF);
+  --bg-blue-alt: var(--color-surface-blue, #EFF7FF);
+  --bg-blue-soft: #EAF5FF;
+  --bg-blue-panel: #EAF3FC;
+
   position: fixed;
   inset: 0;
   z-index: 950;
   width: 100vw;
   height: 100dvh;
-  background: #FFFFFF;
+  background: linear-gradient(180deg, var(--bg-blue) 0%, var(--bg-blue-alt) 100%);
   overflow-y: auto;
   padding-top: clamp(5.5rem, 10vh, 7rem);
   box-sizing: border-box;
@@ -264,8 +271,10 @@
 
 .metaTable {
   margin: 1.25rem 0 0;
-  padding: 0;
-  border-top: 1px solid var(--color-border, #DCE7F3);
+  padding: 0 1rem;
+  background: var(--bg-blue-panel);
+  border: 1px solid var(--color-border, #DCE7F3);
+  border-radius: 4px;
 }
 
 .metaRow {
@@ -277,12 +286,16 @@
   border-bottom: 1px solid var(--color-border, #DCE7F3);
 }
 
+.metaRow:last-child {
+  border-bottom: 0;
+}
+
 .metaKey {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.12em;
-  color: var(--color-muted, #62748A);
+  color: #475569;
   text-transform: uppercase;
   flex-shrink: 0;
 }
@@ -326,19 +339,21 @@
   align-items: center;
   gap: 0.4rem;
   min-height: 44px;
-  padding: 0 0.25rem;
+  padding: 0 0.65rem;
   border: 0;
+  border-radius: 4px;
   background: transparent;
   font-family: var(--font-inter), sans-serif;
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--color-muted, #62748A);
+  color: #475569;
   cursor: pointer;
-  transition: color 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease;
 }
 
 .backLink:hover {
   color: var(--color-navy, #061D40);
+  background: var(--bg-blue-soft);
 }
 
 .backLink:focus-visible {
@@ -360,7 +375,7 @@
   font-family: var(--font-inter), sans-serif;
   font-size: clamp(1rem, 1.3vw, 1.15rem);
   font-weight: 400;
-  color: var(--color-muted, #62748A);
+  color: #475569;
   margin: 0.4rem 0 0;
 }
 
@@ -417,7 +432,7 @@
   font-weight: 500;
   line-height: 1.4;
   color: var(--color-ink, #102746);
-  background: var(--color-surface-light, #F7FBFF);
+  background: var(--bg-white);
   border: 1px solid var(--color-border, #DCE7F3);
   border-radius: 4px;
   padding: 0.42rem 0.85rem;
@@ -440,15 +455,16 @@
   align-items: center;
   gap: 0.4rem;
   min-height: 44px;
-  padding: 0;
+  padding: 0 0.5rem;
   border: 0;
+  border-radius: 4px;
   background: transparent;
   font-family: var(--font-inter), sans-serif;
   font-size: 0.875rem;
-  color: var(--color-muted, #62748A);
+  color: #475569;
   cursor: pointer;
   scroll-margin-bottom: 6.5rem;
-  transition: color 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease;
 }
 
 .pagerButton strong {
@@ -459,6 +475,10 @@
 .pagerButton:hover,
 .pagerButton:hover strong {
   color: var(--color-blue, #0757C8);
+}
+
+.pagerButton:hover {
+  background: var(--bg-blue-soft);
 }
 
 .pagerButtonNext {
