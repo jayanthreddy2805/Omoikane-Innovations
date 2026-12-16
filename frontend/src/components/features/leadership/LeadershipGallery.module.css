@@ -500,10 +500,249 @@
   }
 }
 
+/* ── Classic Full-Page Layout (First BOD Design — Used Strictly for Vishnu Vardhan) ── */
+.classicProfilePage {
+  position: fixed;
+  inset: 0;
+  z-index: 25000;
+  width: 100vw;
+  height: 100dvh;
+  background: #FFFFFF;
+  overflow-y: auto;
+  animation: pageReveal 0.22s ease-out;
+}
+
+.classicInner {
+  width: 100%;
+  max-width: 1240px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: clamp(1.75rem, 4vw, 3rem) clamp(1.25rem, 4vw, 3rem) clamp(2.5rem, 5vw, 4rem);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.classicNavRow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: clamp(1.75rem, 4vh, 3rem);
+}
+
+.classicBackButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-muted, #62748A);
+  font-family: var(--font-inter), sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.classicBackButton:hover {
+  color: var(--color-navy, #061D40);
+}
+
+.classicBackButton:focus-visible {
+  outline: 2px solid var(--color-blue, #0757C8);
+  outline-offset: 4px;
+}
+
+.classicGrid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(280px, 41%) 1fr;
+  align-items: center;
+  gap: clamp(2.5rem, 5.5vw, 5.5rem);
+}
+
+.classicMediaCol {
+  width: 100%;
+}
+
+.classicMediaFrame {
+  width: 100%;
+  max-width: 460px;
+  aspect-ratio: 4 / 5;
+  background: #061428;
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+
+.classicContentCol {
+  min-width: 0;
+  max-width: 580px;
+}
+
+.classicRole {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-blue, #0757C8);
+  margin: 0 0 0.6rem;
+}
+
+.classicName {
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: clamp(2rem, 3.6vw, 3.1rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--color-navy, #061D40);
+  margin: 0;
+}
+
+.classicRule {
+  width: 100%;
+  height: 1px;
+  background: var(--color-border, #DCE7F3);
+  margin: clamp(1.35rem, 2.8vw, 2rem) 0;
+}
+
+.classicBody {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.classicSectionText {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 1rem;
+  line-height: 1.72;
+  color: var(--color-ink, #102746);
+  margin: 0;
+}
+
+.classicExperienceSection {
+  margin-top: clamp(1.5rem, 2.8vw, 2rem);
+}
+
+.classicExperienceItem {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--color-ink, #102746);
+  background: var(--color-surface-light, #F7FBFF);
+  border: 1px solid var(--color-border, #DCE7F3);
+  border-radius: 4px;
+  padding: 0.42rem 0.85rem;
+}
+
+.classicContactRow {
+  margin: 1.5rem 0 0;
+  padding: 1.25rem 0 0;
+  border-top: 1px solid var(--color-border, #DCE7F3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 2.75rem;
+}
+
+.classicContactItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.classicContactLabel {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--color-muted, #62748A);
+}
+
+.classicContactValue {
+  margin: 0;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--color-navy, #061D40);
+}
+
+.classicContactLink {
+  color: var(--color-navy, #061D40);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.classicContactLink:hover {
+  color: var(--color-blue, #0757C8);
+  text-decoration: underline;
+}
+
+.classicContactLink:focus-visible {
+  outline: 2px solid var(--color-blue, #0757C8);
+  outline-offset: 3px;
+}
+
+.classicPager {
+  margin-top: clamp(2rem, 4.5vw, 3.25rem);
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-border, #DCE7F3);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.classicPagerLink {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.classicPagerLinkNext {
+  text-align: right;
+  margin-left: auto;
+}
+
+.classicPagerHint {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--color-muted, #62748A);
+}
+
+.classicPagerName {
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--color-navy, #061D40);
+  transition: color 0.2s ease;
+}
+
+.classicPagerLink:hover .classicPagerName {
+  color: var(--color-blue, #0757C8);
+}
+
+.classicPagerLink:focus-visible {
+  outline: 2px solid var(--color-blue, #0757C8);
+  outline-offset: 4px;
+}
+
 /* ── Tablet (768px – 1023px) ── */
 @media (max-width: 1023px) {
   .profileGrid {
     grid-template-columns: minmax(220px, 260px) 1fr;
+    gap: 2.25rem;
+  }
+
+  .classicGrid {
+    grid-template-columns: minmax(220px, 38%) 1fr;
     gap: 2.25rem;
   }
 }
@@ -536,6 +775,16 @@
   .profileEyebrowRow {
     flex-wrap: wrap;
   }
+
+  .classicGrid {
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 1.75rem;
+  }
+
+  .classicMediaFrame {
+    max-width: 360px;
+  }
 }
 
 /* ── Phone Landscape / Short Viewports ── */
@@ -552,6 +801,20 @@
   .profileSidebar {
     position: static;
   }
+
+  .classicInner {
+    padding-top: 1.25rem;
+    padding-bottom: 2rem;
+  }
+
+  .classicNavRow {
+    margin-bottom: 1.25rem;
+  }
+
+  .classicGrid {
+    grid-template-columns: 200px 1fr;
+    gap: 2rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -559,7 +822,9 @@
   .cardImage,
   .cardName,
   .profilePage,
-  .pagerButton {
+  .classicProfilePage,
+  .pagerButton,
+  .classicPagerName {
     animation: none;
     transition: none;
   }

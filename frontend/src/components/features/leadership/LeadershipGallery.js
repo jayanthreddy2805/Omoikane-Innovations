@@ -93,6 +93,7 @@ const PROFILES = [
   },
   {
     id: "vishnu-vardhan",
+    layoutVariant: "classic",
     group: "EXECUTIVE LEADERSHIP",
     portraitLabel: "EXECUTIVE LEADERSHIP",
     name: "Vishnu Vardhan",
@@ -279,7 +280,115 @@ export default function LeadershipGallery() {
         ))}
       </div>
 
-      {activeProfile && (
+      {activeProfile && activeProfile.layoutVariant === "classic" && (
+        <div
+          ref={dialogRef}
+          className={styles.classicProfilePage}
+          role="dialog"
+          aria-modal="true"
+          aria-hidden="false"
+          aria-labelledby={`leadership-profile-${activeProfile.id}`}
+        >
+          <div className={styles.classicInner}>
+            <div className={styles.classicNavRow}>
+              <button
+                ref={closeButtonRef}
+                type="button"
+                className={styles.classicBackButton}
+                onClick={closeProfile}
+                aria-label={`Close profile for ${activeProfile.name}`}
+              >
+                <span aria-hidden="true">←</span> Back to Leadership
+              </button>
+            </div>
+
+            <div className={styles.classicGrid}>
+              <div className={styles.classicMediaCol}>
+                <div className={styles.classicMediaFrame}>
+                  <LoadAwarePhoto
+                    src={activeProfile.image}
+                    unoptimized={activeProfile.image.endsWith(".svg")}
+                    loading="eager"
+                    alt={`${activeProfile.name}, ${activeProfile.designation}`}
+                    className={styles.portraitImage}
+                  />
+                </div>
+              </div>
+
+              <div className={styles.classicContentCol}>
+                <p className={styles.classicRole}>{activeProfile.designation}</p>
+                <h2 id={`leadership-profile-${activeProfile.id}`} className={styles.classicName}>
+                  {activeProfile.name}
+                </h2>
+
+                <div className={styles.classicRule} aria-hidden="true" />
+
+                <div className={styles.classicBody}>
+                  {activeProfile.paragraphs.map((paragraph, idx) => (
+                    <p key={idx} className={styles.classicSectionText}>
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+
+                {activeProfile.areasOfExperience && (
+                  <div className={styles.classicExperienceSection}>
+                    <h3 className={styles.pillarTitle}>AREAS OF EXPERIENCE</h3>
+                    <ul className={styles.experienceList}>
+                      {activeProfile.areasOfExperience.map((item) => (
+                        <li key={item} className={styles.classicExperienceItem}>
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {activeProfile.metaRows && (
+                  <dl className={styles.classicContactRow}>
+                    {activeProfile.metaRows.map((row) => (
+                      <div key={row.label} className={styles.classicContactItem}>
+                        <dt className={styles.classicContactLabel}>{row.label}</dt>
+                        <dd className={styles.classicContactValue}>
+                          {row.href ? (
+                            <a href={row.href} className={styles.classicContactLink}>
+                              {row.value}
+                            </a>
+                          ) : (
+                            row.value
+                          )}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+
+                <nav className={styles.classicPager} aria-label="Switch leadership profile">
+                  <button
+                    type="button"
+                    className={styles.classicPagerLink}
+                    onClick={() => setOpenIndex(prevIndex)}
+                  >
+                    <span className={styles.classicPagerHint}>Previous</span>
+                    <span className={styles.classicPagerName}>← {PROFILES[prevIndex].name}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className={`${styles.classicPagerLink} ${styles.classicPagerLinkNext}`}
+                    onClick={() => setOpenIndex(nextIndex)}
+                  >
+                    <span className={styles.classicPagerHint}>Next</span>
+                    <span className={styles.classicPagerName}>{PROFILES[nextIndex].name} →</span>
+                  </button>
+                </nav>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeProfile && activeProfile.layoutVariant !== "classic" && (
         <div
           ref={dialogRef}
           className={styles.profilePage}
