@@ -116,6 +116,16 @@ const PROFILES = [
       "Aerospace Systems",
       "Product Development",
     ],
+    centerSections: [
+      {
+        title: "PROFILE",
+        text: "Leads technology strategy, technical vision, and R&D initiatives across mechanical design, UAV and UGV engineering, aerospace systems, and product development.",
+      },
+      {
+        title: "RESPONSIBILITIES",
+        text: "Oversees engineering architecture, system integration, product quality, risk management, and technical execution across Omoikane's engineering teams.",
+      },
+    ],
   },
 ];
 
@@ -326,14 +336,6 @@ export default function LeadershipGallery() {
                     ))}
                   </dl>
                 )}
-                {activeProfile.areasOfExperience && (
-                  <div className={styles.centerAreasBlock}>
-                    <h3 className={styles.centerSmallHeading}>AREAS OF EXPERIENCE</h3>
-                    <p className={styles.centerSmallBody}>
-                      {activeProfile.areasOfExperience.join(" · ")}
-                    </p>
-                  </div>
-                )}
               </div>
 
               <div className={styles.centerPhotoCol}>
@@ -360,14 +362,20 @@ export default function LeadershipGallery() {
                 <h2 id={`leadership-profile-${activeProfile.id}`} className={styles.srOnly}>
                   {activeProfile.name} — {activeProfile.designation}
                 </h2>
-                <div className={styles.centerSmallHeading}>PROFILE</div>
-                <div className={styles.centerBioStack}>
-                  {activeProfile.paragraphs.map((paragraph, idx) => (
-                    <p key={idx} className={styles.centerBioParagraph}>
-                      {paragraph}
+                {activeProfile.centerSections?.map((section) => (
+                  <div key={section.title} className={styles.centerRightBlock}>
+                    <h3 className={styles.centerSmallHeading}>{section.title}</h3>
+                    <p className={styles.centerBioParagraph}>{section.text}</p>
+                  </div>
+                ))}
+                {activeProfile.areasOfExperience && (
+                  <div className={styles.centerRightBlock}>
+                    <h3 className={styles.centerSmallHeading}>AREAS OF EXPERIENCE</h3>
+                    <p className={styles.centerBioParagraph}>
+                      {activeProfile.areasOfExperience.join(" · ")}
                     </p>
-                  ))}
-                </div>
+                  </div>
+                )}
               </div>
             </div>
 

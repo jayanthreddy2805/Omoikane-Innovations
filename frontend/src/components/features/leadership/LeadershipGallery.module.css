@@ -570,9 +570,9 @@
 
 .centerAroundGrid {
   display: grid;
-  grid-template-columns: minmax(220px, 1fr) auto minmax(260px, 1.15fr);
+  grid-template-columns: minmax(220px, 1fr) clamp(280px, 28vw, 370px) minmax(220px, 1fr);
   align-items: center;
-  gap: clamp(1.5rem, 3vw, 2.75rem);
+  gap: clamp(2rem, 3.8vw, 3.5rem);
 }
 
 .centerTextLeft {
@@ -580,7 +580,9 @@
   flex-direction: column;
   align-items: flex-end;
   text-align: right;
-  gap: 1.15rem;
+  gap: 1.1rem;
+  max-width: 310px;
+  justify-self: end;
 }
 
 .centerSmallHeading {
@@ -653,8 +655,8 @@
 
 .centerPhotoCol {
   position: relative;
-  width: clamp(240px, 24vw, 330px);
-  margin: 1.75rem 0;
+  width: 100%;
+  margin: 1.5rem 0;
   flex-shrink: 0;
 }
 
@@ -669,9 +671,9 @@
 
 .centerTitleTop {
   position: absolute;
-  bottom: calc(100% - 1.1vw);
-  left: -14%;
-  right: -14%;
+  bottom: calc(100% - 0.95rem);
+  left: 0;
+  right: 0;
   display: flex;
   justify-content: flex-start;
   mix-blend-mode: difference;
@@ -682,9 +684,9 @@
 
 .centerTitleBottom {
   position: absolute;
-  top: calc(100% - 1.25vw);
-  left: -14%;
-  right: -14%;
+  top: calc(100% - 1.1rem);
+  left: 0;
+  right: 0;
   display: flex;
   justify-content: flex-end;
   mix-blend-mode: difference;
@@ -695,10 +697,10 @@
 
 .centerTitleBig {
   font-family: var(--font-inter, sans-serif);
-  font-size: clamp(1.9rem, 3.8vw, 3.6rem);
-  font-weight: 400;
-  line-height: 0.88;
-  letter-spacing: -0.03em;
+  font-size: clamp(1.35rem, 2.15vw, 2.05rem);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
   color: #FFFFFF;
   white-space: nowrap;
 }
@@ -708,13 +710,15 @@
   flex-direction: column;
   align-items: flex-start;
   text-align: left;
-  gap: 0.65rem;
+  gap: 1.15rem;
+  max-width: 340px;
+  justify-self: start;
 }
 
-.centerBioStack {
+.centerRightBlock {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.35rem;
 }
 
 .centerBioParagraph {
