@@ -283,75 +283,39 @@ export default function LeadershipGallery() {
       {activeProfile && activeProfile.layoutVariant === "classic" && (
         <div
           ref={dialogRef}
-          className={styles.classicProfilePage}
+          className={styles.centerProfilePage}
           role="dialog"
           aria-modal="true"
           aria-hidden="false"
           aria-labelledby={`leadership-profile-${activeProfile.id}`}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) closeProfile();
+          }}
         >
-          <div className={styles.classicInner}>
-            <div className={styles.classicNavRow}>
+          <div className={styles.centerStage}>
+            <div className={styles.centerTopBar}>
               <button
                 ref={closeButtonRef}
                 type="button"
-                className={styles.classicBackButton}
+                className={styles.centerCloseButton}
                 onClick={closeProfile}
                 aria-label={`Close profile for ${activeProfile.name}`}
               >
-                <span aria-hidden="true">←</span> Back to Leadership
+                Close <span aria-hidden="true">×</span>
               </button>
             </div>
 
-            <div className={styles.classicGrid}>
-              <div className={styles.classicMediaCol}>
-                <div className={styles.classicMediaFrame}>
-                  <LoadAwarePhoto
-                    src={activeProfile.image}
-                    unoptimized={activeProfile.image.endsWith(".svg")}
-                    loading="eager"
-                    alt={`${activeProfile.name}, ${activeProfile.designation}`}
-                    className={styles.portraitImage}
-                  />
-                </div>
-              </div>
-
-              <div className={styles.classicContentCol}>
-                <p className={styles.classicRole}>{activeProfile.designation}</p>
-                <h2 id={`leadership-profile-${activeProfile.id}`} className={styles.classicName}>
-                  {activeProfile.name}
-                </h2>
-
-                <div className={styles.classicRule} aria-hidden="true" />
-
-                <div className={styles.classicBody}>
-                  {activeProfile.paragraphs.map((paragraph, idx) => (
-                    <p key={idx} className={styles.classicSectionText}>
-                      {paragraph}
-                    </p>
-                  ))}
-                </div>
-
-                {activeProfile.areasOfExperience && (
-                  <div className={styles.classicExperienceSection}>
-                    <h3 className={styles.pillarTitle}>AREAS OF EXPERIENCE</h3>
-                    <ul className={styles.experienceList}>
-                      {activeProfile.areasOfExperience.map((item) => (
-                        <li key={item} className={styles.classicExperienceItem}>
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
+            <div className={styles.centerAroundGrid}>
+              <div className={styles.centerTextLeft}>
+                <div className={styles.centerSmallHeading}>{activeProfile.designation}</div>
                 {activeProfile.metaRows && (
-                  <dl className={styles.classicContactRow}>
+                  <dl className={styles.centerMetaList}>
                     {activeProfile.metaRows.map((row) => (
-                      <div key={row.label} className={styles.classicContactItem}>
-                        <dt className={styles.classicContactLabel}>{row.label}</dt>
-                        <dd className={styles.classicContactValue}>
+                      <div key={row.label} className={styles.centerMetaItem}>
+                        <dt className={styles.centerMetaKey}>{row.label}</dt>
+                        <dd className={styles.centerMetaValue}>
                           {row.href ? (
-                            <a href={row.href} className={styles.classicContactLink}>
+                            <a href={row.href} className={styles.centerMetaLink}>
                               {row.value}
                             </a>
                           ) : (
@@ -362,28 +326,70 @@ export default function LeadershipGallery() {
                     ))}
                   </dl>
                 )}
+                {activeProfile.areasOfExperience && (
+                  <div className={styles.centerAreasBlock}>
+                    <h3 className={styles.centerSmallHeading}>AREAS OF EXPERIENCE</h3>
+                    <p className={styles.centerSmallBody}>
+                      {activeProfile.areasOfExperience.join(" · ")}
+                    </p>
+                  </div>
+                )}
+              </div>
 
-                <nav className={styles.classicPager} aria-label="Switch leadership profile">
-                  <button
-                    type="button"
-                    className={styles.classicPagerLink}
-                    onClick={() => setOpenIndex(prevIndex)}
-                  >
-                    <span className={styles.classicPagerHint}>Previous</span>
-                    <span className={styles.classicPagerName}>← {PROFILES[prevIndex].name}</span>
-                  </button>
+              <div className={styles.centerPhotoCol}>
+                <div className={styles.centerTitleTop} aria-hidden="true">
+                  <div className={styles.centerTitleBig}>{activeProfile.name.toUpperCase()}</div>
+                </div>
 
-                  <button
-                    type="button"
-                    className={`${styles.classicPagerLink} ${styles.classicPagerLinkNext}`}
-                    onClick={() => setOpenIndex(nextIndex)}
-                  >
-                    <span className={styles.classicPagerHint}>Next</span>
-                    <span className={styles.classicPagerName}>{PROFILES[nextIndex].name} →</span>
-                  </button>
-                </nav>
+                <div className={styles.centerPhotoFrame}>
+                  <LoadAwarePhoto
+                    src={activeProfile.image}
+                    unoptimized={activeProfile.image.endsWith(".svg")}
+                    loading="eager"
+                    alt={`${activeProfile.name}, ${activeProfile.designation}`}
+                    className={styles.portraitImage}
+                  />
+                </div>
+
+                <div className={styles.centerTitleBottom} aria-hidden="true">
+                  <div className={styles.centerTitleBig}>CTO</div>
+                </div>
+              </div>
+
+              <div className={styles.centerTextRight}>
+                <h2 id={`leadership-profile-${activeProfile.id}`} className={styles.srOnly}>
+                  {activeProfile.name} — {activeProfile.designation}
+                </h2>
+                <div className={styles.centerSmallHeading}>PROFILE</div>
+                <div className={styles.centerBioStack}>
+                  {activeProfile.paragraphs.map((paragraph, idx) => (
+                    <p key={idx} className={styles.centerBioParagraph}>
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
               </div>
             </div>
+
+            <nav className={styles.centerPager} aria-label="Switch leadership profile">
+              <button
+                type="button"
+                className={styles.pagerButton}
+                onClick={() => setOpenIndex(prevIndex)}
+              >
+                <span aria-hidden="true">←</span> Previous:{" "}
+                <strong>{PROFILES[prevIndex].name}</strong>
+              </button>
+
+              <button
+                type="button"
+                className={`${styles.pagerButton} ${styles.pagerButtonNext}`}
+                onClick={() => setOpenIndex(nextIndex)}
+              >
+                Next: <strong>{PROFILES[nextIndex].name}</strong>{" "}
+                <span aria-hidden="true">→</span>
+              </button>
+            </nav>
           </div>
         </div>
       )}
