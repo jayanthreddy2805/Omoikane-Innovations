@@ -307,11 +307,11 @@ export default function LeadershipGallery() {
               <button
                 ref={closeButtonRef}
                 type="button"
-                className={styles.centerCloseButton}
+                className={styles.centerBackButton}
                 onClick={closeProfile}
                 aria-label={`Close profile for ${activeProfile.name}`}
               >
-                Close <span aria-hidden="true">×</span>
+                <span aria-hidden="true">←</span> Back to Leadership
               </button>
             </div>
 
