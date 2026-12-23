@@ -404,7 +404,6 @@ export default function LeadershipGallery() {
             className={styles.card}
             onClick={() => openProfile(index)}
             aria-haspopup="dialog"
-            aria-label={`Open profile for ${profile.name}, ${profile.cardDesignation}`}
           >
             <div className={styles.cardMedia}>
               <LoadAwarePhoto
@@ -445,7 +444,7 @@ export default function LeadershipGallery() {
                 type="button"
                 className={styles.centerBackButton}
                 onClick={closeProfile}
-                aria-label={`Close profile for ${activeProfile.name}`}
+                aria-label={`Back to Leadership — Close profile for ${activeProfile.name}`}
               >
                 <span aria-hidden="true">←</span> Back to Leadership
               </button>
