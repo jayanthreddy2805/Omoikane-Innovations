@@ -355,6 +355,8 @@ export default function LeadershipGallery() {
 
   const prevIndex = openIndex !== null ? (openIndex - 1 + PROFILES.length) % PROFILES.length : 0;
   const nextIndex = openIndex !== null ? (openIndex + 1) % PROFILES.length : 0;
+  const contactRows = activeProfile?.metaRows?.filter((row) => row.href) || [];
+  const infoMetaRows = activeProfile?.metaRows?.filter((row) => !row.href) || [];
 
   return (
     <section className={styles.section} aria-labelledby="leadership-profiles-heading">
@@ -458,9 +460,9 @@ export default function LeadershipGallery() {
                     <p className={styles.centerBioParagraph}>{activeProfile.introText}</p>
                   </div>
                 </div>
-                {activeProfile.metaRows && (
+                {infoMetaRows.length > 0 && (
                   <dl className={styles.centerMetaList}>
-                    {activeProfile.metaRows.map((row, idx) => (
+                    {infoMetaRows.map((row, idx) => (
                       <div key={row.label} className={styles.centerTextMask}>
                         <div
                           ref={(el) => {
@@ -469,19 +471,30 @@ export default function LeadershipGallery() {
                           className={styles.centerMetaItem}
                         >
                           <dt className={styles.centerMetaKey}>{row.label}</dt>
-                          <dd className={styles.centerMetaValue}>
-                            {row.href ? (
-                              <a href={row.href} className={styles.centerMetaLink}>
-                                {row.value}
-                              </a>
-                            ) : (
-                              row.value
-                            )}
-                          </dd>
+                          <dd className={styles.centerMetaValue}>{row.value}</dd>
                         </div>
                       </div>
                     ))}
                   </dl>
+                )}
+                {activeProfile.areasOfExperience && (
+                  <div className={styles.centerTextMask}>
+                    <div
+                      ref={(el) => {
+                        classicBodyRefs.current[infoMetaRows.length + 1] = el;
+                      }}
+                      className={`${styles.centerSectionBlock} ${styles.centerLeftDivider}`}
+                    >
+                      <h3 className={styles.centerSmallHeading}>AREAS OF EXPERIENCE</h3>
+                      <ul className={styles.centerAreasList}>
+                        {activeProfile.areasOfExperience.map((item) => (
+                          <li key={item} className={styles.centerAreaChip}>
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
                 )}
               </div>
 
@@ -510,15 +523,33 @@ export default function LeadershipGallery() {
                   />
                 </div>
 
-                <div className={styles.centerTextMask}>
-                  <p
-                    ref={(el) => {
-                      classicTitleRefs.current[1] = el;
-                    }}
-                    className={styles.centerRoleSubtitle}
-                  >
-                    {activeProfile.designation}
-                  </p>
+                <div className={styles.centerPhotoMeta}>
+                  <div className={styles.centerTextMask}>
+                    <p
+                      ref={(el) => {
+                        classicTitleRefs.current[1] = el;
+                      }}
+                      className={styles.centerRoleSubtitle}
+                    >
+                      {activeProfile.designation}
+                    </p>
+                  </div>
+                  {contactRows.length > 0 && (
+                    <div className={styles.centerTextMask}>
+                      <div
+                        ref={(el) => {
+                          classicBodyRefs.current[3] = el;
+                        }}
+                        className={styles.centerContactLinks}
+                      >
+                        {contactRows.map((row) => (
+                          <a key={row.label} href={row.href} className={styles.centerContactLink}>
+                            {row.value}
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -536,25 +567,6 @@ export default function LeadershipGallery() {
                     </div>
                   </div>
                 ))}
-                {activeProfile.areasOfExperience && (
-                  <div className={styles.centerTextMask}>
-                    <div
-                      ref={(el) => {
-                        classicBodyRefs.current[6] = el;
-                      }}
-                      className={styles.centerSectionBlock}
-                    >
-                      <h3 className={styles.centerSmallHeading}>AREAS OF EXPERIENCE</h3>
-                      <ul className={styles.centerAreasList}>
-                        {activeProfile.areasOfExperience.map((item) => (
-                          <li key={item} className={styles.centerAreaChip}>
-                            {item}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                )}
               </div>
             </div>
 
