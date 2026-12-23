@@ -13,6 +13,7 @@ const PROFILES = [
     designation: "Director | Board of Directors",
     bottomTitle: "DIRECTOR",
     image: "/images/leadership/shakuntala-madli.jpg",
+    imagePosition: "50% 85%",
     metaRows: [{ label: "BOARD", value: "Board of Directors" }],
     introText:
       "Provides strategic oversight and contributes to corporate governance, organizational development and long-term business direction. Supports the company's institutional objectives, leadership framework and sustainable growth strategy.",
@@ -29,7 +30,8 @@ const PROFILES = [
     cardDesignation: "Director",
     designation: "Director | Board of Directors",
     bottomTitle: "DIRECTOR",
-    image: "/images/leadership/anjali-chikkamanoor.svg",
+    image: "/images/leadership/anjali-chikkamanoor.jpg",
+    imagePosition: "50% 12%",
     metaRows: [{ label: "BOARD", value: "Board of Directors" }],
     introText:
       "Contributes to board-level decision-making, corporate governance, organizational strategy and business development oversight. Supports the company's long-term vision, institutional growth and strategic objectives.",
@@ -412,6 +414,7 @@ export default function LeadershipGallery() {
                 sizes="(max-width: 767px) 78vw, 300px"
                 alt=""
                 className={styles.cardImage}
+                style={profile.imagePosition ? { objectPosition: profile.imagePosition } : undefined}
               />
             </div>
 
@@ -522,6 +525,11 @@ export default function LeadershipGallery() {
                     sizes="(max-width: 767px) 72vw, 320px"
                     alt={`${activeProfile.name}, ${activeProfile.designation}`}
                     className={styles.portraitImage}
+                    style={
+                      activeProfile.imagePosition
+                        ? { objectPosition: activeProfile.imagePosition }
+                        : undefined
+                    }
                   />
                 </div>
 
