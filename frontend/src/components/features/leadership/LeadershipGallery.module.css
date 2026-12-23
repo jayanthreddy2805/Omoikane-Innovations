@@ -138,6 +138,7 @@
   letter-spacing: -0.02em;
   color: var(--color-navy, #061D40);
   margin: 0;
+  text-wrap: balance;
   transition: color 0.2s ease;
 }
 
@@ -149,7 +150,9 @@
   font-family: var(--font-inter), sans-serif;
   font-size: 0.875rem;
   font-weight: 500;
+  line-height: 1.4;
   color: var(--color-muted, #62748A);
+  text-wrap: balance;
 }
 
 /* ── Centered-Photo Surrounding Modal (Shared Across All Profiles) ── */
@@ -298,12 +301,18 @@
 
 .centerAroundGrid {
   display: grid;
-  grid-template-columns: minmax(230px, 1fr) clamp(245px, 24vw, 320px) minmax(230px, 1fr);
-  align-items: center;
-  gap: clamp(2rem, 3.8vw, 3.5rem);
+  grid-template-columns: minmax(230px, 1fr) clamp(260px, 24vw, 320px) minmax(230px, 1fr);
+  grid-template-areas:
+    "title title title"
+    "left  photo right"
+    "meta  meta  meta";
+  align-items: start;
+  column-gap: clamp(2rem, 3.8vw, 3.5rem);
+  row-gap: clamp(1rem, 2vh, 1.35rem);
 }
 
 .centerTextLeft {
+  grid-area: left;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -366,20 +375,19 @@
 }
 
 .centerPhotoCol {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.85rem;
-  flex-shrink: 0;
+  display: contents;
 }
 
 .centerPhotoMeta {
+  grid-area: meta;
+  justify-self: center;
   width: 100%;
+  max-width: 520px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.35rem;
+  text-align: center;
 }
 
 .centerContactLinks {
@@ -387,18 +395,27 @@
   flex-direction: column;
   align-items: center;
   gap: 0.2rem;
+  max-width: 100%;
 }
 
 .centerContactLink {
   font-family: var(--font-inter, sans-serif);
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.45;
   color: #334155;
   text-decoration: none;
   text-align: center;
-  word-break: break-word;
   transition: color 0.2s ease;
+}
+
+.centerEmailLink {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.centerPhoneLink {
+  white-space: nowrap;
 }
 
 .centerContactLink:hover {
@@ -407,6 +424,7 @@
 }
 
 .centerPhotoFrame {
+  grid-area: photo;
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 5;
@@ -416,9 +434,11 @@
 }
 
 .centerTitleTop {
+  grid-area: title;
   display: flex;
   justify-content: center;
   width: 100%;
+  padding-bottom: 0.25rem;
 }
 
 .centerTitleBig {
@@ -429,10 +449,12 @@
   letter-spacing: -0.025em;
   color: var(--color-navy, #061D40);
   text-align: center;
+  text-wrap: balance;
   margin: 0;
 }
 
 .centerTextRight {
+  grid-area: right;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -447,6 +469,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
+  width: 100%;
 }
 
 .centerRoleSubtitle {
@@ -457,6 +480,7 @@
   letter-spacing: 0.02em;
   color: var(--color-blue, #0757C8);
   text-align: center;
+  text-wrap: balance;
 }
 
 .centerAreasList {
@@ -496,6 +520,20 @@
   justify-content: space-between;
   gap: 1rem;
   flex-wrap: wrap;
+}
+
+@media (min-width: 1024px) {
+  .centerBackButton {
+    margin-left: -0.75rem;
+  }
+
+  .centerPager .pagerButton:first-child {
+    margin-left: -0.5rem;
+  }
+
+  .centerPager .pagerButtonNext {
+    margin-right: -0.5rem;
+  }
 }
 
 /* ── Below iPad Pro (< 1024px): Centered Card Stack & Modal ── */
@@ -538,8 +576,12 @@
 
   .centerAroundGrid {
     grid-template-columns: 1fr;
+    grid-template-areas:
+      "photo"
+      "left"
+      "right";
     justify-items: center;
-    gap: 2rem;
+    row-gap: 1.75rem;
   }
 
   .centerTextLeft,
@@ -559,10 +601,21 @@
   }
 
   .centerPhotoCol {
-    order: -1;
-    width: min(290px, 72vw);
-    margin: 0.5rem 0 0.75rem;
-    gap: 0.75rem;
+    grid-area: photo;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(290px, 78vw);
+    margin: 0.25rem 0 0.5rem;
+    gap: 0.85rem;
+  }
+
+  .centerPhotoMeta {
+    max-width: 100%;
+  }
+
+  .centerTitleTop {
+    padding-bottom: 0;
   }
 
   .centerTitleBig {
@@ -574,7 +627,7 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    gap: 0.5rem;
+    gap: 0.35rem;
   }
 
   .pagerButtonNext {
@@ -591,6 +644,15 @@
   .centerProfilePage {
     align-items: flex-start;
     padding: 1.25rem;
+  }
+
+  .centerPhotoCol {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .centerPhotoFrame {
+    width: min(275px, 76vw);
   }
 }
 

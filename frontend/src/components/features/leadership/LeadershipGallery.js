@@ -551,11 +551,25 @@ export default function LeadershipGallery() {
                         }}
                         className={styles.centerContactLinks}
                       >
-                        {contactRows.map((row) => (
-                          <a key={row.label} href={row.href} className={styles.centerContactLink}>
-                            {row.value}
-                          </a>
-                        ))}
+                        {contactRows.map((row) => {
+                          const isEmail = row.href.startsWith("mailto:");
+                          const emailParts = isEmail ? row.value.split("@") : null;
+                          return (
+                            <a
+                              key={row.label}
+                              href={row.href}
+                              className={`${styles.centerContactLink} ${isEmail ? styles.centerEmailLink : styles.centerPhoneLink}`}
+                            >
+                              {emailParts && emailParts.length === 2 ? (
+                                <>
+                                  {emailParts[0]}@<wbr />{emailParts[1]}
+                                </>
+                              ) : (
+                                row.value
+                              )}
+                            </a>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
