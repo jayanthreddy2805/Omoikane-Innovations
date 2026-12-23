@@ -12,7 +12,7 @@ const PROFILES = [
     cardDesignation: "Director",
     designation: "Director | Board of Directors",
     bottomTitle: "DIRECTOR",
-    image: "/images/leadership/shakuntala-madli.svg",
+    image: "/images/leadership/shakuntala-madli.jpg",
     metaRows: [{ label: "BOARD", value: "Board of Directors" }],
     introText:
       "Provides strategic oversight and contributes to corporate governance, organizational development and long-term business direction. Supports the company's institutional objectives, leadership framework and sustainable growth strategy.",
@@ -409,6 +409,7 @@ export default function LeadershipGallery() {
                 src={profile.image}
                 unoptimized={profile.image.endsWith(".svg")}
                 loading={index < 4 ? "eager" : "lazy"}
+                sizes="(max-width: 767px) 78vw, 300px"
                 alt=""
                 className={styles.cardImage}
               />
@@ -518,6 +519,7 @@ export default function LeadershipGallery() {
                     src={activeProfile.image}
                     unoptimized={activeProfile.image.endsWith(".svg")}
                     loading="eager"
+                    sizes="(max-width: 767px) 72vw, 320px"
                     alt={`${activeProfile.name}, ${activeProfile.designation}`}
                     className={styles.portraitImage}
                   />
