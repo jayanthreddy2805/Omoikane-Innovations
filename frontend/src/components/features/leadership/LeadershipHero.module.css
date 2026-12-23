@@ -102,7 +102,7 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);
-  background: rgba(255,255,255,0.72);
+  background: rgba(255, 255, 255, 0.72);
   z-index: 10;
 }
 
@@ -124,10 +124,20 @@
   letter-spacing: 0.04em;
   z-index: 8;
 }
+
 .issueTooltip strong,
-.issueTooltip span { display: block; }
-.issueTooltip strong { margin-bottom: 2px; font-size: 0.875rem; }
-.issueTooltip span { color: rgba(255, 255, 255, 0.72); }
+.issueTooltip span {
+  display: block;
+}
+
+.issueTooltip strong {
+  margin-bottom: 2px;
+  font-size: 0.875rem;
+}
+
+.issueTooltip span {
+  color: rgba(255, 255, 255, 0.72);
+}
 
 .issueDot {
   width: 5px;
@@ -159,6 +169,7 @@
   gap: 7px;
   padding: 20px 24px;
 }
+
 .actualTitle {
   font-family: var(--font-space-grotesk), sans-serif;
   font-size: var(--type-section, clamp(2.25rem, 4vw, 3.5rem));
@@ -187,6 +198,7 @@
   padding: 20px 20px 24px 14px;
   border-left: 1px solid var(--border);
 }
+
 .actualDesc {
   font-family: var(--font-inter), sans-serif;
   font-size: var(--type-body);
@@ -211,14 +223,17 @@
   cursor: pointer;
   transition: background 0.3s ease;
 }
+
 .actionPlaceholder:hover {
   background: rgba(7, 87, 200, 0.05);
 }
+
 .actionLabel {
   font-size: 0.875rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
+
 .actionArrow {
   font-size: 22px;
   line-height: 1;
@@ -250,10 +265,21 @@
    RESPONSIVE
 --------------------------------------------------------- */
 @media (max-width: 1100px) {
-  .canvas { min-height: 550px; }
-  .visualStage { inset: 9% 7% 17% 7%; }
-  .visualPlaceholder { width: 78vw; }
-  .infoBand { grid-template-columns: 1.2fr 1fr; }
+  .canvas {
+    min-height: 550px;
+  }
+
+  .visualStage {
+    inset: 9% 7% 17% 7%;
+  }
+
+  .visualPlaceholder {
+    width: 78vw;
+  }
+
+  .infoBand {
+    grid-template-columns: 1.2fr 1fr;
+  }
 }
 
 @media (max-width: 600px) {
@@ -266,6 +292,7 @@
     flex-direction: column;
     box-sizing: border-box;
   }
+
   .canvas {
     flex: 1 1 0;
     min-height: 0;
@@ -273,24 +300,29 @@
     padding: 0;
     background-size: 54px 54px, 54px 54px;
   }
+
   .visualStage {
     position: absolute;
     inset: 0 0 6px 0;
     width: 100%;
     height: calc(100% - 6px);
   }
+
   .visualPlaceholder {
     width: 100%;
     height: 100%;
     transform: none;
   }
+
   .placeholderBody {
     width: 100%;
     height: 100%;
   }
+
   .desktopBlueprint {
     display: none !important;
   }
+
   .mobileBlueprint {
     display: block !important;
     width: 100% !important;
@@ -302,9 +334,23 @@
     padding: 0;
     box-sizing: border-box;
   }
-  .issueTooltip { left: auto; right: 5%; top: 15%; }
-  .infoBand { min-height: auto; flex-shrink: 0; grid-template-columns: 1fr; }
-  .headlineContainer { padding: 10px 18px; }
+
+  .issueTooltip {
+    left: auto;
+    right: 5%;
+    top: 15%;
+  }
+
+  .infoBand {
+    min-height: auto;
+    flex-shrink: 0;
+    grid-template-columns: 1fr;
+  }
+
+  .headlineContainer {
+    padding: 10px 18px;
+  }
+
   .descriptionContainer {
     display: block;
     min-height: auto;
@@ -312,24 +358,51 @@
     border-top: 1px solid var(--border);
     border-left: 0;
   }
+
   .actualDesc {
     display: inline;
     max-width: 100%;
     margin: 0;
   }
-  .actualDesc + .actualDesc::before {
+
+  .actualDesc+.actualDesc::before {
     content: " ";
   }
-  .actionPlaceholder { min-height: 70px; border-top: 1px solid var(--border); border-left: 0; }
-  .metaStrip { position: static; grid-column: 1; border-top: 1px solid var(--border); }
+
+  .actionPlaceholder {
+    min-height: 70px;
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
+
+  .metaStrip {
+    position: static;
+    grid-column: 1;
+    border-top: 1px solid var(--border);
+  }
 }
 
 @media (max-width: 480px) {
-  .page { padding-top: 87px; }
-  .canvas { padding: 0; }
-  .issueTooltip { transform: scale(0.9); transform-origin: top right; }
-  .headlineContainer { padding: 10px 16px; }
-  .descriptionContainer { padding: 10px 16px 18px; }
+  .page {
+    padding-top: 87px;
+  }
+
+  .canvas {
+    padding: 0;
+  }
+
+  .issueTooltip {
+    transform: scale(0.9);
+    transform-origin: top right;
+  }
+
+  .headlineContainer {
+    padding: 10px 16px;
+  }
+
+  .descriptionContainer {
+    padding: 10px 16px 18px;
+  }
 }
 
 /* Let the UAV blueprint scale with screen width rather than reserving a
