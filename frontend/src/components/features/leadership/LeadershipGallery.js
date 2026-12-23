@@ -146,7 +146,7 @@ export default function LeadershipGallery() {
   const classicBodyRefs = useRef([]);
   const classicAnimRef = useRef(null);
   const classicClosingRef = useRef(false);
-  const closeProfileRef = useRef(() => {});
+  const closeProfileRef = useRef(() => { });
 
   const [openIndex, setOpenIndex] = useState(null);
 
