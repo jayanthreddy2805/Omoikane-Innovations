@@ -46,18 +46,22 @@ try {
     await page.goto(origin + '/leadership');
     await page.getByRole('heading', { name: 'Leadership profiles' }).scrollIntoViewIfNeeded();
     assert.equal(await page.locator('section[aria-labelledby="how-we-work-heading"]').count(), 1);
-    const opener = page.getByRole('button', { name: /Open profile for Shakuntala Madli/ });
-    await opener.click();
-    const dialog = page.locator('[role="dialog"][aria-labelledby="leadership-profile-shakuntala-madli"]');
-    await dialog.waitFor();
-    assert.equal(await dialog.getAttribute('aria-hidden'), 'false');
-    await page.waitForFunction(() => document.querySelector('[aria-labelledby="leadership-profile-shakuntala-madli"]')?.contains(document.activeElement));
-    await page.keyboard.press('Tab');
-    assert.equal(await dialog.evaluate(el => el.contains(document.activeElement)), true);
-    await page.keyboard.press('Escape');
-    await dialog.waitFor({ state: 'hidden' });
-    assert.equal(await opener.evaluate(el => el === document.activeElement), true);
-    for (const dept of ['software', 'mechanical', 'electronics']) {
+    const profiles = page.getByRole('region', { name: 'Leadership horizontal gallery' }).getByRole('button');
+    assert.equal(await profiles.count(), 5);
+    for (const [index, opener] of (await profiles.all()).entries()) {
+      await opener.click();
+      const dialog = page.getByRole('dialog');
+      await dialog.waitFor();
+      assert.equal(await dialog.getAttribute('aria-hidden'), 'false');
+      await page.waitForFunction(() => document.querySelector('[role="dialog"][aria-hidden="false"]')?.contains(document.activeElement));
+      await page.keyboard.press('Tab');
+      assert.equal(await dialog.evaluate(el => el.contains(document.activeElement)), true);
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'hidden' });
+      await page.waitForFunction(index => document.querySelectorAll('[aria-label="Leadership horizontal gallery"] button')[index] === document.activeElement, index);
+      assert.equal(await opener.evaluate(el => el === document.activeElement), true);
+    }
+    for (const dept of ['software', 'mechanical', 'electrical']) {
       await page.goto(origin + `/careers/${dept}`);
       const roleNav = page.getByRole('navigation', { name: 'Career roles' });
       const buttons = roleNav.getByRole('button');
@@ -74,7 +78,7 @@ try {
     assert.equal(await page.locator('main video[src]').count(), 0);
     await page.getByRole('button', { name: 'Play company film' }).click();
     await page.locator('main video[src]').waitFor();
-    console.log(`PASS protected interactions ${width}px: four sectors, Technology, Leadership, Careers, About`);
+    console.log(`PASS protected interactions ${width}px: Home sectors, Technology, five Leadership dialogs, Careers, About`);
     await context.close();
   }
 } finally {
