@@ -306,6 +306,11 @@ export default function LeadershipGallery() {
 
   useEffect(() => {
     if (!isOpen) return;
+    dialogRef.current?.scrollTo({ top: 0, behavior: "auto" });
+  }, [isOpen, openIndex]);
+
+  useEffect(() => {
+    if (!isOpen) return;
 
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -418,7 +423,7 @@ export default function LeadershipGallery() {
             </div>
 
             <div className={styles.cardMeta}>
-              <h3 className={styles.cardName}>{profile.name}</h3>
+              <h3 className={styles.cardName} data-leadership-card-title="true">{profile.name}</h3>
               <span className={styles.cardDesignation}>{profile.cardDesignation}</span>
             </div>
           </button>
@@ -429,6 +434,7 @@ export default function LeadershipGallery() {
         <div
           ref={dialogRef}
           className={styles.centerProfilePage}
+          data-leadership-modal="true"
           role="dialog"
           aria-modal="true"
           aria-hidden="false"
